@@ -2533,31 +2533,51 @@ let JPV = null;
 // v246: รวมเป็นชิ้นเดียว — เลือกคานหลายท่อนที่ต่อกันเป็นแนวเดียว (ระดับเดียวกัน ปลายชนกัน) → คานชิ้นเดียววิ่งยาว · ขนาดต่างกันให้เลือกขนาด
 //   FEM แบ่งคานที่จุดต่อ/จุดรองรับกลางทางให้เอง · ผนังและแรงบนคานย้ายตามช่วงเดิม · ปลายปล่อยหมุน (rel) เก็บเฉพาะปลายนอกสุด
 //   เพื่อความปลอดภัย: จุดต่อกลางทางที่มีเสา ยังไม่ให้รวม (ปลอกถี่/ระยะทาบปลายคานที่หน้าเสาคิดเฉพาะปลายชิ้น)
-function mergePlan(ms) {
-  if (ms.length < 2) return { err: 'เลือกคานอย่างน้อย 2 ท่อน' }; if (ms.some(e => e.kind !== 'B')) return { err: 'รวมได้เฉพาะคาน (ชนิด B)' };
-  const z = ms[0].a[2]; if (ms.some(e => Math.abs(e.a[2] - z) > 1e-3 || Math.abs(e.b[2] - z) > 1e-3)) return { err: 'คานต้องอยู่ระดับเดียวกันและเป็นแนวราบ' };
-  const e0 = ms[0], d0 = [e0.b[0] - e0.a[0], e0.b[1] - e0.a[1]], L0 = Math.hypot(...d0), u = [d0[0] / L0, d0[1] / L0], off = p => (p[0] - e0.a[0]) * -u[1] + (p[1] - e0.a[1]) * u[0], pr = p => (p[0] - e0.a[0]) * u[0] + (p[1] - e0.a[1]) * u[1];
-  if (ms.some(e => Math.abs(off(e.a)) > 2e-3 || Math.abs(off(e.b)) > 2e-3)) return { err: 'คานต้องอยู่แนวเดียวกัน (เส้นตรงเดียว)' };
+function mergePlan(ms) {   // v260: รวมได้ทุกชนิดชิ้นส่วน — คาน (B) · เสา (C) · เหล็ก (S) ที่อยู่แนวเส้นตรงเดียวกัน (แนวราบ/ดิ่ง/เอียง)
+  if (ms.length < 2) return { err: 'เลือกอย่างน้อย 2 ชิ้นที่ต่อกันเป็นแนวเดียว' }; const K = ms[0].kind, NM = { B: 'คาน', C: 'เสา', S: 'ชิ้นเหล็ก' }[K] || 'ชิ้น';
+  if (ms.some(e => e.kind !== K)) return { err: 'เลือกชนิดเดียวกัน (คานกับคาน · เสากับเสา · เหล็กกับเหล็ก)' };
+  const e0 = ms[0]; let a0 = e0.a, u = [0, 1, 2].map(k => e0.b[k] - e0.a[k]); const L0 = Math.hypot(...u); u = u.map(v => v / L0); if (u[2] < -1e-9) { a0 = e0.b; u = u.map(v => -v); }   // แนวเอียง/ดิ่ง: เริ่มจากปลายล่าง
+  const dv = p => [p[0] - a0[0], p[1] - a0[1], p[2] - a0[2]], pr = p => { const v = dv(p); return v[0] * u[0] + v[1] * u[1] + v[2] * u[2]; }, off = p => { const v = dv(p), t = pr(p); return Math.hypot(v[0] - u[0] * t, v[1] - u[1] * t, v[2] - u[2] * t); };
+  if (ms.some(e => off(e.a) > 2e-3 || off(e.b) > 2e-3)) return { err: `${NM}ต้องอยู่แนวเดียวกัน (เส้นตรงเดียว)` };
   const P = ms.map(e => { const ta = pr(e.a), tb = pr(e.b); return { e, s: Math.min(ta, tb), t: Math.max(ta, tb), rev: tb < ta }; }).sort((p, q) => p.s - q.s);
   for (let k = 1; k < P.length; k++) { const g = P[k].s - P[k - 1].t; if (g > 2e-3) return { err: `ท่อน M${P[k - 1].e.id} กับ M${P[k].e.id} ไม่ชนกัน (เว้น ${fmt(g, 3)} ม.) — ใช้ Join ต่อก่อน` }; if (g < -2e-3) return { err: `ท่อน M${P[k - 1].e.id} กับ M${P[k].e.id} ทับกัน` }; }
-  const at = t => [r3(e0.a[0] + u[0] * t), r3(e0.a[1] + u[1] * t), z], A0 = at(P[0].s), B0 = at(P[P.length - 1].t), Lt = P[P.length - 1].t - P[0].s;
-  const joints = P.slice(1).map(p => at(p.s)), colJ = joints.filter(j => M.members.some(c => c.kind === 'C' && ((Math.abs(c.a[0] - j[0]) < 2e-3 && Math.abs(c.a[1] - j[1]) < 2e-3 && Math.min(c.a[2], c.b[2]) <= z + 1e-3 && Math.max(c.a[2], c.b[2]) >= z - 1e-3))));
-  if (colJ.length) {   // v250: ผ่านเสา → คานต่อเนื่อง: แบ่งเป็นช่วงที่หน้าเสา (ช่วงละ 1 ชิ้น ออกแบบ/ปลอกถี่/ทาบ ตามช่วงเหมือนเดิม) แล้วผูกเป็นคานเดียว (cb)
-    const isC = p => colJ.some(j => Math.abs(at(p.s)[0] - j[0]) < 2e-3 && Math.abs(at(p.s)[1] - j[1]) < 2e-3), runs = [[P[0]]]; for (const p of P.slice(1)) { if (isC(p)) runs.push([p]); else runs[runs.length - 1].push(p); }
+  const at = t => [r3(a0[0] + u[0] * t), r3(a0[1] + u[1] * t), r3(a0[2] + u[2] * t)], A0 = at(P[0].s), B0 = at(P[P.length - 1].t), Lt = P[P.length - 1].t - P[0].s, z = A0[2];
+  const near3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 2e-3, ids0 = new Set(ms.map(e => e.id));
+  const onSeg = (j, c) => { const d = [c.b[0] - c.a[0], c.b[1] - c.a[1], c.b[2] - c.a[2]], L2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]; if (!L2) return false; const t = ((j[0] - c.a[0]) * d[0] + (j[1] - c.a[1]) * d[1] + (j[2] - c.a[2]) * d[2]) / L2; if (t < -1e-6 || t > 1 + 1e-6) return false; return Math.hypot(c.a[0] + d[0] * t - j[0], c.a[1] + d[1] * t - j[1], c.a[2] + d[2] * t - j[2]) < 2e-3; };
+  const joints = P.slice(1).map(p => at(p.s)), colJ = joints.filter(j => K === 'C'
+    ? M.members.some(c => !ids0.has(c.id) && (near3(c.a, j) || near3(c.b, j) || onSeg(j, c)))   // เสา: มีคาน/ชิ้นอื่นมาต่อที่รอยต่อ (ระดับพื้น) → แบ่งช่วงตามชั้น
+    : M.members.some(c => c.kind === 'C' && ((Math.abs(c.a[0] - j[0]) < 2e-3 && Math.abs(c.a[1] - j[1]) < 2e-3 && Math.min(c.a[2], c.b[2]) <= j[2] + 1e-3 && Math.max(c.a[2], c.b[2]) >= j[2] - 1e-3))));
+  if (colJ.length) {   // v250: ผ่านเสา → คานต่อเนื่อง · v260: เสาผ่านชั้น → เสาต่อเนื่อง — แบ่งเป็นช่วงที่จุดรองรับ (ออกแบบ/ปลอกถี่/ทาบ ตามช่วงเหมือนเดิม) แล้วผูกเป็นชิ้นเดียว (cb)
+    const isC = p => colJ.some(j => near3(at(p.s), j)), runs = [[P[0]]]; for (const p of P.slice(1)) { if (isC(p)) runs.push([p]); else runs[runs.length - 1].push(p); }
     const R = runs.map(q => q.length > 1 ? mergePlan(q.map(p => p.e)) : { one: q[0] }), bad = R.find(x => x.err); if (bad) return bad;
     const innerRel = P.some((p, k) => (k > 0 && (p.rev ? p.e.rel && p.e.rel.j : p.e.rel && p.e.rel.i)) || (k < P.length - 1 && (p.rev ? p.e.rel && p.e.rel.i : p.e.rel && p.e.rel.j)));
-    return { cont: true, P, R, A0, B0, Lt, z, secs: [...new Set(P.map(p => p.e.sec))], colJ, innerRel }; }
+    return { cont: true, K, NM, P, R, A0, B0, Lt, z, secs: [...new Set(P.map(p => p.e.sec))], colJ, innerRel }; }
   // ผนัง: ต้องชนิด/ความสูง/ช่องเปิดเดียวกัน → รวมช่วง
-  const wk = w => w ? JSON.stringify({ t: w.t, h: w.h, w: w.w, op: w.op }) : null, ws = P.filter(p => p.e.wall); let wall = null;
+  const wk = w => w ? JSON.stringify({ t: w.t, h: w.h, w: w.w, op: w.op }) : null, ws = K === 'B' ? P.filter(p => p.e.wall) : []; let wall = null;
   if (ws.length) { if (new Set(ws.map(p => wk(p.e.wall))).size > 1) return { err: 'ผนังบนแต่ละท่อนต่างชนิด/ความสูงกัน — รวมเป็นชิ้นเดียวไม่ได้ (แก้ผนังให้เหมือนกันก่อน)' };
     const G = []; for (const p of ws) { const Lp = p.t - p.s, q = KS.wallLoad(M, p.e); for (const [g0, g1] of q.segs) { const a = p.rev ? Lp - g1 : g0, b = p.rev ? Lp - g0 : g1; G.push([p.s - P[0].s + a, p.s - P[0].s + b]); } }
     wall = wallSegsSet(Object.assign({}, ws[0].e.wall), G, Lt); }
   const secs = [...new Set(P.map(p => p.e.sec))], innerRel = P.some((p, k) => (k > 0 && (p.rev ? p.e.rel && p.e.rel.j : p.e.rel && p.e.rel.i)) || (k < P.length - 1 && (p.rev ? p.e.rel && p.e.rel.i : p.e.rel && p.e.rel.j)));
-  return { P, A0, B0, Lt, z, secs, wall, joints, innerRel };
+  return { K, NM, P, A0, B0, Lt, z, secs, wall, joints, innerRel };
+}
+function dlgMergeSlab() {   // v260: รวมพื้นหลายแผ่น (ระดับเดียวกัน ต่อกันเป็นสี่เหลี่ยมผืนผ้าพอดี) → พื้นแผ่นเดียว
+  const S = M.slabs.filter(s => sel.ids.includes(s.id)); if (S.length < 2) { toast('⚠ เลือกพื้นอย่างน้อย 2 แผ่น', 1); return; }
+  if (S.some(s => Math.abs(s.z - S[0].z) > 1e-3)) { toast('⚠ พื้นต้องอยู่ระดับเดียวกัน', 1, 6000); return; }
+  if (S.some(s => s.cant)) { toast('⚠ พื้นยื่นรวมกับแผ่นอื่นไม่ได้ — แก้ขนาดพื้นยื่นด้วยการยืดหดแทน', 1, 7000); return; }
+  const x1 = Math.min(...S.map(s => s.x1)), y1 = Math.min(...S.map(s => s.y1)), x2 = Math.max(...S.map(s => s.x2)), y2 = Math.max(...S.map(s => s.y2)), ar = s => (s.x2 - s.x1) * (s.y2 - s.y1);
+  let ov = 0; for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) { const a = S[i], b = S[j]; ov += Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)) * Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1)); }
+  if (ov > 1e-4 || Math.abs(S.reduce((t, s) => t + ar(s), 0) - (x2 - x1) * (y2 - y1)) > 1e-3) { toast('⚠ พื้นที่เลือกต้องต่อกันเป็นสี่เหลี่ยมผืนผ้าพอดี (ไม่เว้นช่อง ไม่ทับกัน)', 1, 7000); return; }
+  const lab = s => `S${s.id} ${s.kind === 'pc' ? 'พื้นสำเร็จ' : s.kind === 'gs' ? 'พื้นวางบนดิน' : s.kind === 'none' ? 'ไม่มีพื้น' : 'พื้นหล่อ'} ${s.t || 0} ซม. · SDL ${s.sdl} · LL ${s.ll}`, key = s => JSON.stringify([s.kind, s.t, s.top, s.dir, s.sdl, s.ll, s.use]), diff = new Set(S.map(key)).size > 1;
+  const inner = M.members.filter(e => e.kind === 'B' && Math.abs(e.a[2] - S[0].z) < 0.05 && Math.abs(e.b[2] - S[0].z) < 0.05 && [e.a, e.b].every(p => p[0] > x1 - 1e-3 && p[0] < x2 + 1e-3 && p[1] > y1 - 1e-3 && p[1] < y2 + 1e-3) && !((Math.abs(e.a[0] - e.b[0]) < 1e-3 && (Math.abs(e.a[0] - x1) < 1e-3 || Math.abs(e.a[0] - x2) < 1e-3)) || (Math.abs(e.a[1] - e.b[1]) < 1e-3 && (Math.abs(e.a[1] - y1) < 1e-3 || Math.abs(e.a[1] - y2) < 1e-3)))).length;
+  dlg('⟷ รวมพื้นเป็นแผ่นเดียว', `<p style="margin:0 0 6px">${S.map(lab).map(esc).join('<br>')}</p><p>รวมเป็นพื้น <b>${fmt(x2 - x1, 2)} × ${fmt(y2 - y1, 2)} ม.</b> (${S.length} แผ่น)</p>
+    <div class="grid2"><label>ใช้คุณสมบัติของ</label><select id="msS">${S.map(s => `<option value="${s.id}">${esc(lab(s))}</option>`).join('')}</select></div>${diff ? '<p class="note">แต่ละแผ่นชนิด/ความหนา/น้ำหนักต่างกัน — เลือกแผ่นที่ใช้เป็นแบบ</p>' : ''}
+    ${inner ? `<p class="note" style="color:#b45309">⚠ มีคาน ${inner} ตัวอยู่ใต้พื้นที่รวม — พื้นจะคิดเป็นแผ่นเดียวคร่อมคาน (ช่วงยาวขึ้น ความหนา/เหล็กอาจต้องเพิ่ม)</p>` : ''}`, () => {
+    const keep = S.find(s => s.id === +$('#msS').value) || S[0]; snapshot(); const o = Object.assign(JSON.parse(JSON.stringify(keep)), { id: KS.nid(M), x1, y1, x2, y2 }); delete o.cant;
+    M.slabs = M.slabs.filter(s => !S.includes(s)); M.slabs.push(o); sel = { t: 'slab', ids: [o.id] }; changed(); toast(`รวม ${S.length} แผ่น → พื้น S${o.id} ${fmt(x2 - x1, 2)} × ${fmt(y2 - y1, 2)} ม. · Ctrl+Z = ย้อน`, 0, 6000); }, 'รวมเป็นแผ่นเดียว');
 }
 function mergeRun(r, sec) {   // รวมท่อนที่ต่อกันผ่านคาน (ไม่มีเสาที่จุดต่อ) → คาน 1 ชิ้น
     const keep = (r.P.find(p => p.e.sec === sec) || r.P[0]).e, F = r.P[0], Lz = r.P[r.P.length - 1];
-    const ne = { id: KS.nid(M), kind: 'B', a: r.A0, b: r.B0, sec }; if (keep.rot) ne.rot = keep.rot; if (keep.zoff != null) ne.zoff = keep.zoff; if (keep.role) ne.role = keep.role; if (keep.eqT) ne.eqT = keep.eqT;
+    const ne = keep.kind === 'B' ? { id: KS.nid(M), kind: 'B', a: r.A0, b: r.B0, sec } : Object.assign(JSON.parse(JSON.stringify(keep)), { id: KS.nid(M), a: r.A0, b: r.B0, sec }); delete ne.rel; delete ne.cb; if (keep.rot) ne.rot = keep.rot;   // v260: เสา/เหล็ก — คงคุณสมบัติเดิมของท่อนที่เลือกขนาด if (keep.zoff != null) ne.zoff = keep.zoff; if (keep.role) ne.role = keep.role; if (keep.eqT) ne.eqT = keep.eqT;
     const ri = F.rev ? F.e.rel && F.e.rel.j : F.e.rel && F.e.rel.i, rj = Lz.rev ? Lz.e.rel && Lz.e.rel.i : Lz.e.rel && Lz.e.rel.j; if (ri || rj) ne.rel = { i: !!ri, j: !!rj };
     if (r.wall) ne.wall = r.wall;
     const ids = new Set(r.P.map(p => p.e.id)), NL = [];
@@ -2566,20 +2586,22 @@ function mergeRun(r, sec) {   // รวมท่อนที่ต่อกั�
     M.loads = NL; M.members = M.members.filter(e => !ids.has(e.id)); M.members.push(ne); return ne;
 }
 function dlgMerge() {
+  if (sel.t === 'slab') return dlgMergeSlab();   // v260: รวมพื้น
+  if (sel.t === 'mix' || (sel.t === 'mem' && sel.ids && sel.ids.some(i => /^R\d+-/.test(String(i))))) { toast('⚠ เลือกชนิดเดียวกัน (คาน · เสา · เหล็ก · พื้น) — ชิ้นส่วนโครงหลังคาแก้ที่หลังคา', 1, 7000); return; }
   const ms = sel.t === 'mem' && sel.ids ? M.members.filter(e => sel.ids.includes('M' + e.id)) : []; const r = mergePlan(ms); if (r.err) { toast('⚠ ' + r.err, 1, 7000); return; }
   const ln = r.P.map((p, k) => `ท่อน ${k + 1}: M${p.e.id} ${esc(p.e.sec.replace('RC ', ''))} ยาว ${fmt(p.t - p.s, 2)} ม.`).join('<br>');
-  const d = dlg('⟷ รวมเป็นคานชิ้นเดียว', `<p style="margin:0 0 6px">${ln}</p><p>รวมเป็นคานยาว <b>${fmt(r.Lt, 2)} ม.</b> (${r.P.length} ท่อน)</p>${r.cont ? `<p class="note" style="color:#0b4f7a">ผ่านเสา ${r.colJ.length} ต้น → <b>คานต่อเนื่อง ${r.R.length} ช่วง</b> (แบ่งช่วงที่เสา) · คลิกช่วงไหนก็เลือกทั้งคาน · Alt+คลิก = เลือกเฉพาะช่วงนั้น · ออกแบบ เหล็กปลอกถี่ปลายคาน 2h และตำแหน่งต่อทาบ คิดที่หน้าเสาทุกต้นเหมือนเดิม</p>` : ''}
+  const d = dlg(`⟷ รวมเป็น${r.NM}ชิ้นเดียว`, `<p style="margin:0 0 6px">${ln}</p><p>รวมเป็น${r.NM}ยาว <b>${fmt(r.Lt, 2)} ม.</b> (${r.P.length} ท่อน)</p>${r.cont ? (r.K === 'C' ? `<p class="note" style="color:#0b4f7a">มีคาน/ชิ้นส่วนมาต่อที่รอยต่อ ${r.colJ.length} จุด → <b>เสาต่อเนื่อง ${r.R.length} ช่วง</b> (แบ่งช่วงที่ระดับคาน) · คลิกช่วงไหนก็เลือกทั้งต้น · Alt+คลิก = เลือกเฉพาะช่วงนั้น · ออกแบบ ความชะลูด ปลอกถี่ และต่อทาบ คิดแยกแต่ละชั้นเหมือนเดิม</p>` : `<p class="note" style="color:#0b4f7a">ผ่านเสา ${r.colJ.length} ต้น → <b>${r.NM}ต่อเนื่อง ${r.R.length} ช่วง</b> (แบ่งช่วงที่เสา) · คลิกช่วงไหนก็เลือกทั้ง${r.NM} · Alt+คลิก = เลือกเฉพาะช่วงนั้น · ออกแบบ เหล็กปลอกถี่ปลายคาน 2h และตำแหน่งต่อทาบ คิดที่หน้าเสาทุกต้นเหมือนเดิม</p>`) : ''}
     <div class="grid2"><label>ใช้ขนาดหน้าตัด</label><select id="mgS">${r.secs.map(s => `<option>${esc(s)}</option>`).join('')}</select></div>
-    ${r.secs.length > 1 ? '<p class="note">ท่อนมีขนาดต่างกัน — เลือกขนาดเดียวสำหรับทั้งคาน</p>' : ''}${r.innerRel ? '<p class="note" style="color:#b45309">⚠ มีจุดปล่อยหมุน (pin) ที่รอยต่อกลางทาง — รวมแล้วจะต่อเนื่องเป็นคานเดียว</p>' : ''}
-    <p class="note">ผนังและแรงบนคานย้ายตามช่วงเดิม · ระบบวิเคราะห์แบ่งคานที่จุดรองรับกลางทางให้เอง · คำสั่ง Join (ต่อ 2 ชิ้น) ยังใช้ได้เหมือนเดิม</p>`, () => {
+    ${r.secs.length > 1 ? `<p class="note">ท่อนมีขนาดต่างกัน — เลือกขนาดเดียวสำหรับทั้ง${r.NM}</p>` : ''}${r.innerRel ? `<p class="note" style="color:#b45309">⚠ มีจุดปล่อยหมุน (pin) ที่รอยต่อกลางทาง — รวมแล้วจะต่อเนื่องเป็น${r.NM}เดียว</p>` : ''}
+    <p class="note">${r.K === 'B' ? 'ผนังและแรงบนคานย้ายตามช่วงเดิม · ' : 'แรงบนชิ้นส่วนย้ายตามช่วงเดิม · '}ระบบวิเคราะห์แบ่งที่จุดรองรับกลางทางให้เอง · คำสั่ง Join (ต่อ 2 ชิ้น) ยังใช้ได้เหมือนเดิม</p>`, () => {
     const sec = $('#mgS').value; snapshot(); let ne, cbId = null, nSp = 1;
     if (r.cont) { cbId = Math.max(0, ...M.members.map(e => +e.cb || 0)) + 1; const out = r.R.map(x => { if (x.one) { x.one.e.sec = sec; return x.one.e; } return mergeRun(x, sec); }); nSp = out.length;
-      const near = (p, q) => Math.abs(p[0] - q[0]) < 2e-3 && Math.abs(p[1] - q[1]) < 2e-3, inner = p => r.colJ.some(j => near(p, j));
+      const near = (p, q) => Math.abs(p[0] - q[0]) < 2e-3 && Math.abs(p[1] - q[1]) < 2e-3 && Math.abs(p[2] - q[2]) < 2e-3, inner = p => r.colJ.some(j => near(p, j));
       for (const e of out) { e.cb = cbId; if (e.rel) { if (inner(e.a)) e.rel.i = false; if (inner(e.b)) e.rel.j = false; if (!e.rel.i && !e.rel.j) delete e.rel; } }   // จุดต่อที่เสา = ต่อเนื่อง
       ne = out[0]; sel = { t: 'mem', ids: out.map(e => 'M' + e.id) }; }
     else { ne = mergeRun(r, sec); sel = { t: 'mem', ids: ['M' + ne.id] }; }
     changed();
-    toast(`รวม ${r.P.length} ท่อน → ${r.cont ? `คานต่อเนื่อง ${nSp} ช่วง (ผ่านเสา ${r.colJ.length} ต้น)` : `คาน M${ne.id}`} ${sec.replace('RC ', '')} ยาว ${fmt(r.Lt, 2)} ม.${r.secs.length > 1 ? ' · ⚠ เปลี่ยนขนาดท่อนอื่นเป็นขนาดนี้' : ''} · Ctrl+Z = ย้อน`, 0, 6000); }, 'รวมเป็นชิ้นเดียว');
+    toast(`รวม ${r.P.length} ท่อน → ${r.cont ? `${r.NM}ต่อเนื่อง ${nSp} ช่วง` : `${r.NM} M${ne.id}`} ${sec.replace('RC ', '')} ยาว ${fmt(r.Lt, 2)} ม.${r.secs.length > 1 ? ' · ⚠ เปลี่ยนขนาดท่อนอื่นเป็นขนาดนี้' : ''} · Ctrl+Z = ย้อน`, 0, 6000); }, 'รวมเป็นชิ้นเดียว');
 }   // ตัวอย่างผล Join (เส้นประสีฟ้า) ขณะเปิดหน้าต่าง
 function memGrips(g) {   // v154: จุดจับ — ชิ้นแนวดิ่ง: ล่าง/กลาง/บน · ชิ้นแนวนอน/เอียง: ปลาย/กลาง × หลังคาน/กึ่งกลางหน้าตัด/ท้องคาน (ตามรูปที่วาดจริง)
   const d = [g.b[0] - g.a[0], g.b[1] - g.a[1], g.b[2] - g.a[2]], L = Math.hypot(...d) || 1, x = d.map(v => v / L), r3p = p => p.map(r3);
@@ -7275,14 +7297,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 259</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 260</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 259 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 260 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7554,7 +7576,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 259;
+const KC_VER = 260;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
