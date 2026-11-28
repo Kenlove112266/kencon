@@ -2437,7 +2437,7 @@ function roofMissBind(P, rf) { const L = roofMissing(rf); if (!L.length) return;
   V.rmissShow = rf.id; draw();
   $('#rmAll').onclick = () => P.querySelectorAll('[data-rq]').forEach(c => c.checked = true);
   $('#rmAdd').onclick = () => { const q = [...P.querySelectorAll('[data-rq]:checked')].map(c => +c.dataset.rq); if (!q.length) { toast('ติ๊กชิ้นที่จะสร้างก่อน', 1); return; } snapshot(); rf.del = rf.del.filter(x => !q.includes(x)); if (!rf.del.length) delete rf.del; changed(); toast(`สร้างโครงหลังคากลับ ${q.length} ชิ้นแล้ว — ใช้ขนาด/ตำแหน่งเดิมของหลังคา`); }; }
-function memExtra(P, e) { if (sel.t === 'mem' && sel.ids && sel.ids.length >= 2) P.insertAdjacentHTML('afterbegin', `<button class="btn" id="mergeBtn" style="width:100%;margin-bottom:6px">⟷ รวม ${sel.ids.length} ชิ้นเป็นคานชิ้นเดียววิ่งยาว</button>`), $('#mergeBtn').onclick = dlgMerge;
+function memExtra(P, e) { if (sel.t === 'mem' && sel.ids && sel.ids.length >= 2) P.insertAdjacentHTML('afterbegin', `<button class="btn" id="mergeBtn" style="width:100%;margin-bottom:6px">⟷ รวม ${sel.ids.length} ชิ้นเป็นชิ้นเดียววิ่งยาว</button>`), $('#mergeBtn').onclick = dlgMerge;
   if (sel.t === 'mem' && sel.ids && sel.ids.length === 2) { P.insertAdjacentHTML('afterbegin', `<button class="btn pri" id="joinBtn" style="width:100%;margin-bottom:6px;background:#0e7490">🔗 Join — ต่อ 2 ชิ้นนี้เข้าด้วยกัน (J)</button>`); $('#joinBtn').onclick = dlgJoin; } P.insertAdjacentHTML('beforeend', `<p class="note">⌨ <b>M</b> = ย้าย · <b>Ctrl+M</b> = คัดลอก (แบบ SketchUp: คลิกจุดฐาน → คลิกจุดปลาย หรือพิมพ์ระยะ + Enter · กด Ctrl ระหว่างทาง = สลับย้าย/คัดลอก)</p>`); if (e && e.roof != null) roofMissBind(P, M.roofs.find(r => r.id === e.roof)); }
 let MV = null, MVAX = new Map();   // v156: จุดจับบนหน้าตัด → จุดบนแนวแกนวิเคราะห์ของชิ้นเดียวกัน (ใช้ต่อ "แกนเดียวกัน")
 const mvAx = p => MVAX.get(p.map(v => r3(v)).join(',')) || p;
@@ -2535,7 +2535,8 @@ let JPV = null;
 //   เพื่อความปลอดภัย: จุดต่อกลางทางที่มีเสา ยังไม่ให้รวม (ปลอกถี่/ระยะทาบปลายคานที่หน้าเสาคิดเฉพาะปลายชิ้น)
 function mergePlan(ms) {   // v260: รวมได้ทุกชนิดชิ้นส่วน — คาน (B) · เสา (C) · เหล็ก (S) ที่อยู่แนวเส้นตรงเดียวกัน (แนวราบ/ดิ่ง/เอียง)
   if (ms.length < 2) return { err: 'เลือกอย่างน้อย 2 ชิ้นที่ต่อกันเป็นแนวเดียว' }; const K = ms[0].kind, NM = { B: 'คาน', C: 'เสา', S: 'ชิ้นเหล็ก' }[K] || 'ชิ้น';
-  if (ms.some(e => e.kind !== K)) return { err: 'เลือกชนิดเดียวกัน (คานกับคาน · เสากับเสา · เหล็กกับเหล็ก)' };
+  if (K === 'C') return { err: 'รวมเป็นชิ้นเดียวได้เฉพาะคานและชิ้นเหล็ก (โครงหลังคา) — เสาไม่รวม' };   // v261: เลิกรวมเสา
+  if (ms.some(e => e.kind !== K)) return { err: 'เลือกชนิดเดียวกัน (คานกับคาน · เหล็กกับเหล็ก)' };
   const e0 = ms[0]; let a0 = e0.a, u = [0, 1, 2].map(k => e0.b[k] - e0.a[k]); const L0 = Math.hypot(...u); u = u.map(v => v / L0); if (u[2] < -1e-9) { a0 = e0.b; u = u.map(v => -v); }   // แนวเอียง/ดิ่ง: เริ่มจากปลายล่าง
   const dv = p => [p[0] - a0[0], p[1] - a0[1], p[2] - a0[2]], pr = p => { const v = dv(p); return v[0] * u[0] + v[1] * u[1] + v[2] * u[2]; }, off = p => { const v = dv(p), t = pr(p); return Math.hypot(v[0] - u[0] * t, v[1] - u[1] * t, v[2] - u[2] * t); };
   if (ms.some(e => off(e.a) > 2e-3 || off(e.b) > 2e-3)) return { err: `${NM}ต้องอยู่แนวเดียวกัน (เส้นตรงเดียว)` };
@@ -2586,8 +2587,8 @@ function mergeRun(r, sec) {   // รวมท่อนที่ต่อกั�
     M.loads = NL; M.members = M.members.filter(e => !ids.has(e.id)); M.members.push(ne); return ne;
 }
 function dlgMerge() {
-  if (sel.t === 'slab') return dlgMergeSlab();   // v260: รวมพื้น
-  if (sel.t === 'mix' || (sel.t === 'mem' && sel.ids && sel.ids.some(i => /^R\d+-/.test(String(i))))) { toast('⚠ เลือกชนิดเดียวกัน (คาน · เสา · เหล็ก · พื้น) — ชิ้นส่วนโครงหลังคาแก้ที่หลังคา', 1, 7000); return; }
+  if (sel.t === 'slab') { toast('⚠ รวมเป็นชิ้นเดียวได้เฉพาะคานและชิ้นเหล็ก (โครงหลังคา)', 1, 6000); return; }   // v261: เลิกรวมพื้น (dlgMergeSlab เก็บไว้ ไม่ได้ใช้)
+  if (sel.t === 'mix' || (sel.t === 'mem' && sel.ids && sel.ids.some(i => /^R\d+-/.test(String(i))))) { toast('⚠ เลือกชนิดเดียวกัน (คานกับคาน · เหล็กกับเหล็ก) — ชิ้นส่วนโครงหลังคาที่สร้างจากคำสั่ง Add Roof แก้ที่หลังคา', 1, 7000); return; }
   const ms = sel.t === 'mem' && sel.ids ? M.members.filter(e => sel.ids.includes('M' + e.id)) : []; const r = mergePlan(ms); if (r.err) { toast('⚠ ' + r.err, 1, 7000); return; }
   const ln = r.P.map((p, k) => `ท่อน ${k + 1}: M${p.e.id} ${esc(p.e.sec.replace('RC ', ''))} ยาว ${fmt(p.t - p.s, 2)} ม.`).join('<br>');
   const d = dlg(`⟷ รวมเป็น${r.NM}ชิ้นเดียว`, `<p style="margin:0 0 6px">${ln}</p><p>รวมเป็น${r.NM}ยาว <b>${fmt(r.Lt, 2)} ม.</b> (${r.P.length} ท่อน)</p>${r.cont ? (r.K === 'C' ? `<p class="note" style="color:#0b4f7a">มีคาน/ชิ้นส่วนมาต่อที่รอยต่อ ${r.colJ.length} จุด → <b>เสาต่อเนื่อง ${r.R.length} ช่วง</b> (แบ่งช่วงที่ระดับคาน) · คลิกช่วงไหนก็เลือกทั้งต้น · Alt+คลิก = เลือกเฉพาะช่วงนั้น · ออกแบบ ความชะลูด ปลอกถี่ และต่อทาบ คิดแยกแต่ละชั้นเหมือนเดิม</p>` : `<p class="note" style="color:#0b4f7a">ผ่านเสา ${r.colJ.length} ต้น → <b>${r.NM}ต่อเนื่อง ${r.R.length} ช่วง</b> (แบ่งช่วงที่เสา) · คลิกช่วงไหนก็เลือกทั้ง${r.NM} · Alt+คลิก = เลือกเฉพาะช่วงนั้น · ออกแบบ เหล็กปลอกถี่ปลายคาน 2h และตำแหน่งต่อทาบ คิดที่หน้าเสาทุกต้นเหมือนเดิม</p>`) : ''}
@@ -7297,14 +7298,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 260</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 261</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 260 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 261 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7576,7 +7577,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 260;
+const KC_VER = 261;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
