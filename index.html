@@ -1490,9 +1490,60 @@ function eqParams(m, H) {
 }
 // ฐานรากกำหนดเองรายตำแหน่ง (Select/Add Footing): m.found.ov["x,y"] = { type, B, h, Bx, By, np, pileType, Qp, db, nb } (0/ว่าง = อัตโนมัติ)
 const fkey = (x, y) => `${(+x).toFixed(3)},${(+y).toFixed(3)}`;
+// v268: ฐานรากร่วม (Combined footing) — เสา 2 ต้นบนแนวเดียวกัน (แนว x หรือ y) · ผู้ใช้เลือกคู่เอง (m.found.comb) · เลือกเสาริมเขตที่ดินได้ (ขอบฐานชิดหน้าเสา)
+//   แรงดันดิน: วางศูนย์ฐานตรงจุดรวมแรง → แรงดันสม่ำเสมอ q = 1.12ΣP/(BL) · ริมเขต/ยื่นได้ไม่พอ → เยื้องศูนย์ e: q = 1.12ΣP/(BL)·(1+6e/L), e ≤ L/6
+//   กำลัง: คานกลับหัว — แรงดันดินขึ้น (เชิงเส้นตาม e) + แรงเสาลง → V, M ตลอดความยาว · เฉือนทางเดียวที่ระยะ d จากหน้าเสา · เฉือนทะลุรอบเสา (ริมเขต = 3 ด้าน)
+//   เหล็กยาวล่าง (M+ ใต้เสา/ช่วงยื่น) · เหล็กยาวบน (M− ช่วงระหว่างเสา) · เหล็กขวางใต้เสาแถบกว้าง c+d (ACI 13.3.4) ใช้ทั้งความยาว
+function combKey(c) { return c.k.slice().sort().join('|'); }
+function designCombined(A, ia, ib, pl) {
+  const m = A.m, F = Object.assign({}, m.found), na = A.nodes[ia], nb = A.nodes[ib], qa = F.qa * 1000, Df = Math.max(0.6, F.Df || 1.5), rt = Math.sqrt(F.fc), fc = F.fc;
+  const ax = Math.abs(na.y - nb.y) < 1e-3 ? 'x' : Math.abs(na.x - nb.x) < 1e-3 ? 'y' : null; if (!ax) return null;
+  let n1 = na, n2 = nb, i1 = ia, i2 = ib; if ((ax === 'x' ? nb.x : nb.y) < (ax === 'x' ? na.x : na.y)) { n1 = nb; n2 = na; i1 = ib; i2 = ia; }
+  const u = n => ax === 'x' ? n.x : n.y, s = u(n2) - u(n1); if (s <= 0.05) return null;
+  const colOf = i => A.mem.find(e => e.kind === 'C' && (e.na === i || e.nb === i)), csOf = i => { const c = colOf(i); return c ? (circD(c.sec) ? [0.886 * circD(c.sec), 0.886 * circD(c.sec)] : parseRC(c.sec)) : [20, 20]; };
+  const cs1 = csOf(i1), cs2 = csOf(i2), cl1 = ax === 'x' ? cs1[0] : cs1[1], cw1 = ax === 'x' ? cs1[1] : cs1[0], cl2 = ax === 'x' ? cs2[0] : cs2[1], cw2 = ax === 'x' ? cs2[1] : cs2[0];
+  const ld = i => { const R = A.R[i], sv = combos(m, 'S').map(c => comb(c.f, cc => R[cc], 6)), ul = combos(m, 'U').map(c => comb(c.f, cc => R[cc], 6)); return { P: Math.max(...sv.map(v => v[2])), Pu: Math.max(...ul.map(v => v[2])) }; };
+  const L1 = ld(i1), L2 = ld(i2), P = L1.P + L2.P, Pu = L1.Pu + L2.Pu, xr = L2.P * s / P, pl1 = pl === i1, pl2 = pl === i2, om = 0.15;   // xr = จุดรวมแรงวัดจากเสา 1
+  let a1, a2; const r05 = v => Math.ceil(v * 20 - 1e-9) / 20;
+  if (pl1) { a1 = cl1 / 200; a2 = Math.max(cl2 / 200 + om, 2 * (xr + a1) - s - a1); }
+  else if (pl2) { a2 = cl2 / 200; a1 = Math.max(cl1 / 200 + om, 2 * (s - xr + a2) - s - a2); }
+  else { a1 = Math.max(cl1 / 200 + om, 0.3); a2 = 2 * (xr + a1) - s - a1; if (a2 < cl2 / 200 + om) { a2 = Math.max(cl2 / 200 + om, 0.3); a1 = 2 * (s - xr + a2) - s - a2; } }
+  let L = r05(a1 + s + a2); if (pl1) a2 = L - s - a1; else if (pl2) a1 = L - s - a2; else { const ex = L - (a1 + s + a2); a1 += ex / 2; a2 += ex / 2; }
+  const e = Math.abs((a1 + s + a2) / 2 - (a1 + xr)), eS = Math.sign((a1 + xr) - (a1 + s + a2) / 2);   // เยื้องศูนย์ (ม.) · + = จุดรวมแรงอยู่ฝั่งเสา 2
+  const fq = 1 + 6 * e / L; let B = Math.max(0.6, Math.max(cw1, cw2) / 100 + 0.3, r05(1.12 * P * fq / (qa * L)));
+  const Wf = B * L * Df * 2000; let qmax = 1.12 * P * fq / (B * L); while (qmax > qa * 1.0001 && B < 6) { B = r05(B + 0.05); qmax = 1.12 * P * fq / (B * L); }
+  const qmin = 1.12 * P * (1 - 6 * e / L) / (B * L), Lc = L * 100, Bc = B * 100, x1 = a1 * 100, x2 = (a1 + s) * 100;
+  const NS = 400, wU = x => Pu / Lc * (1 + eS * 12 * e * 100 * (x - Lc / 2) / (Lc * Lc));   // kg/cm แรงดันดินขึ้น (ประลัย) เชิงเส้น
+  const VM = () => { const V = [], Mo = []; let v = 0, mo = 0; const dx = Lc / NS; for (let k = 0; k <= NS; k++) { const x = k * dx; if (k) { const w = wU(x - dx / 2); v += w * dx; mo += v * dx - w * dx * dx / 2; } let vv = v, mm = mo; if (x >= x1) { vv -= L1.Pu; mm -= L1.Pu * (x - x1); } if (x >= x2) { vv -= L2.Pu; mm -= L2.Pu * (x - x2); } V.push([x, vv]); Mo.push([x, mm]); } return { V, Mo }; };
+  const D0 = VM(), Mpos = Math.max(0, ...D0.Mo.map(p => p[1])) / 100, Mneg = Math.max(0, ...D0.Mo.map(p => -p[1])) / 100;   // kg-m · บวก = ล่างรับดึง
+  let h = 30, d = 0, ok = false, chk = null;
+  const shearOK = hh => { h = hh; d = h - 7.5 - 1.6; const Vat = x => { const p = D0.V.reduce((a, q) => Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a); return Math.abs(p[1]); };
+    const xs = [x1 - cl1 / 2 - d, x1 + cl1 / 2 + d, x2 - cl2 / 2 - d, x2 + cl2 / 2 + d].filter(x => x > 0 && x < Lc), V1 = Math.max(0, ...xs.map(Vat)), pV1 = phiV(m) * 0.53 * rt * Bc * d;
+    const qa_ = Pu / (Bc * Lc), pun = (Pu_, cl, cw, edge) => { const b0 = edge ? 2 * (cl + d / 2) + (cw + d) : 2 * (cl + d) + 2 * (cw + d), Ap = edge ? (cl + d / 2) * (cw + d) : (cl + d) * (cw + d), beta = Math.max(cl, cw) / Math.min(cl, cw), as_ = edge ? 30 : 40, vc = Math.min(1.06, 0.53 * (1 + 2 / beta), 0.27 * (as_ * d / b0 + 2)) * rt; return { Vp: Pu_ - qa_ * Ap, pVp: phiV(m) * vc * b0 * d, b0 }; };
+    const p1 = pun(L1.Pu, cl1, cw1, pl1), p2 = pun(L2.Pu, cl2, cw2, pl2); chk = { V1, pV1, p1, p2 }; return V1 <= pV1 && p1.Vp <= p1.pVp && p2.Vp <= p2.pVp; };
+  for (let hh = 30; hh <= 150; hh += 5) if (shearOK(hh)) { ok = true; break; } if (!ok) shearOK(150);
+  const bars = (Mu, w, top) => { const Asr = asReq(m, Mu, w, d) || 0, Asm = 0.0018 * w * h, As = Math.max(Asr, top ? 0 : Asm, Mu > 0 ? Asm * (top ? 0.5 : 1) : 0); if (As <= 0) return null; let nb = 0, db = 12; for (const dd of barSet(m, [12, 16, 20, 25])) { nb = Math.max(Math.ceil(As / AB(dd)), Math.ceil((w - 15) / 30) + 1); db = dd; if ((w - 15) / Math.max(nb - 1, 1) >= 10) break; } return { n: nb, d: db, As, Asr, sp: (w - 15) / Math.max(nb - 1, 1) }; };
+  const bot = bars(Mpos, Bc, false), top = Mneg > 0 ? bars(Mneg, Bc, true) : null;
+  const tr = [[L1.Pu, cw1, cl1], [L2.Pu, cw2, cl2]].map(([Pc, cw, cl]) => { const arm = (Bc - cw) / 2, Mu = Pc / Bc * arm * arm / 2 / 100, band = cl + d, Asr = asReq(m, Mu, band, d) || 0; return { Mu, band, AsM: Math.max(Asr, 0.0018 * band * h) / band * 100 }; });   // cm²/m
+  const AsT = Math.max(...tr.map(t => t.AsM), 0.0018 * 100 * h); let dbT = 12, spT = 30; for (const dd of barSet(m, [12, 16, 20])) { const sp = Math.min(30, Math.floor(AB(dd) / AsT * 100 / 2.5) * 2.5); dbT = dd; spT = sp; if (sp >= 10) break; }
+  const nT = Math.ceil((Lc - 15) / spT) + 1, cx = (a1 + s + a2) / 2 - a1;   // ศูนย์ฐานวัดจากเสา 1 (ม.)
+  const rect = (n0, off) => { const c0 = off, xa = -a1 - c0, xb = s + a2 - c0; return ax === 'x' ? [[xa, -B / 2], [xb, -B / 2], [xb, B / 2], [xa, B / 2]] : [[-B / 2, xa], [B / 2, xa], [B / 2, xb], [-B / 2, xb]]; };
+  const okAll = ok && qmax <= qa * 1.0001 && e <= L / 6 + 1e-9 && !!bot, lab = `${L.toFixed(2)}×${B.toFixed(2)}×${(h / 100).toFixed(2)} ม.`;
+  const barsTxt = `ล่าง ${bot ? bot.n + 'DB' + bot.d : '-'}${top ? ` · บน ${top.n}DB${top.d}` : ''} · ขวาง DB${dbT}@${spT}`;
+  const base = { type: 'ฐานรากร่วม', comb: true, ax, nodes: [i1, i2], P, Pu, h, L, B, Bx: ax === 'x' ? L : B, By: ax === 'x' ? B : L, q: qmax / 1000, ok: okAll, label: 'ร่วม ' + lab, bars: barsTxt, bx: bot ? { n: bot.n, d: bot.d, sp: bot.sp } : null, by: { n: nT, d: dbT, sp: spT }, top: top ? { n: top.n, d: top.d, sp: top.sp } : null, pl: pl1 ? i1 : pl2 ? i2 : null,
+    calc: { qa, qmax, qmin, e, s, xr, a1, a2, L, B, Df, Wf, d, P1: L1.P, P2: L2.P, Pu1: L1.Pu, Pu2: L2.Pu, Mpos, Mneg, bot, top, tr, AsT, dbT, spT, ...chk, cl1, cw1, cl2, cw2, ax } };
+  const f1 = Object.assign({}, base, { node: i1, poly: rect(n1, 0) }), f2 = Object.assign({}, base, { node: i2, poly: rect(n2, s), slave: true });
+  return { f1, f2, i1, i2 };
+}
+function applyCombined(A, D) { const m = A.m, C = (m.found && m.found.comb) || []; D.combWarn = [];
+  for (const c of C) { const idx = c.k.map(k => Object.keys(D.found).find(i => { const n = A.nodes[i]; return fkey(n.x, n.y) === k; })); if (idx.some(i => i == null)) continue;
+    const pl = c.pl ? idx[c.k.indexOf(c.pl)] : null; let r = null; try { r = designCombined(A, +idx[0], +idx[1], pl != null ? +pl : null); } catch (e) { } if (!r) { D.combWarn.push(c); continue; } D.found[r.i1] = r.f1; D.found[r.i2] = r.f2; } }
+function footOverlaps(A, D) { const L = Object.keys(D.found).map(i => ({ i: +i, f: D.found[i], n: A.nodes[i] })).filter(o => o.f && !o.f.comb), out = [];
+  const bb = o => { const P = footPoly(o.f); return [o.n.x + Math.min(...P.map(p => p[0])), o.n.y + Math.min(...P.map(p => p[1])), o.n.x + Math.max(...P.map(p => p[0])), o.n.y + Math.max(...P.map(p => p[1]))]; };
+  for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const p = bb(L[a]), q = bb(L[b]); if (Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > -0.05 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > -0.05) out.push([L[a].i, L[b].i]); } return out; }
 function footEnvelope(A, D) {
   const m = A.m, tol = (m.grpTolF != null ? m.grpTolF : 50) / 100; if (!(tol > 0) || !m.found) return;
-  const L = Object.keys(D.found).map(i => ({ i: +i, f: D.found[i] })).filter(o => o.f && !o.f.np && !o.f.user && o.f.ok && o.f.Bx !== undefined || (o.f && !o.f.np && !o.f.user && o.f.ok && o.f.B > 0));
+  const L = Object.keys(D.found).map(i => ({ i: +i, f: D.found[i] })).filter(o => o.f && !o.f.comb && !o.f.np && !o.f.user && o.f.ok && (o.f.Bx !== undefined || o.f.B > 0));
   if (L.length < 2) return; const dim = f => [f.Bx || f.B, f.By || f.B, f.h], cost = f => footCost(m, f);
   L.forEach(o => o.c = cost(o.f)); L.sort((a, b) => b.c - a.c || b.f.h - a.f.h);
   const ovAll = m.found.ov = m.found.ov || {}, T = [];   // ชนิดฐานรากที่ใช้แล้ว [Bx, By, h]
@@ -1759,6 +1810,7 @@ function designAll(A) {
   for (const st of m.stairs) D.stair[st.id] = designStair(m, st);
   for (const rf of m.roofs) D.purlin[rf.id] = designPurlin(m, rf);
   for (const i in A.R) D.found[i] = designFooting(A, +i);
+  applyCombined(A, D); D.overlap = footOverlaps(A, D);   // v268: ฐานรากร่วม + ฐานรากที่ทับกัน (แจ้งเตือนให้เลือกทำฐานร่วม)
   footEnvelope(A, D);   // v263: ลดเบอร์ฐานราก — ใช้ขนาดฐานรากที่ใหญ่กว่าที่มีอยู่แล้ว (ออกแบบตรวจซ้ำจริงทุกฐาน) ถ้าราคาเพิ่มไม่เกินค่าที่ตั้ง
   // footing groups F1, F2 ...
   const g = {}; let k = 0;
@@ -1766,8 +1818,8 @@ function designAll(A) {
     const keys = Object.keys(G), pile = keys.filter(q => G[q][0].np), hasPile = pile.length > 0, byN = {};
     for (const q of pile) (byN[G[q][0].np] = byN[G[q][0].np] || []).push(q);
     for (const n in byN) byN[n].sort((p, q) => { const a = G[p][0], b = G[q][0]; return a.Bx * a.By - b.Bx * b.By || a.h - b.h || (p < q ? -1 : 1); }).forEach((q, j) => { const mk = 'F' + n + (j ? String.fromCharCode(64 + j) : ''); G[q].forEach(f => f.mark = mk); });
-    for (const q of keys) if (!G[q][0].np) { const mk = (hasPile ? 'FS' : 'F') + (++k); G[q].forEach(f => f.mark = mk); }
-    for (const q of keys) { const L2 = G[q]; if (L2.length < 2 || L2[0].np || L2.some(f => f.user && !f.env)) continue; const As = f => (f.bx ? f.bx.n * f.bx.d * f.bx.d : 0) + (f.by ? f.by.n * f.by.d * f.by.d : 0), top = L2.reduce((a, f) => As(f) > As(a) ? f : a);   // v263: เบอร์เดียวกัน = เหล็กเท่ากัน (ใช้ของฐานที่เหล็กมากสุด · ปลอดภัยเสมอ)
+    let kc = 0; for (const q of keys) if (!G[q][0].np) { const mk = G[q][0].comb ? 'FC' + (++kc) : (hasPile ? 'FS' : 'F') + (++k); G[q].forEach(f => f.mark = mk); }
+    for (const q of keys) { const L2 = G[q]; if (L2.length < 2 || L2[0].np || L2[0].comb || L2.some(f => f.user && !f.env)) continue; const As = f => (f.bx ? f.bx.n * f.bx.d * f.bx.d : 0) + (f.by ? f.by.n * f.by.d * f.by.d : 0), top = L2.reduce((a, f) => As(f) > As(a) ? f : a);   // v263: เบอร์เดียวกัน = เหล็กเท่ากัน (ใช้ของฐานที่เหล็กมากสุด · ปลอดภัยเสมอ)
       for (const f of L2) if (f !== top) { f.bars = top.bars; f.bx = Object.assign({}, top.bx); if (top.by) f.by = Object.assign({}, top.by); } } }
   harmonizeCols(A, D);
   stubDowels(A, D);
@@ -1841,7 +1893,7 @@ function drifts(A) {
   return out;
 }
 
-return { footCost, setRoofSup, roofSnapNote, splitBars, BAR_CUT, seisOpt, seismicDetail, STEEL, ROOFING, STAIR_TYPES, emptyModel, demoModel, generateFrame, roofMembers, rcSupAt, purlins, stairGeom, stairLoads, build, analyze, modal, combos, comb, elDiagram, memDiagram,
+return { footCost, setRoofSup, roofSnapNote, splitBars, BAR_CUT, seisOpt, seismicDetail, STEEL, ROOFING, STAIR_TYPES, emptyModel, demoModel, generateFrame, roofMembers, rcSupAt, designCombined, purlins, stairGeom, stairLoads, build, analyze, modal, combos, comb, elDiagram, memDiagram,
   roofFaces, WALLS, wallH, wallLoad, slabWall, slabEdgeLine, OPP, cantGeo, designCant, designGround, designAll, groupAll, BAR_MAIN_ALL, BAR_STIR_ALL, barSet, stirSet, landEdge, landEdges, stairEdgesL, stairXY, landSupL, stairReactL, ensureLandBeams, addLandBeam, proposeLandBeam, roofMembers0, verify, kGeo, condense, polyArea, slabArea, quantities, purlinSec, rotSec, circD, bkkSa, pmCurveCirc, PURLINS, slabPlate, wsdP, momCap, roofBounds, roofParts, roofSurf, designSteelLRFD, pileCap, PILES, parseBars, pmCurve, designPrecast, slabSW, designBeam, designColumn, designSlab, designStair, designSteel, designFooting, eqParams, pileLayout, pileCapDesign, roofTypeName, fkey, footOv, capPoly, footPoly, polyChord, drifts, secProps, steelProps, parseRC, windQ, windCe, CASES, nid, fixedEnd, kLocal };
 })();
 if (typeof module !== 'undefined') module.exports = KS;
@@ -1984,7 +2036,7 @@ function dlgTorChoice(auto) { const I = torInfo(); if (!I.comp.length && !I.eq.l
 function runFEM() {
   let uni = 0; try { if (typeof unifyRoofSecs === 'function' && M.roofs.some(r => r.secOv && Object.keys(r.secOv).length)) { uni = unifyRoofSecs(); if (uni) save(); } } catch (er) { console.error(er); }   // โครงหลังคา: ชนิดเดียวกันขนาดเดียวกัน
   try { const t = performance.now(); A = KS.analyze(M); DES = KS.designAll(A); MODES = null; V.show = V.show === 'model' ? 'M' : V.show; if (M.uniRun === true && !runFEM.busy) { runFEM.busy = true; try { const us = unifySteel(true, true); if (us) setTimeout(() => toast(`🧩 รวมเบอร์เหล็กรูปพรรณตอน Run: ${us.n0} → ${us.n1} เบอร์ (ปิดได้ที่ วัสดุ/มาตรฐาน)`, 0, 6000), 900); } catch (er) { console.error(er); } runFEM.busy = false; } try { recordDesign('Run FEM'); } catch (er) { console.error(er); }
-    setStatus(); refresh(); try { const fl = M.roofs.reduce((t, r) => t + roofPostFloat(r).length, 0); if (fl && fl !== runFEM.flLast) setTimeout(() => toast(`⚠ ดั้ง ${fl} ต้นไม่มีคาน/เสา คสล. รองรับ — คลิกหลังคาแล้วกด "➕ เพิ่มคานรับดั้ง"`, 1, 10000), 2500); runFEM.flLast = fl; } catch (er) { } try { const rn = M.roofs.map(r => KS.roofSnapNote(r)).filter(Boolean).join('\n'); if (rn && rn !== runFEM.rnLast) setTimeout(() => toast('⚠ ' + rn, 0, 12000), 1200); runFEM.rnLast = rn; } catch (er) { }   // v213: เตือนเมื่อปรับหลังคาให้ตรงคาน/เสา
+    setStatus(); refresh(); try { const no = (DES.overlap || []).length; if (no && no !== runFEM.ovLast) setTimeout(() => toast(`⚠ ฐานรากเดี่ยวทับ/ชิดกัน ${no} คู่ — DESIGN → ⧉ ฐานรากร่วม เพื่อเลือกทำฐานรากร่วม`, 1, 10000), 4000); runFEM.ovLast = no; } catch (er) { } try { const fl = M.roofs.reduce((t, r) => t + roofPostFloat(r).length, 0); if (fl && fl !== runFEM.flLast) setTimeout(() => toast(`⚠ ดั้ง ${fl} ต้นไม่มีคาน/เสา คสล. รองรับ — คลิกหลังคาแล้วกด "➕ เพิ่มคานรับดั้ง"`, 1, 10000), 2500); runFEM.flLast = fl; } catch (er) { } try { const rn = M.roofs.map(r => KS.roofSnapNote(r)).filter(Boolean).join('\n'); if (rn && rn !== runFEM.rnLast) setTimeout(() => toast('⚠ ' + rn, 0, 12000), 1200); runFEM.rnLast = rn; } catch (er) { }   // v213: เตือนเมื่อปรับหลังคาให้ตรงคาน/เสา
     if (M.torComp === undefined && !runFEM.busy) { const I = torInfo(); if (I.comp.length) setTimeout(() => { if (!$('#dlg').open) dlgTorChoice(true); }, 300); } if (!runFEM.busy && deflItems().length) setTimeout(() => { if (!$('#dlg').open) dlgDeflFix(true); else { const w = setInterval(() => { if (!$('#dlg').open) { clearInterval(w); if (deflItems().length) dlgDeflFix(true); } }, 500); setTimeout(() => clearInterval(w), 60000); } }, 600); { const no = ovBtnState(); toast(uni && !no ? `โครงหลังคา: รวมหน้าตัดเป็นขนาดเดียวกันทั้งชนิด ${uni} ชนิด (เลือกขนาดเบาสุดที่ผ่านทุกท่อน) · วิเคราะห์เสร็จ` : no ? `⚠ พบชิ้นส่วนซ้อนทับ ${no} กลุ่ม (น้ำหนัก/แรงนับซ้ำ) — กดปุ่มแดง ⧉ บนจอ หรือ Select › ⧉ ชิ้นซ้อนทับ เพื่อดูและแก้ไข` : `วิเคราะห์เสร็จ ${Math.round(performance.now() - t)} ms`, no ? 1 : 0, no ? 9000 : undefined); } }
   catch (e) { A = null; DES = null; const fl = freeColTops(); setStatus('วิเคราะห์ไม่ได้: ' + e.message, 1); draw(); console.error(e);
     toast(fl.length ? `วิเคราะห์ไม่ได้: เสา ${fl.slice(0, 6).map(x => x.id).join(', ')}${fl.length > 6 ? ' …' : ''} ปลายบนลอย ไม่มีคาน/ชิ้นส่วนรับ — วาดคานมาชนหัวเสา หรือลบเสา` : 'วิเคราะห์ไม่ได้: ' + e.message, 1, 8000);
@@ -2006,7 +2058,7 @@ const RIB = {
   MODEL: [['sections', '▤', 'Sections'], ['assign', '🎨', 'กำหนดหน้าตัด'], ['t:support', '⊥', 'Supports'], ['grid', '▦', 'Grid'], ['opts', '⚙', 'วัสดุ/มาตรฐาน'], ['|'], ['rndcol', '🎲', 'สุ่มสีโครงสร้าง'], ['rstcol', '↺', 'สีเดิม']],
   LOAD: [['d:loads', '👁', 'แสดงน้ำหนัก'], ['t:nload', '↓', 'Nodal Load'], ['mload', '⇣', 'Member Load'], ['t:wall', '▭', 'ผนัง (Wall)'], ['aload', '▦', 'Area Load (พื้น)'], ['wind', '🌬', 'Wind มยผ.1311'], ['windflow', '〰', 'Wind Flow'], ['eq', '🌐', 'แผ่นดินไหว มยผ.1301'], ['combos', '∑', 'Load Combos']],
   ANALYSIS: [['unlock', '🔓', 'Unlock Model'], ['run', '▶', 'Run FEM Solver'], ['pdelta', 'PΔ', 'P-Delta'], ['modal', '≋', 'Modal Analysis'], ['verify', '✓', 'Verification'], ['r:plateMx', '▦', 'Slab FEM'], ['combos', '∑', 'Load Combos'], ['r:react', '⇡', 'Reactions'], ['collapse', '💥', 'การพังทลาย (Collapse)'], ['opts', '⚙', 'Analysis Options']],
-  DESIGN: [['dsum', '✔', 'Design Summary'], ['fails', '❌', 'ชิ้นที่ไม่ผ่าน'], ['dcheck', '☑', 'Design Check'], ['autofix', '🛠', 'Auto Fix'], ['cheap', '💰', 'เหตุผลราคา'], ['csug', '💡', 'ข้อเสนอประหยัด'], ['marks', '🔢', 'จำนวนเบอร์'], ['optim', '⚖', 'Optimizer'], ['unisteel', '🧩', 'รวมเบอร์เหล็ก'], ['torch', '⟳', 'แรงบิด (เลือก/ยกเลิก)'], ['cmp', '📊', 'เปรียบเทียบ'], ['seis', '⛓', 'ปลอกถี่/ทาบสลับ'], ['grp', '▦', 'Beam Grouping'], ['d:rebar', '⫴', 'Rebar View'], ['d:glabel', 'B1', 'Group Label'], ['found', '⬓', 'Foundation'], ['t:fsel', '⬚', 'Select Footing'], ['t:fadd', '⊞', 'Add Footing'], ['fopts', '⚙', 'ตั้งค่าฐานราก']],
+  DESIGN: [['dsum', '✔', 'Design Summary'], ['fails', '❌', 'ชิ้นที่ไม่ผ่าน'], ['dcheck', '☑', 'Design Check'], ['autofix', '🛠', 'Auto Fix'], ['cheap', '💰', 'เหตุผลราคา'], ['csug', '💡', 'ข้อเสนอประหยัด'], ['marks', '🔢', 'จำนวนเบอร์'], ['optim', '⚖', 'Optimizer'], ['unisteel', '🧩', 'รวมเบอร์เหล็ก'], ['torch', '⟳', 'แรงบิด (เลือก/ยกเลิก)'], ['cmp', '📊', 'เปรียบเทียบ'], ['seis', '⛓', 'ปลอกถี่/ทาบสลับ'], ['grp', '▦', 'Beam Grouping'], ['d:rebar', '⫴', 'Rebar View'], ['d:glabel', 'B1', 'Group Label'], ['found', '⬓', 'Foundation'], ['fcomb', '⧉', 'ฐานรากร่วม'], ['t:fsel', '⬚', 'Select Footing'], ['t:fadd', '⊞', 'Add Footing'], ['fopts', '⚙', 'ตั้งค่าฐานราก']],
   RESULTS: [['r:model', '◇', 'Model'], ['r:M', 'M', 'Moment M3'], ['r:V', 'V', 'Shear V2'], ['r:P', 'P', 'Axial P'], ['r:def', '〜', 'Deflection'], ['r:contour', '🌈', 'Disp. XYZ'], ['r:dispZ', '↧', 'Disp. Z'], ['r:stress', '▥', 'Stress'], ['r:react', '⇡', 'Reactions'], ['r:ratio', '%', 'Design Ratio'], ['r:plateMx', 'Mx', 'Slab Mx (Plate)'], ['r:plateMy', 'My', 'Slab My (Plate)'], ['anim', '▶', 'Animation']],
   REPORT: [['report', '📄', 'รายการคำนวณ A4'], ['boq', '🧮', 'สรุป BOQ'], ['bbs', '📏', 'ตารางตัดเหล็ก'], ['fcsv', '⇄', 'แรงภายใน CSV (เทียบ ETABS)'], ['repone', '🧾', 'แยกรายการคำนวณ'], ['asdrawn', '📐', 'ตามแบบ ↔ โปรแกรม'], ['cadx', '🗂', 'ส่งออก AutoCAD / SketchUp'], ['proj', '📝', 'ข้อมูลโครงการ / ผู้จัดทำ'], ['cmp', '📊', 'เปรียบเทียบการออกแบบ']],
   DISPLAY: [['vm:wire', '⬚', 'Wireframe'], ['d:solid', '◼', 'Solid'], ['d:xray', '◌', 'X-Ray'], ['d:rebar', '⫴', 'Rebar View'], ['d:glabel', 'B1', 'Group Label'], ['d:walls', '▭', 'แนวผนัง (แปลน)'], ['d:loads', '⇣', 'แสดงน้ำหนัก'], ['d:labels', 'Aa', 'ค่าตัวเลข'], ['d:slabs', '▰', 'แสดงพื้น'], ['d:purlins', '≡', 'แสดงแป'], ['d:legend', '▤', 'สีหน้าตัด'], ['d:found', '⬓', 'แสดงฐานราก'], ['theme', '◐', 'ธีมมืด/สว่าง'], ['qual', '◈', 'คุณภาพภาพ']],
@@ -2063,7 +2115,7 @@ function cmd(k) {
     approve: () => { if (typeof kcApprove === 'function') kcApprove(); },
     stairpro: () => dlgStairPro(), edit: editSel, overlap: dlgOverlap, collapse: () => progCollapse(), iso: isoSel, isoall: isoClear, proj: dlgProject, undo, redo, grid: dlgGrid, roof: () => dlgRoof(), del: deleteSel, copylv: dlgCopyLevel, sections: dlgSections, assign: dlgAssign, opts: dlgOptions,
     mload: dlgMemberLoad, unisteel: () => { unifySteel(); try { recordDesign('รวมเบอร์เหล็ก'); } catch (er) { } }, pdelta: () => { snapshot(); M.pdelta = !M.pdelta; changed(); renderRibbon(); runFEM(); toast(M.pdelta ? 'เปิด P-Delta (คิดผลการเซจากแรงอัด)' : 'ปิด P-Delta'); }, verify: dlgVerify, dxf: exportDXF, units: () => dlg('Units — หน่วยแสดงผล', `<div class="grid2"><label>หน่วยแรง / โมเมนต์</label><select id="un">${Object.entries(UNITS).map(([k, u]) => `<option value="${k}" ${(M.units || 'kg') === k ? 'selected' : ''}>${u[1]} , ${u[2]}</option>`).join('')}</select><label>ความยาว</label><b>เมตร (m) · หน้าตัด ซม. · หน่วยแรง ksc</b></div><p class="note">ใช้กับผลวิเคราะห์ แผนภาพ แรงปฏิกิริยา ผลออกแบบ และรายการคำนวณ · ข้อมูลน้ำหนักบรรทุกยังกรอกเป็น kg, kg/m, kg/m²</p>`, () => { M.units = v('un'); save(); refresh(); renderRibbon(); toast('หน่วย: ' + uF() + ', ' + uM()); }), unlock: () => { A = null; DES = null; MODES = null; V.show = 'model'; setStatus(); refresh(); toast('ปลดล็อกโมเดลแล้ว – แก้ไขได้ (ผลวิเคราะห์ถูกล้าง)'); }, dcheck: () => { if (!A) runFEM(); else { DES = KS.designAll(A); setStatus(); refresh(); try { recordDesign('Design Check'); } catch (er) { } } dlgDesign(); }, cmp: () => dlgCompare(), seis: () => dlgSeis(), autofix: autoFix, optim: optimize, windflow: () => { V.wflow = !V.wflow; renderRibbon(); if (V.wflow) flowAnim(); else draw(); }, move: dlgMove, mirror: dlgMirror, rotate: dlgRotate, break: breakSel, grp: () => { if (!DES) runFEM(); PTAB = 'Design'; renderProps(); }, aload: dlgAreaLoad, wind: dlgWind, eq: dlgEq, combos: dlgCombos, run: runFEM, modal: runModal, dsum: dlgDesign,
-    found: () => { if (!A) runFEM(); V.found = true; setView('xy', 0); renderRibbon(); dlgFoundation(); }, fopts: dlgFoundOpts,
+    fcomb: dlgComb, found: () => { if (!A) runFEM(); V.found = true; setView('xy', 0); renderRibbon(); dlgFoundation(); }, fopts: dlgFoundOpts,
     anim: () => { V.anim = !V.anim; renderRibbon(); if (V.anim) animate(); else draw(); },
     cadx: dlgExportCAD, report: openReport, repone: dlgRepPick, asdrawn: () => hasDwg() ? dlgAsDrawnResult() : dlgAsDrawn(), theme: () => { V.theme = V.theme === 'dark' ? 'light' : 'dark'; LS.set('kencon.theme', V.theme); document.documentElement.dataset.theme = V.theme; draw(); },
   };
@@ -3073,11 +3125,11 @@ function draw(target, vwIn) {
   const gF = isoOut(vw, 'found'), k0F = prims.length;
   const fLv = vw.view !== 'xy' || zOf(vw.lvl) <= Math.min(...M.grid.z.map(l => l.z)) + 1e-3;   // v190: แปลน XY แสดงฐานรากเฉพาะระดับล่างสุด (หลังฐานราก) · ชั้น 1-3/หลังคา ไม่แสดง
   if (vw.found && fLv && DES && !(gF && !V.isoGhost)) for (const i in DES.found) {
-    const f = DES.found[i], n = A.nodes[i], bx = (f.B || f.Bx) / 2, by = (f.B || f.By) / 2, z = n.z, zb = z - f.h / 100;
+    const f = DES.found[i], n = A.nodes[i], bx = (f.B || f.Bx) / 2, by = (f.B || f.By) / 2, z = n.z, zb = z - f.h / 100; if (f.slave) continue;   // v268: ฐานรากร่วม วาดครั้งเดียวที่เสาต้นแรก
     if (vw.view === '3d') { const fp = KS.footPoly(f), ex = Math.max(...fp.map(p => Math.abs(p[0]))), ey = Math.max(...fp.map(p => Math.abs(p[1]))), dz = P(n.x, n.y, z)[2] - 0.002, ga = P(n.x - ex, n.y, z), gb = P(n.x + ex, n.y, z), gc = P(n.x, n.y - ey, z), gd = P(n.x, n.y + ey, z);   // เส้นกริดผ่านกลางฐานราก (บนผิวบนฐาน)
       prims.push({ d: dz, fn: () => { ctx.save(); ctx.setLineDash([5, 4]); ctx.lineWidth = 1; ctx.strokeStyle = dark ? 'rgba(220,225,232,0.7)' : 'rgba(40,50,60,0.55)'; ctx.beginPath(); ctx.moveTo(ga[0], ga[1]); ctx.lineTo(gb[0], gb[1]); ctx.moveTo(gc[0], gc[1]); ctx.lineTo(gd[0], gd[1]); ctx.stroke(); ctx.restore(); } }); }
     const f3 = vw.view === '3d';   /* v170: มุม 3D = ฐานรากเป็นแท่งตันทุกโหมดสี (เดิมเฉพาะสีตามประเภท) · สีเขียว=ผ่าน แดง=ไม่ผ่าน · ยังวาดเข็ม/ป้ายชื่อ/กรอบเลือก */
-    const fSel = !target && (sel.t === 'node' || sel.t === 'mix') && (sel.pts && sel.pts.length ? sel.pts : sel.p ? [sel.p] : []).some(p => p && Math.abs(p[0] - n.x) < 1e-6 && Math.abs(p[1] - n.y) < 1e-6 && Math.abs(p[2] - n.z) < 1e-6);   // v265: ฐานรากที่เลือก = ไฮไลต์เหลืองทั้งก้อนเหมือนเสา/คาน
+    const fSel = !target && (sel.t === 'node' || sel.t === 'mix') && (sel.pts && sel.pts.length ? sel.pts : sel.p ? [sel.p] : []).some(p => p && (f.comb ? f.nodes.map(j => A.nodes[j]) : [n]).some(q => Math.abs(p[0] - q.x) < 1e-6 && Math.abs(p[1] - q.y) < 1e-6 && Math.abs(p[2] - q.z) < 1e-6));   // v265: ฐานรากที่เลือก = ไฮไลต์เหลืองทั้งก้อนเหมือนเสา/คาน
     if (f3 && vw.rebar && !f.poly && f.bx) footRebar(f, n, P, prims, dark); else if (f3) { const fc = fSel ? '#ffd400' : vw.kindColor ? KCOL.found : f.ok ? (dark ? '#3f9e6a' : '#4caf7d') : '#e5484d';
       if (f.poly) solidPrism(KS.footPoly(f).map(p => [n.x + p[0], n.y + p[1]]), zb, z, fc, P, prims, dark, target ? null : 'foot:' + i);
       else solidBox({ id: target ? undefined : 'foot:' + i, kind: 'C', a: [n.x, n.y, zb], b: [n.x, n.y, z], sec: `RC ${(2 * bx * 100).toFixed(0)}x${(2 * by * 100).toFixed(0)}` }, fc, P, prims, fSel, dark); }
@@ -3328,6 +3380,22 @@ function addPostBeams(r) { const pts = roofPostFloat(r); if (!pts.length) return
   if (!add.length) { toast('⚠ หาคาน/เสาสองข้างให้คานรับดั้งพาดไม่ได้ — เพิ่มคานเองที่ระดับอะเส', 1, 7000); return; }
   snapshot(); for (const q of add) M.members.push({ id: KS.nid(M), kind: 'B', a: q.a, b: q.b, sec }); changed(); runFEM.busy = true; try { runFEM(); } finally { runFEM.busy = false; }
   const left = roofPostFloat(r).length; toast(`เพิ่มคานรับดั้ง ${add.length} ตัว (${sec.replace('RC ', '')} ยาว ${add.map(q => fmt(Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]), 2)).join(', ')} ม.) — ดั้งย้ายไปตั้งบนคาน${left ? ` · ยังเหลือ ${left} ต้น` : 'ครบทุกต้น'} · Ctrl+Z ย้อนได้`, 0, 9000); renderProps(); }
+// v268: ฐานรากร่วม — เลือกฐานราก 2 ต้นที่อยู่แนวเดียวกัน (x หรือ y) แล้วสั่งรวม · เลือกเสาริมเขตที่ดินได้ · ฐานรากที่ทับกันแจ้งให้เลือกรวม
+function selFootNodes() { if (!A || !DES) return []; const pts = (sel.t === 'node' || sel.t === 'mix') ? (sel.pts && sel.pts.length ? sel.pts : sel.p ? [sel.p] : []) : []; const out = []; for (const i in DES.found) { const n = A.nodes[i]; if (pts.some(p => Math.abs(p[0] - n.x) < 1e-6 && Math.abs(p[1] - n.y) < 1e-6 && Math.abs(p[2] - n.z) < 1e-6)) out.push(+i); } return out; }
+function dlgComb() { if (!A) runFEM(); if (!A || !DES) return; const C = M.found.comb = M.found.comb || [], ids = selFootNodes(), nm = i => nodeName(A.nodes[i]), fk = i => KS.fkey(A.nodes[i].x, A.nodes[i].y);
+  const ex = C.map((c, k) => { const ii = c.k.map(key => Object.keys(DES.found).find(i => fk(i) === key)); return `<tr><td>${ii.map(i => i != null ? esc(nm(i)) : '?').join(' + ')}</td><td>${c.pl ? 'ริมเขต: ' + esc(nm(ii[c.k.indexOf(c.pl)])) : '-'}</td><td>${ii[0] != null && DES.found[ii[0]] ? esc(DES.found[ii[0]].label || '') + (DES.found[ii[0]].ok ? ' ✓' : ' ✗') : ''}</td><td><button type="button" class="btn" data-cu="${k}">แยกกลับเป็นฐานเดี่ยว</button></td></tr>`; }).join('');
+  const ov = (DES.overlap || []).filter(([a, b]) => Math.abs(A.nodes[a].x - A.nodes[b].x) < 1e-3 || Math.abs(A.nodes[a].y - A.nodes[b].y) < 1e-3);
+  const pair = ids.length === 2 ? ids : null, okLine = pair && (Math.abs(A.nodes[pair[0]].x - A.nodes[pair[1]].x) < 1e-3 || Math.abs(A.nodes[pair[0]].y - A.nodes[pair[1]].y) < 1e-3);
+  const d = dlg('⧉ ฐานรากร่วม (Combined footing)', `${pair ? (okLine ? `<p>รวมฐานรากของเสา <b>${esc(nm(pair[0]))}</b> กับ <b>${esc(nm(pair[1]))}</b> เป็นฐานรากร่วม</p><div class="grid2"><label>เสาริมเขตที่ดิน (ฐานยื่นเลยหน้าเสาไม่ได้)</label><select id="cbPL"><option value="">ไม่มี (ฐานยื่นได้ทั้งสองข้าง)</option><option value="0">${esc(nm(pair[0]))}</option><option value="1">${esc(nm(pair[1]))}</option></select></div>` : '<p style="color:#b91c1c">เสา 2 ต้นที่เลือกต้องอยู่แนวเดียวกัน (แนวกริด x หรือ y)</p>') : `<p>คลิกเลือกฐานราก 2 ต้น (Ctrl+คลิก) ที่อยู่แนวเดียวกัน แล้วกดปุ่มนี้อีกครั้ง</p>`}
+    ${ov.length ? `<h4 style="margin:10px 0 4px">⚠ ฐานรากเดี่ยวที่ทับ/ชิดกัน (${ov.length} คู่) — ติ๊กเลือกคู่ที่จะทำฐานรากร่วม</h4>${ov.map(([a, b], k) => `<label style="display:block"><input type="checkbox" data-ov="${k}"> ${esc(nm(a))} + ${esc(nm(b))}</label>`).join('')}` : ''}
+    ${ex ? `<h4 style="margin:10px 0 4px">ฐานรากร่วมที่มีอยู่</h4><table class="t sm" style="width:100%">${ex}</table>` : ''}
+    <p class="note">ฐานรากร่วม: วางศูนย์ฐานตรงจุดรวมแรงของเสาสองต้น (แรงดันดินสม่ำเสมอ) · ริมเขตที่ดินจะเยื้องศูนย์ ตรวจแรงดันดิน/เฉือนทางเดียว/เฉือนทะลุ/เหล็กยาวบน-ล่าง/เหล็กขวาง · รายการคำนวณอยู่ในรายงานหมวด 8</p>`, dd => {
+      const add = []; if (pair && okLine) { const v = dd.querySelector('#cbPL').value; add.push({ k: [fk(pair[0]), fk(pair[1])], pl: v === '' ? null : fk(pair[+v]) }); }
+      dd.querySelectorAll('[data-ov]').forEach(c => { if (c.checked) { const [a, b] = ov[+c.dataset.ov]; add.push({ k: [fk(a), fk(b)], pl: null }); } });
+      const used = new Set(C.flatMap(c => c.k)), add2 = add.filter(c => !c.k.some(k => used.has(k))); if (!add2.length) { if (add.length) toast('⚠ เสานี้อยู่ในฐานรากร่วมอยู่แล้ว — แยกก่อน', 1); return; }
+      snapshot(); C.push(...add2); changed(); runFEM.busy = true; try { runFEM(); } finally { runFEM.busy = false; }
+      const fs = add2.map(c => { const i = Object.keys(DES.found).find(j => fk(j) === c.k[0]); return i != null ? DES.found[i] : null; }).filter(Boolean); toast(`ทำฐานรากร่วม ${add2.length} คู่: ${fs.map(f => f.mark + ' ' + f.label + (f.ok ? ' ✓' : ' ✗ ไม่ผ่าน')).join(' · ')} · Ctrl+Z ย้อนได้`, 0, 9000); }, 'ทำฐานรากร่วม', 1);
+  d.querySelectorAll('[data-cu]').forEach(b => b.onclick = () => { snapshot(); C.splice(+b.dataset.cu, 1); if (!C.length) delete M.found.comb; changed(); runFEM.busy = true; try { runFEM(); } finally { runFEM.busy = false; } d.close(); toast('แยกกลับเป็นฐานรากเดี่ยวแล้ว'); }); }
 function footPickAt(px, py) {   // v264: คลิกที่ตัวฐานราก → เลือกฐานราก (จุดรองรับที่โคนเสา)
   const F = PICK.filter(o => o.t === 'foot'); if (!F.length) return null;
   for (let i = FACES.length - 1; i >= 0; i--) if (inPoly(px, py, FACES[i][1])) { const k = String(FACES[i][0]); if (k.startsWith('foot:')) return F.find(o => o.i === +k.slice(5)) || null; if (FACES[i][0] !== undefined) return null; }
@@ -4093,7 +4161,8 @@ function footPreview(keys, T) { const box = $('#fo_res'); if (!box) return; if (
   box.innerHTML = `<h4>ผลการตรวจสอบ (ตัวอย่างก่อนบันทึก)</h4><table class="tb"><tr><th>ตำแหน่ง</th><th>ชนิด</th><th>ขนาด</th><th>เหล็กเสริม</th><th>แรง</th><th>ผล</th></tr>${rows}</table>`; }
 // v244: แก้ฐานรากให้ผ่านแบบประหยัดสุด — ฐานแผ่: ลองทุกขนาด Bx × By (ทีละ 10 ซม., ด้านยาว/ด้านสั้น ≤ 2) ความหนา+เหล็กอัตโนมัติ · ฐานเข็ม: จำนวนเข็มน้อยสุดที่ผ่าน → เลือกราคารวมต่ำสุด (คอนกรีต+ไม้แบบ+เหล็ก+คอนกรีตหยาบ)
 function footCost(f) { return KS.footCost(M, f); }
-function footFix(i) { const ov = M.found.ov = M.found.ov || {}, k = fKeyOf(i), keep = ov[k], T0 = keep ? Object.assign({}, keep) : {}, f0 = DES.found[i]; let best = null, alt = null, sqBest = null;
+function footFix(i) { if (DES && DES.found[i] && DES.found[i].comb) return null;   // v268: ฐานรากร่วม แก้ที่หน้าต่างฐานรากร่วม
+  const ov = M.found.ov = M.found.ov || {}, k = fKeyOf(i), keep = ov[k], T0 = keep ? Object.assign({}, keep) : {}, f0 = DES.found[i]; let best = null, alt = null, sqBest = null;
   const tryD = t => { ov[k] = t; try { return KS.designFooting(A, i); } catch (e) { return null; } }, consider = t => { const f = tryD(t); if (f && f.ok) { const c = footCost(f); if (!f.Bx && !f.np && (!sqBest || c < sqBest.cost)) sqBest = { T: t, f, cost: c }; if (!best || c < best.cost - 1e-6) { if (best) alt = best; best = { T: t, f, cost: c }; } else if ((!alt || c < alt.cost) && f.label !== best.f.label) alt = { T: t, f, cost: c }; } };
   try { if (f0 && !f0.np) { const qa = M.found.qa * 1000, Amin = Math.max(0.36, f0.P * 1.12 / qa * 0.95), base = { type: T0.type && T0.type !== 'auto' ? T0.type : 'spread' };
       for (let a = 6; a <= 40; a++) for (let b = a; b <= Math.min(40, 2 * a); b++) { const X = a / 10, Y = b / 10; if (X * Y < Amin) continue; if (a === b) consider(Object.assign({}, base, { B: X })); else { consider(Object.assign({}, base, { Bx: X, By: Y })); consider(Object.assign({}, base, { Bx: Y, By: X })); } } }
@@ -6119,7 +6188,7 @@ function colFootPlanSvg() {
   const W = 680, H = 360, z1 = M.grid.z[1] ? M.grid.z[1].z : 0, T = planFit(W, H, 55, 0, (() => { const B = planBounds(null); for (const i in (DES && DES.found) || {}) { const n = A.nodes[i], fd = DES.found[i], h = ((fd.B || fd.Bx || 1) + 0.2) / 2; if (n) { B.x0 = Math.min(B.x0, n.x - h); B.x1 = Math.max(B.x1, n.x + h); B.y0 = Math.min(B.y0, n.y - h); B.y1 = Math.max(B.y1, n.y + h); } } return B; })()); let c = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${R2CSS}${gridSvg(T, W, H)}`, f = c;
   { const G = {}; for (const e of A.mem.filter(e => e.kind === 'C' && e.a[2] < z1 + 1e-3)) { const k = e.a[0].toFixed(3) + ',' + e.a[1].toFixed(3), d = DES.mem[e.id] || {}; (G[k] = G[k] || { e, m: [] }); if (d.mark && !G[k].m.includes(d.mark)) G[k].m.push(d.mark); }   // เสาซ้อนตำแหน่งเดียวกัน → ป้ายเดียว "C1/C2"
     for (const k in G) { const { e, m } = G[k], p = T.P(e.a[0], e.a[1]); c += (KS.circD(e.sec) ? `<circle cx="${p[0]}" cy="${p[1]}" r="5.6" fill="#1e3a8a"/>` : `<rect x="${p[0] - 5}" y="${p[1] - 5}" width="10" height="10" fill="#1e3a8a"/>`) + `<text class="lab" x="${p[0] + 7}" y="${p[1] - 7}" style="font-size:8px">${m.join('/')}</text>`; } }
-  for (const i in DES.found) { const fd = DES.found[i], n = A.nodes[i], p = T.P(n.x, n.y), s2 = Math.max(10, (fd.B || fd.Bx) * T.k); f += (fd.poly ? `<polygon points="${fd.poly.map(([x, y]) => `${p[0] + x * T.k},${p[1] - y * T.k}`).join(' ')}" fill="#ecfdf5" stroke="#15803d" stroke-width="1.2"/>` : `<rect x="${p[0] - s2 / 2}" y="${p[1] - (fd.B || fd.By) * T.k / 2}" width="${s2}" height="${Math.max(10, (fd.B || fd.By) * T.k)}" fill="#ecfdf5" stroke="#15803d" stroke-width="1.2"/>`) + `${(fd.layout || []).map(([x, y]) => `<circle cx="${p[0] + x * T.k}" cy="${p[1] - y * T.k}" r="${Math.max(2.5, (fd.pileD || 0.22) / 2 * T.k)}" fill="none" stroke="#15803d"/>`).join('')}<text class="lab" x="${p[0] + s2 / 2 + 2}" y="${p[1] - s2 / 2 - 2}" style="font-size:8px;fill:#15803d">${fd.mark}</text>`; }
+  for (const i in DES.found) { if (DES.found[i].slave) continue; const fd = DES.found[i], n = A.nodes[i], p = T.P(n.x, n.y), s2 = Math.max(10, (fd.B || fd.Bx) * T.k); f += (fd.poly ? `<polygon points="${fd.poly.map(([x, y]) => `${p[0] + x * T.k},${p[1] - y * T.k}`).join(' ')}" fill="#ecfdf5" stroke="#15803d" stroke-width="1.2"/>` : `<rect x="${p[0] - s2 / 2}" y="${p[1] - (fd.B || fd.By) * T.k / 2}" width="${s2}" height="${Math.max(10, (fd.B || fd.By) * T.k)}" fill="#ecfdf5" stroke="#15803d" stroke-width="1.2"/>`) + `${(fd.layout || []).map(([x, y]) => `<circle cx="${p[0] + x * T.k}" cy="${p[1] - y * T.k}" r="${Math.max(2.5, (fd.pileD || 0.22) / 2 * T.k)}" fill="none" stroke="#15803d"/>`).join('')}<text class="lab" x="${p[0] + s2 / 2 + 2}" y="${p[1] - s2 / 2 - 2}" style="font-size:8px;fill:#15803d">${fd.mark}</text>`; }
   return { col: c + '</svg>', foot: f + '</svg>' };
 }
 // ---------- continuous beam line with FBD / SFD / BMD panels
@@ -6248,7 +6317,7 @@ function elevationSheet(axis, idx) {   // elevation along a grid line: axis 'y' 
   for (const e of A.mem.filter(e => (e.kind === 'C' || e.kind === 'B') && on(e.a) && on(e.b))) { const rc = KS.parseRC(e.sec) || [20, 40], d = DES.mem[e.id] || {};
     if (e.kind === 'C') { const w = Math.max(3, (axis === 'y' ? rc[0] : rc[1]) / 100 * k), x = PX(hv(e.a)); s += `<rect x="${x - w / 2}" y="${PZ(e.b[2])}" width="${w}" height="${PZ(e.a[2]) - PZ(e.b[2])}" fill="#f1f5f9" stroke="#111" stroke-width=".8"/>`; }
     else { const hh = Math.max(3, rc[1] / 100 * k), xa = PX(hv(e.a)), xb = PX(hv(e.b)); s += `<rect x="${Math.min(xa, xb)}" y="${PZ(e.a[2])}" width="${Math.abs(xb - xa)}" height="${hh}" fill="#f8fafc" stroke="#111" stroke-width=".8"/>${d.mark ? `<text x="${(xa + xb) / 2}" y="${PZ(e.a[2]) - 3}" text-anchor="middle" style="font:7.5px sans-serif;fill:#2563eb">${d.mark}</text>` : ''}`; } }
-  for (const i in DES.found) { const n = A.nodes[i]; if (!on([n.x, n.y, n.z])) continue; const f = DES.found[i], B = (f.B || f.Bx) * k, hh = f.h / 100 * k, x = PX(hv([n.x, n.y])); s += `<rect x="${x - B / 2}" y="${PZ(n.z)}" width="${B}" height="${hh}" fill="#ecfdf5" stroke="#15803d" stroke-width=".8"/>`; }
+  for (const i in DES.found) { const n = A.nodes[i]; if (!on([n.x, n.y, n.z]) || DES.found[i].slave) continue; const f = DES.found[i], hh = f.h / 100 * k, xs = KS.footPoly(f).map(p => PX(hv([n.x + p[0], n.y + p[1]]))), xa = Math.min(...xs), B = Math.max(...xs) - xa, x = xa + B / 2; s += `<rect x="${x - B / 2}" y="${PZ(n.z)}" width="${B}" height="${hh}" fill="#ecfdf5" stroke="#15803d" stroke-width=".8"/>`; }
   return s + `<text x="${W / 2}" y="${H - 4}" text-anchor="middle" style="font:700 10px sans-serif">รูปด้านแนว ${axis === 'y' ? String.fromCharCode(65 + idx) : idx + 1}</text></svg>`;
 }
 function typicalBeamDetail() {
@@ -6686,13 +6755,36 @@ function reportSummaryHTML() {
     for (const e of A.mem) if (e.kind === 'S' && e.roof != null) { const k = e.role + '|' + e.sec, d = DES.mem[e.id]; const o = g[k] = g[k] || { role: e.role, sec: e.sec, n: 0, r: 0, ok: true, P: new Set() }; if (!o.P.has(e.roof + '#' + (e.ph != null ? e.ph : e.id))) { o.P.add(e.roof + '#' + (e.ph != null ? e.ph : e.id)); o.n++; } if (d) { o.r = Math.max(o.r, d.ratio || 0); o.ok = o.ok && d.ok !== false; } }
     for (const k in g) R(NM[g[k].role] || g[k].role, g[k].n, g[k].sec, 'เหล็กรูปพรรณ', g[k].r, g[k].ok);
     const P = Object.values(DES.purlin || {}); if (P.length) R('แป', M.roofs.reduce((t, rf) => { try { return t + KS.purlins(rf).length; } catch (e) { return t; } }, 0), P[0].sec, 'เหล็กรูปพรรณ', Math.max(...P.map(d => d.ratio || 0)), P.every(d => d.ok !== false)); }
-  { const fg = {}; for (const i in DES.found) { const f = DES.found[i]; const o = fg[f.mark] = fg[f.mark] || { f, n: 0, ok: true, r: 0 }; o.n++; o.ok = o.ok && f.ok; const r = f.np ? f.Rmax / f.Qp : (f.q * 1000) / (M.found.qa * 1000); o.r = Math.max(o.r, r || 0); if (f.P > o.f.P) o.f = f; }
+  { const fg = {}; for (const i in DES.found) { const f = DES.found[i]; if (f.slave) continue; const o = fg[f.mark] = fg[f.mark] || { f, n: 0, ok: true, r: 0 }; o.n++; o.ok = o.ok && f.ok; const r = f.np ? f.Rmax / f.Qp : (f.q * 1000) / (M.found.qa * 1000); o.r = Math.max(o.r, r || 0); if (f.P > o.f.P) o.f = f; }
     const ks = Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })); if (ks.length) { sec('ฐานราก'); for (const k of ks) { const o = fg[k]; R(k, o.n, o.f.label, o.f.bars, o.r, o.ok); } } }
   const all = rows.join(''), nNG = (all.match(/class="ng"/g) || []).length;
   return `<div style="padding:8px 12px;border-radius:6px;margin-bottom:8px;font-weight:700;${nNG ? 'background:#fee2e2;color:#991b1b' : 'background:#dcfce7;color:#166534'}">${nNG ? `ไม่ผ่าน ${nNG} กลุ่ม — ตรวจรายการคำนวณของกลุ่มที่ไม่ผ่าน` : 'ผ่านทุกกลุ่มชิ้นส่วน'} · ${esc(stdName())}</div>
   <table class="t sm"><thead><tr><th style="width:12%">กลุ่ม</th><th style="width:7%">จำนวน</th><th>หน้าตัด / ขนาด</th><th>เหล็กเสริม</th><th style="width:9%">ratio สูงสุด</th><th style="width:9%">ผล</th></tr></thead><tbody>${all}</tbody></table>
   <p class="note">ratio = แรงที่เกิดขึ้น / กำลังที่รับได้ (≤ 1.00 ผ่าน) · ฐานราก: แรงดันดิน/ q<sub>a</sub> หรือแรงต่อเข็ม / Q<sub>a</sub> · รายละเอียดอยู่ในหัวข้อ 3–7</p>`;
 }
+// v268: ฐานรากร่วม — ผังและรูปตัด + รายการคำนวณ
+function combSvg(f) { const c = f.calc, W = 300, H = 170, k = Math.min((W - 40) / f.L, 90 / f.B), x0 = (W - f.L * k) / 2, y0 = 20, Bk = f.B * k;
+  const col = (u, cl, cw) => `<rect x="${x0 + u * k - cl / 200 * k}" y="${y0 + Bk / 2 - cw / 200 * k}" width="${cl / 100 * k}" height="${cw / 100 * k}" fill="#555"/>`;
+  const sy = y0 + Bk + 22, hk = Math.max(8, f.h / 100 * k);
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%"><rect x="${x0}" y="${y0}" width="${f.L * k}" height="${Bk}" fill="#e8f4ec" stroke="#1d3c78"/>${col(c.a1, c.cl1, c.cw1)}${col(c.a1 + c.s, c.cl2, c.cw2)}
+    <text x="${W / 2}" y="${y0 - 6}" font-size="10" text-anchor="middle">L = ${f.L.toFixed(2)} ม. · B = ${f.B.toFixed(2)} ม.${f.pl != null ? ' · เสาริมเขต' : ''}</text>
+    <rect x="${x0}" y="${sy}" width="${f.L * k}" height="${hk}" fill="#e8f4ec" stroke="#1d3c78"/><line x1="${x0 + 4}" y1="${sy + hk - 4}" x2="${x0 + f.L * k - 4}" y2="${sy + hk - 4}" stroke="#c00" stroke-width="1.6"/>${f.top ? `<line x1="${x0 + 4}" y1="${sy + 4}" x2="${x0 + f.L * k - 4}" y2="${sy + 4}" stroke="#c00" stroke-width="1.6"/>` : ''}
+    <text x="${W / 2}" y="${sy + hk + 14}" font-size="10" text-anchor="middle">หนา ${(f.h / 100).toFixed(2)} ม. · ${f.bars}</text></svg>`; }
+function combCalcHTML(f) { const c = f.calc, F = M.found, R = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`, k1 = c.p1, k2 = c.p2;
+  return `<table class="t sm"><tbody>
+    ${R('เสา 1 / เสา 2', `P = ${fmt(c.P1)} / ${fmt(c.P2)} kg (ใช้งาน) · Pu = ${fmt(c.Pu1)} / ${fmt(c.Pu2)} kg (ประลัย)`)}
+    ${R('ระยะห่างเสา s', `${fmt(c.s, 2)} ม. · จุดรวมแรงห่างเสา 1 = P₂·s/ΣP = ${fmt(c.xr, 3)} ม.`)}
+    ${R('ขนาดฐาน', `ยื่นเลยเสา 1 = ${fmt(c.a1, 2)} ม. · ยื่นเลยเสา 2 = ${fmt(c.a2, 2)} ม. · L = ${fmt(f.L, 2)} ม. · B = ${fmt(f.B, 2)} ม. · h = ${fmt(f.h / 100, 2)} ม.${f.pl != null ? ' · ขอบฐานชิดหน้าเสาริมเขตที่ดิน' : ''}`)}
+    ${R('เยื้องศูนย์ e', `${fmt(c.e, 3)} ม. ${c.e <= f.L / 6 + 1e-9 ? '≤' : '>'} L/6 = ${fmt(f.L / 6, 3)} ม. ${c.e <= f.L / 6 + 1e-9 ? '✓' : '✗'}`)}
+    ${R('แรงดันดิน', `q = 1.12ΣP/(BL)·(1+6e/L) = ${fmt(c.qmax / 1000, 2)} t/m² ${c.qmax <= c.qa * 1.0001 ? '≤' : '>'} qa = ${fmt(F.qa, 2)} t/m² ${c.qmax <= c.qa * 1.0001 ? '✓' : '✗'} · qmin = ${fmt(c.qmin / 1000, 2)} t/m²`)}
+    ${R('เฉือนทางเดียว (ที่ d จากหน้าเสา)', `Vu = ${fmt(c.V1)} kg ${c.V1 <= c.pV1 ? '≤' : '>'} φVc = φ·0.53√f'c·B·d = ${fmt(c.pV1)} kg ${c.V1 <= c.pV1 ? '✓' : '✗'} (d = ${fmt(c.d, 1)} ซม.)`)}
+    ${R('เฉือนทะลุ เสา 1', `Vu = ${fmt(k1.Vp)} kg ${k1.Vp <= k1.pVp ? '≤' : '>'} φVc = ${fmt(k1.pVp)} kg (b₀ = ${fmt(k1.b0, 0)} ซม.${f.pl === f.nodes[0] ? ', 3 ด้าน' : ''}) ${k1.Vp <= k1.pVp ? '✓' : '✗'}`)}
+    ${R('เฉือนทะลุ เสา 2', `Vu = ${fmt(k2.Vp)} kg ${k2.Vp <= k2.pVp ? '≤' : '>'} φVc = ${fmt(k2.pVp)} kg (b₀ = ${fmt(k2.b0, 0)} ซม.${f.pl === f.nodes[1] ? ', 3 ด้าน' : ''}) ${k2.Vp <= k2.pVp ? '✓' : '✗'}`)}
+    ${R('โมเมนต์ตามยาว', `Mu+ (ล่างรับดึง) = ${fmt(c.Mpos)} kg-m · Mu− (บนรับดึง ช่วงระหว่างเสา) = ${fmt(c.Mneg)} kg-m`)}
+    ${R('เหล็กยาวล่าง', c.bot ? `As = ${fmt(c.bot.As, 2)} cm² → ${c.bot.n}DB${c.bot.d} @${fmt(c.bot.sp, 1)} ซม.` : '-')}
+    ${R('เหล็กยาวบน', c.top ? `As = ${fmt(c.top.As, 2)} cm² → ${c.top.n}DB${c.top.d} @${fmt(c.top.sp, 1)} ซม.` : 'ไม่ต้อง (ไม่มีโมเมนต์ลบ)')}
+    ${R('เหล็กขวาง (แถบใต้เสา c+d)', `Mu = ${c.tr.map(t => fmt(t.Mu)).join(' / ')} kg-m · As = ${fmt(c.AsT, 2)} cm²/ม. → DB${c.dbT}@${c.spT} ซม. ตลอดความยาวฐาน`)}
+  </tbody></table><p class="note">ผล: ${f.ok ? '<b style="color:#15803d">ผ่าน</b>' : '<b style="color:#b91c1c">ไม่ผ่าน</b>'} · แรงดันดินเชิงเส้นตามเยื้องศูนย์ · ออกแบบตามแนวคานกลับหัวรับแรงดันดิน</p>${combSvg(f)}`; }
 function footCalcHTML(f) {
   const c = f.calc; if (!c) return '<p class="note">ไม่มีรายละเอียดการคำนวณ</p>';
   const F = M.found, fc = F.fc, fy = M.fy, rt = Math.sqrt(fc), t = v => fmt(v / 1000, 2), ok = b => `<td class="${b ? 'ok' : 'ng'}">${b ? 'O.K.' : 'N.G.'}</td>`, sdm = M.std !== 3, phv = M.std === 3 ? 0.55 : M.std === 2 ? 0.75 : 0.85;
@@ -7176,11 +7268,11 @@ function openReport0() {
         <tr><td>M<sub>x</sub> = q·cosθ·L²/8</td><td>${fmt(t.Mx, 1)} kg-m</td></tr><tr><td>M<sub>y</sub> = q·sinθ·(L/2)²/8 (มีเหล็กยึดกลางช่วง)</td><td>${fmt(t.My, 1)} kg-m</td></tr><tr><td>f<sub>b</sub> / F<sub>b</sub></td><td>${fmt(t.fb, 1)} / ${fmt(t.Fb, 1)} ksc</td></tr><tr><td>ระยะโก่ง δ ≤ L/200</td><td>${fmt(t.defl * 10, 2)} ≤ ${fmt(t.dall * 10, 1)} มม.</td></tr><tr><td>ผล</td><td class="${d.ok ? 'ok' : 'ng'}">${d.ok ? 'ผ่าน' : 'ไม่ผ่าน'} (${fmt(d.ratio, 3)})</td></tr></table></div><div class="c">${steelSecSvg(d.sec)}</div></div>`); }
   }
   // 8 foundation
-  const fg = {}; for (const i in DES.found) { const f = DES.found[i]; (fg[f.mark] = fg[f.mark] || { f, n: [] }).n.push(i); }
+  const fg = {}; for (const i in DES.found) { const f = DES.found[i]; if (f.slave) continue; (fg[f.mark] = fg[f.mark] || { f, n: [] }).n.push(i); }
   add('8. ออกแบบฐานราก', `<img class="imw" src="${snap({ view: 'xy', lvl: 0, found: true, slabs: false, purlins: false, zoom: 1.05 }, 900, 640)}">
-    <table class="t sm"><thead><tr><th>ฐานราก</th><th>ชนิด</th><th>ขนาด</th><th>เหล็กเสริม</th><th>จำนวน</th><th>P max ใช้งาน (kg)</th><th>ตำแหน่ง</th><th>ผล</th></tr></thead>${Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map(k => { const { f, n } = fg[k], pm = Math.max(...n.map(i => DES.found[i].P)); return `<tr class="${f.ok ? '' : 'ngr'}"><td><b>${k}</b></td><td>${f.type}</td><td>${f.label}</td><td>${f.bars}</td><td>${n.length}</td><td>${fmt(pm)}</td><td class="l">${n.map(i => nodeName(A.nodes[i])).join(', ')}</td><td>${f.ok ? '✓' : '✗'}</td></tr>`; }).join('')}</table>
-    <div class="cards2">${Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map(k => `<div class="cd"><b>${k}</b><br>${footSvg(fg[k].f)}<br><small>${fg[k].f.label} · ${fg[k].f.bars}</small></div>`).join('')}</div>`);
-  for (const k of Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) { const f = fg[k].f, col = A.mem.find(e => e.kind === 'C' && (e.na === +fg[k].n[0] || e.nb === +fg[k].n[0])), cs3 = col ? KS.parseRC(col.sec) : [20, 20];
+    <table class="t sm"><thead><tr><th>ฐานราก</th><th>ชนิด</th><th>ขนาด</th><th>เหล็กเสริม</th><th>จำนวน</th><th>P max ใช้งาน (kg)</th><th>ตำแหน่ง</th><th>ผล</th></tr></thead>${Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map(k => { const { f, n } = fg[k], pm = Math.max(...n.map(i => DES.found[i].P)); return `<tr class="${f.ok ? '' : 'ngr'}"><td><b>${k}</b></td><td>${f.type}</td><td>${f.label}</td><td>${f.bars}</td><td>${n.length}</td><td>${fmt(pm)}</td><td class="l">${n.map(i => DES.found[i].comb ? DES.found[i].nodes.map(j => nodeName(A.nodes[j])).join(' + ') : nodeName(A.nodes[i])).join(', ')}</td><td>${f.ok ? '✓' : '✗'}</td></tr>`; }).join('')}</table>
+    <div class="cards2">${Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map(k => `<div class="cd"><b>${k}</b><br>${fg[k].f.comb ? combSvg(fg[k].f) : footSvg(fg[k].f)}<br><small>${fg[k].f.label} · ${fg[k].f.bars}</small></div>`).join('')}</div>`);
+  for (const k of Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) { if (fg[k].f.comb) { for (const i of fg[k].n) addT('found:' + k)(`8.${k} รายการคำนวณฐานรากร่วม ${k} (${DES.found[i].nodes.map(j => nodeName(A.nodes[j])).join(' + ')})`, combCalcHTML(DES.found[i])); continue; } const f = fg[k].f, col = A.mem.find(e => e.kind === 'C' && (e.na === +fg[k].n[0] || e.nb === +fg[k].n[0])), cs3 = col ? KS.parseRC(col.sec) : [20, 20];
     addT('found:' + k)(`8.${k} รายการคำนวณฐานราก ${k}`, `<p>คำนวณที่ตำแหน่งวิกฤตของกลุ่ม: <b>${nodeName(A.nodes[fg[k].n.reduce((a, b) => DES.found[b].P > DES.found[a].P ? b : a)])}</b> (ใช้ ${fg[k].n.length} ตำแหน่ง)</p>` + footCalcHTML(DES.found[fg[k].n.reduce((a, b) => DES.found[b].P > DES.found[a].P ? b : a)]));
     const fw = DES.found[fg[k].n.reduce((a, b) => DES.found[b].P > DES.found[a].P ? b : a)];
     addT('found:' + k)(`8.${k} แบบขยายฐานราก ${k}`, `<div class="c">${footStd(fw, Math.max(...cs3) / 100, Math.max(1.0, (M.found.Df || 1.5)), col ? DES.mem[col.id] : null)}</div>
@@ -7375,14 +7467,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 267</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 268</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 267 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 268 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7464,11 +7556,12 @@ function boqData() {
     const SPc = stairPieces(st, d); if (SPc) { for (const x of SPc) add(row, x.k, x.d, x.len * x.qty); out.stair.push(row); continue; }   // v231: ตามแบบวาด
     const sm = ST(d.bar), sd = ST(d.dist), sp = ST(d.stepBar); if (sm) add(row, sm.k, sm.d, Afl / sm.s * 1.15); if (sd) add(row, sd.k, sd.d, Afl / sd.s * 1.1); if (sp) add(row, sp.k, sp.d, g.nR * W * 2); out.stair.push(row); }
   // ฐานราก + เสาเข็ม
-  const FG = {}; for (const i in DES.found) { const f = DES.found[i]; const row = FG[f.mark] = FG[f.mark] || { mark: f.mark, sec: f.label, n: 0, len: 0, conc: 0, form: 0, lean: 0, piles: 0, bars: {}, found: true };
+  const FG = {}; for (const i in DES.found) { const f = DES.found[i]; if (f.slave) continue; const row = FG[f.mark] = FG[f.mark] || { mark: f.mark, sec: f.label, n: 0, len: 0, conc: 0, form: 0, lean: 0, piles: 0, bars: {}, found: true };
     const poly = KS.footPoly(f), Ar = Math.abs(poly.reduce((s, p, k) => { const q = poly[(k + 1) % poly.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, per = poly.reduce((s, p, k) => { const q = poly[(k + 1) % poly.length]; return s + Math.hypot(q[0] - p[0], q[1] - p[1]); }, 0), h = f.h / 100;
     row.n++; row.conc += Ar * h; row.form += per * h; row.lean += (Ar + per * 0.05) * 0.05; row.piles += f.np || 0; if (f.np) { const k2 = (M.found.pileType ? (KS.PILES && KS.PILES[M.found.pileType] ? KS.PILES[M.found.pileType][0] : M.found.pileType) : 'เสาเข็ม') + (M.found.pileL ? ` ยาว ${M.found.pileL} ม.` : ''); out.piles[k2] = (out.piles[k2] || 0) + f.np; }
     const Bx = f.Bx || f.B, By = f.By || f.B, hk = 2 * Math.max(0.15, h - 0.125);
-    if (f.bx) add(row, 'DB', f.bx.d, f.bx.n * (Bx - 0.15 + hk) * (f.by ? 1 : 2)); if (f.by) add(row, 'DB', f.by.d, f.by.n * (By - 0.15 + hk));   // ฐานแผ่ (มีแต่ bx) = สองทางเท่ากัน
+    if (f.comb) { if (f.bx) add(row, 'DB', f.bx.d, f.bx.n * (f.L - 0.15 + hk)); if (f.top) add(row, 'DB', f.top.d, f.top.n * (f.L - 0.15 + hk)); add(row, 'DB', f.by.d, f.by.n * (f.B - 0.15 + hk)); }
+    else { if (f.bx) add(row, 'DB', f.bx.d, f.bx.n * (Bx - 0.15 + hk) * (f.by ? 1 : 2)); if (f.by) add(row, 'DB', f.by.d, f.by.n * (By - 0.15 + hk)); }   // ฐานแผ่ (มีแต่ bx) = สองทางเท่ากัน
     if (f.side) add(row, 'DB', f.side.d, f.side.n * (per - 8 * 0.075 + 0.04 * f.side.d)); }
   out.found = Object.keys(FG).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map(k => FG[k]);
   // เหล็กรูปพรรณ (โครงหลังคา + เหล็กอื่น) · แป
@@ -7522,7 +7615,8 @@ function bbsData() { if (!A || !DES) return null; const cov = (M.cover || 4) / 1
   for (const st of M.stairs) { const SPc = stairPieces(st, DES.stair[st.id]); if (SPc) { const mk = DES.stair[st.id].mark || 'ST' + st.id; for (const x of SPc) put('บันได', mk, x.what, x.k, x.d, x.len, x.qty, x.shape); continue; } }
   for (const st of M.stairs) { if (stairPieces(st, DES.stair[st.id])) continue; const d = DES.stair[st.id]; if (!d) continue; const g = KS.stairGeom(st), W = g.Lshape ? g.w : g.flights === 2 ? g.Wd / 2 : g.Wd, Lf = g.Lshape ? (g.L1 + g.L2) * g.slope + g.w : g.flights === 2 ? (g.L - (g.land || 1)) * g.slope + (g.land || 1) * 2 : g.L * g.slope, sm = ST(d.bar), sd = ST(d.dist), mk = d.mark || 'ST' + st.id;
     if (sm) put('บันได', mk, 'เหล็กหลัก (ตามความลาด)', sm.k, sm.d, (g.flights === 2 ? Lf / 2 : Lf) + 0.3, (W / sm.s + 1) * (g.flights === 2 ? 2 : 1), 'หักตามท้องบันได + ฝังคาน'); if (sd) put('บันได', mk, 'เหล็กกระจาย', sd.k, sd.d, W, Lf / sd.s + 1, 'ตรง'); }
-  for (const i in DES.found) { const f = DES.found[i]; if (!f.bx) continue; const Bx = f.Bx || f.B, By = f.By || f.B, h = f.h / 100, hk = Math.max(0.15, h - 0.125);
+  for (const i in DES.found) { const f = DES.found[i]; if (!f.bx || f.slave) continue; const Bx = f.Bx || f.B, By = f.By || f.B, h = f.h / 100, hk = Math.max(0.15, h - 0.125);
+    if (f.comb) { put('ฐานราก', f.mark, 'เหล็กล่างตามยาว', 'DB', f.bx.d, f.L - 0.15 + 2 * hk, f.bx.n, `งอขึ้นสองปลาย ${fmt(hk * 100, 0)} ซม.`); if (f.top) put('ฐานราก', f.mark, 'เหล็กบนตามยาว', 'DB', f.top.d, f.L - 0.15 + 2 * hk, f.top.n, `งอลงสองปลาย ${fmt(hk * 100, 0)} ซม.`); put('ฐานราก', f.mark, 'เหล็กขวาง', 'DB', f.by.d, f.B - 0.15 + 2 * hk, f.by.n, `งอขึ้นสองปลาย ${fmt(hk * 100, 0)} ซม.`); continue; }
     put('ฐานราก', f.mark, 'เหล็กล่างแนว X', 'DB', f.bx.d, Bx - 0.15 + 2 * hk, f.bx.n, `งอขึ้นสองปลาย ${fmt(hk * 100, 0)} ซม.`); put('ฐานราก', f.mark, 'เหล็กล่างแนว Y', 'DB', (f.by || f.bx).d, By - 0.15 + 2 * hk, (f.by || f.bx).n, `งอขึ้นสองปลาย ${fmt(hk * 100, 0)} ซม.`); }
   const G = {}; for (const x of P) { const k = [x.grp, x.mark, x.what, x.bar, x.len, x.shape].join('|'); if (G[k]) G[k].qty += x.qty; else G[k] = Object.assign({}, x); }
   return Object.values(G).sort((a, b) => ['คาน', 'เสา', 'พื้น', 'บันได', 'ฐานราก'].indexOf(a.grp) - ['คาน', 'เสา', 'พื้น', 'บันได', 'ฐานราก'].indexOf(b.grp) || String(a.mark).localeCompare(String(b.mark), 'en', { numeric: true }) || b.d - a.d || b.len - a.len); }
@@ -7654,7 +7748,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 267;
+const KC_VER = 268;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
@@ -7704,7 +7798,7 @@ function plansDXF() {
   let nP = 0; const H0 = mm(y1 - y0) + 16500, place = () => { const c = nP % 3, r = Math.floor(nP / 3); nP++; return [c * Wp, -r * H0]; };
   // แปลนฐานราก
   if (DES.found && Object.keys(DES.found).length) { const [px, py] = place(), T = (x, y) => [px + mm(x - x0), py + mm(y - y0)]; const g = gridAndDims(T);
-    for (const i in DES.found) { const f = DES.found[i], n = A.nodes[i], [cx, cy] = T(n.x, n.y), poly = KS.footPoly(f).map(p => [cx + mm(p[0]), cy + mm(p[1])]); D.pline('KC-FOOTING', poly, true, 3);
+    for (const i in DES.found) { if (DES.found[i].slave) continue; const f = DES.found[i], n = A.nodes[i], [cx, cy] = T(n.x, n.y), poly = KS.footPoly(f).map(p => [cx + mm(p[0]), cy + mm(p[1])]); D.pline('KC-FOOTING', poly, true, 3);
       if (f.layout) for (const [px, py] of f.layout) D.circle('KC-PILE', cx + mm(px), cy + mm(py), mm((M.found && M.found.pileD) || 0.22) / 2, 8);
       D.text('KC-MARK', cx, cy - mm(Math.max(...KS.footPoly(f).map(p => Math.abs(p[1])))) - 380, 250, f.mark, 0, 2, 1); }
     const zf = Math.min(...M.members.filter(e => e.kind === 'C').map(e => Math.min(e.a[2], e.b[2]))); drawCols(T, zf + 1e-3);
@@ -7838,7 +7932,7 @@ function modelDAE() {
     if (idx.length === 3) T.push(idx.map(i => Q[i])); return T; };
   for (const st of M.stairs) { try { const g = KS.stairGeom(st), T = []; for (const F of stairSolid(st, g)) T.push(...(F.q.length === 4 && !F.cap ? quad(...F.q) : earcut(F.q))); add('บันได', (DES.stair && DES.stair[st.id] && DES.stair[st.id].mark) || 'ST-' + (M.stairs.indexOf(st) + 1), 'stair', T); } catch (e) { console.error(e); } }
   // ฐานราก + เสาเข็ม
-  for (const i in DES.found) { const f = DES.found[i], n = A.nodes[i], zt = n.z, zb = zt - (f.h || 50) / 100; add('ฐานราก', f.mark, 'footing', prism(KS.footPoly(f).map(p => [n.x + p[0], n.y + p[1]]), zb, zt));
+  for (const i in DES.found) { if (DES.found[i].slave) continue; const f = DES.found[i], n = A.nodes[i], zt = n.z, zb = zt - (f.h || 50) / 100; add('ฐานราก', f.mark, 'footing', prism(KS.footPoly(f).map(p => [n.x + p[0], n.y + p[1]]), zb, zt));
     if (f.layout) { const pd = (M.found && M.found.pileD) || 0.22, Lp = (M.found && M.found.pileL) || 12; for (const [px, py] of f.layout) add('เสาเข็ม', `เข็ม ${f.mark}`, 'pile', prism([[n.x + px - pd / 2, n.y + py - pd / 2], [n.x + px + pd / 2, n.y + py - pd / 2], [n.x + px + pd / 2, n.y + py + pd / 2], [n.x + px - pd / 2, n.y + py + pd / 2]], zb - Lp, zb)); } }
   // ผนังบนคาน
   const WT = { b05: 0.10, b10: 0.20, aac: 0.10, blk: 0.10, gyp: 0.10, par: 0.10, cus: 0.10 };
