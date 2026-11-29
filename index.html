@@ -2266,7 +2266,7 @@ function hint() {
 
 // ================================================================== model explorer
 function renderTree() {
-  const C = M.members.filter(e => e.kind === 'C').length, B = M.members.filter(e => e.kind === 'B').length, S = M.members.filter(e => e.kind === 'S').length;
+  const C = M.members.filter(e => e.kind === 'C').length, B = M.members.filter(e => e.kind === 'B' && !e.arc).length + new Set(M.members.filter(e => e.kind === 'B' && e.arc).map(e => e.arc)).size, S = M.members.filter(e => e.kind === 'S').length;
   const nR = A ? A.mem.filter(e => e.kind === 'S').length : M.roofs.reduce((a, r) => a + KS.roofMembers(r).members.length, 0);
   const sup = A ? Object.keys(A.R).length : '-';
   const lv = M.grid.z.map((l, k) => `<div class="ti lv ${V.view === 'xy' && V.lvl === k ? 'on' : ''}" data-lv="${k}">▭ ${esc(l.n)} <small>Z = ${fmt(l.z, 2)}</small></div>`).join('');
@@ -2356,6 +2356,17 @@ function renderProps() {
         <p class="note">ในการวิเคราะห์ ช่วงยื่นกับช่วงในต่อแบบแข็ง (ต่อเนื่องเต็มที่ ถ่ายโมเมนต์ผ่านได้) · ออกแบบด้วยแรงของช่วงที่วิกฤตที่สุด${d && d.phGov ? ` (${esc(d.phGov)})` : ''}</p>
         <button class="btn" id="editRoof">แก้ไขหลังคา</button> <button class="btn danger" id="delSel">ลบชิ้นนี้</button>${d ? designBox(d) + adviceHTML(adviseMem(findMem(d.phGov || e.id), d)) : ''}`;
         $('#edOne').onclick = editSel; bindIso(); $('#delSel').onclick = deleteSel; $('#editRoof').onclick = () => { const r = M.roofs.find(r => r.id === e.roof); if (r) dlgRoof(r); }; memExtra(P, e); return; }
+      { const g = e.src && e.src.arc; if (g && ms.every(x => x.src && x.src.arc === g) && ms.length === M.members.filter(x => x.arc === g).length) {   // v279: คานโค้ง = แสดงเป็นชิ้นเดียว
+        const I = arcInfo(g), gov = DES ? ms.map(x => x.id).filter(i => DES.mem[i]).sort((a, b) => (DES.mem[b].ratio || 0) - (DES.mem[a].ratio || 0))[0] : null, d0 = gov && DES.mem[gov], d = d0 && Object.assign({}, d0, { top: d0.gTop || d0.top, bot: d0.gBot || d0.bot, stir: d0.gStir || d0.stir }), F = d0 && d0.arcDefl, secs = allSections().filter(x => KS.parseRC(x) && !KS.circD(x)), E = I.ends;
+        P.innerHTML = `<button class="btn pri" id="edOne" style="width:100%;margin-bottom:6px">✎ แก้ไขคานโค้งนี้ (ขนาด/เหล็กเสริม)</button>${isoBtn()}<button class="btn sm" id="mlAdd" style="margin-bottom:6px">+ แรงแผ่ (Member Load)</button><h4>◠ คานโค้ง${d0 && d0.mark ? ' ' + esc(d0.mark) : ''} — ชิ้นเดียวยาวตลอด</h4>
+          <div class="kv"><span>ชนิด</span><b>คานโค้งในแปลน คสล.</b><span>หน้าตัด</span><b>${esc(e.sec)}</b><span>รัศมี R</span><b>${fmt(I.r, 2)} m</b><span>ยาวตามโค้ง</span><b>${fmt(I.len, 3)} m</b>${E.length === 2 ? `<span>ปลาย i → j</span><b class="sm">(${E[0].map(v => fmt(v, 2)).join(', ')}) → (${E[1].map(v => fmt(v, 2)).join(', ')})</b>` : ''}</div>
+          <p class="note">คานโค้ง 1 ตัวต่อเนื่องตลอด ไม่มีรอยต่อ — ตอนวิเคราะห์โปรแกรมแบ่งเป็น ${I.n} ท่อนสั้นที่ยึดกันแบบแข็ง เพื่อคำนวณแรงตามแนวโค้ง · ออกแบบด้วยแรงวิกฤตของทั้งโค้ง เหล็กเสริมชุดเดียวตลอดตัว · แรงบิดสมดุล (ไม่ลดค่า)</p>
+          <label class="fl">หน้าตัด</label><select id="secSel">${secs.map(x => `<option ${x === e.sec ? 'selected' : ''}>${x}</option>`).join('')}</select>
+          <button class="btn" id="applySec">Apply</button> <button class="btn danger" id="delSel">ลบคานโค้ง</button>
+          ${F ? `<p class="note">การแอ่นตัวทั้งโค้ง λΔ<sub>D</sub>+Δ<sub>L</sub> = <b>${fmt(F.dlt, 1)}</b> มม. ${F.ok ? '≤' : '>'} L/${F.wall ? 480 : 240} = ${fmt(F.lim, 1)} มม. ${F.ok ? '✓' : '✗ เพิ่มความลึกคาน'}</p>` : ''}
+          ${d ? designBox(d) : ''}`;
+        $('#edOne').onclick = editSel; bindIso(); $('#mlAdd').onclick = dlgMemberLoad; $('#delSel').onclick = deleteSel;
+        $('#applySec').onclick = () => { snapshot(); for (const m of ms) if (m.src) m.src.sec = $('#secSel').value; changed(); }; return; } }
       const secs = allSections();
       P.innerHTML = `<button class="btn pri" id="edOne" style="width:100%;margin-bottom:6px">✎ แก้ไขเฉพาะ${ms.length > 1 ? ` ${ms.length} ชิ้นที่เลือก` : 'ชิ้นนี้'} (ขนาด/เหล็กเสริม)</button>${isoBtn()}<button class="btn sm" id="mlAdd" style="margin-bottom:6px">+ แรงแผ่ (Member Load)</button><h4>Element ที่เลือก (${ms.length})</h4>
         <div class="kv"><span>ชนิด</span><b>${kindName(e)}</b><span>วัสดุ</span><b>${KS.parseRC(e.sec) ? 'คสล. (RC)' : 'เหล็กรูปพรรณ'}</b>
@@ -4484,7 +4495,11 @@ function editSel() {
   const k = own[0].kind, rc = !!KS.parseRC(own[0].sec); if (own.some(e => e.kind !== k || !!KS.parseRC(e.sec) !== rc)) { toast('เลือกชิ้นส่วนชนิดเดียวกัน (เสาอย่างเดียว หรือคานอย่างเดียว) เพื่อแก้พร้อมกัน', 1); return; }
   if (!rc) dlgEditSteel(own); else if (k === 'C') dlgEditCol(own); else dlgEditBeam(own);
 }
-const eNames = ms => ms.slice(0, 8).map(e => (DES && DES.mem[e.id] && DES.mem[e.id].mark ? DES.mem[e.id].mark + ' ' : '') + (A && e.na != null ? (e.kind === 'C' ? `${nodeName(A.nodes[e.na])} (Z ${fmt(Math.min(A.nodes[e.na].z, A.nodes[e.nb].z), 2)}→${fmt(Math.max(A.nodes[e.na].z, A.nodes[e.nb].z), 2)})` : nodeName(A.nodes[e.na]) + '→' + nodeName(A.nodes[e.nb])) : e.id)).join(', ') + (ms.length > 8 ? ` … (${ms.length})` : '');
+// v279: คานโค้ง — ท่อนย่อยของโค้งเดียวกันแสดงเป็นรายการเดียว
+function arcCollapse(ms) { const out = [], seen = {}; for (const e of ms) { const g = e.src && e.src.arc; if (!g) { out.push({ e, all: [e] }); continue; } if (seen[g]) { seen[g].all.push(e); continue; } seen[g] = { e, all: [e], arc: g }; out.push(seen[g]); } return out; }
+const arcName = o => { const I = arcInfo(o.arc), d = DES && DES.mem[o.e.id]; return `${d && d.mark ? d.mark + ' ' : ''}คานโค้ง R ${fmt(I ? I.r : 0, 2)} ม. ยาวตามโค้ง ${fmt(I ? I.len : 0, 2)} ม.`; };
+const eNames = ms => { const C = arcCollapse(ms); if (C.some(o => o.arc)) return C.slice(0, 8).map(o => o.arc ? arcName(o) : eNames0([o.e])).join(', ') + (C.length > 8 ? ` … (${C.length})` : ''); return eNames0(ms); };
+const eNames0 = ms => ms.slice(0, 8).map(e => (DES && DES.mem[e.id] && DES.mem[e.id].mark ? DES.mem[e.id].mark + ' ' : '') + (A && e.na != null ? (e.kind === 'C' ? `${nodeName(A.nodes[e.na])} (Z ${fmt(Math.min(A.nodes[e.na].z, A.nodes[e.nb].z), 2)}→${fmt(Math.max(A.nodes[e.na].z, A.nodes[e.nb].z), 2)})` : nodeName(A.nodes[e.na]) + '→' + nodeName(A.nodes[e.nb])) : e.id)).join(', ') + (ms.length > 8 ? ` … (${ms.length})` : '');
 const okTag = d => d ? (d.ok ? '<b style="color:#16a34a">✓ ผ่าน</b>' : '<b style="color:#dc2626">✗ ไม่ผ่าน</b>') : '-';
 function rcSecInputs(sec, col) { const r = KS.parseRC(sec) || [20, 40], c = KS.circD(sec); return (col ? `<label>รูปทรงเสา</label><select id="ed_sh" onchange="const c=this.value==='c';document.getElementById('ed_hx').style.display=c?'none':'';document.getElementById('ed_bl2').textContent=c?'เส้นผ่านศูนย์กลาง D (ซม.)':'ขนาด b × h (ซม.)'"><option value="r" ${c ? '' : 'selected'}>สี่เหลี่ยม</option><option value="c" ${c ? 'selected' : ''}>กลม</option></select>` : '') + `<label id="ed_bl2">${c ? 'เส้นผ่านศูนย์กลาง D (ซม.)' : 'ขนาด b × h (ซม.)'}</label><span><input id="ed_b" type="number" step="5" min="10" value="${r[0]}" style="width:5em"><span id="ed_hx" style="${c ? 'display:none' : ''}"> × <input id="ed_h" type="number" step="5" min="10" value="${r[1]}" style="width:5em"></span></span>`; }
 const rcSecRead = () => $('#ed_sh') && $('#ed_sh').value === 'c' ? `RC D${+$('#ed_b').value || 30}` : `RC ${+$('#ed_b').value || 20}x${+$('#ed_h').value || 40}`;
@@ -4492,7 +4507,7 @@ function edDialog(title, ms, body, prev, save) {
   const d = dlg(title, `<p class="note">แก้เฉพาะ: ${eNames(ms)} · ช่องว่าง = ให้โปรแกรมออกแบบอัตโนมัติ</p>${body}<div id="ed_res" style="margin-top:10px"></div>`, () => save(), 'บันทึก', true);
   const run = () => { try { $('#ed_res').innerHTML = prev(); } catch (e) { $('#ed_res').innerHTML = '<p class="note">' + esc(e.message) + '</p>'; } };
   $$('#dlg input,#dlg select').forEach(i => i.addEventListener('input', run)); run(); return d; }
-const prevRows = (ms, f, secChanged, cx) => `<h4>ผลตรวจ (ตัวอย่างก่อนบันทึก${secChanged ? ' · เปลี่ยนขนาด: ใช้แรงจากผลวิเคราะห์เดิม ค่าจริงจะคำนวณใหม่หลังบันทึก' : ''})</h4><table class="tb"><tr><th>ชิ้นส่วน</th><th>หน้าตัด</th><th>เหล็กเสริม</th><th>ratio</th><th>ผล</th></tr>${ms.slice(0, 12).map(e => { const d = f(e); return `<tr class="${d && d.ok ? '' : 'ng'}"><td>${eNames([e])}</td><td>${esc(d ? d.sec : '')}</td><td class="sm">${d ? esc(d.bars ? d.bars + ' · ปลอก ' + d.stir : d.top ? 'บน ' + d.top + ' · ล่าง ' + d.bot + ' · ปลอก ' + d.stir : d.sec) : ''}</td><td>${d ? fmt(d.ratio, 2) : '-'}</td><td>${okTag(d)}</td></tr>${d && !d.ok ? `<tr><td colspan="5">${adviceHTML(adviseMem(cx ? cx(e) : e, d))}</td></tr>` : ''}`; }).join('')}</table>`;
+const prevRows = (ms, f, secChanged, cx) => `<h4>ผลตรวจ (ตัวอย่างก่อนบันทึก${secChanged ? ' · เปลี่ยนขนาด: ใช้แรงจากผลวิเคราะห์เดิม ค่าจริงจะคำนวณใหม่หลังบันทึก' : ''})</h4><table class="tb"><tr><th>ชิ้นส่วน</th><th>หน้าตัด</th><th>เหล็กเสริม</th><th>ratio</th><th>ผล</th></tr>${arcCollapse(ms).slice(0, 12).map(o => { const e = o.e, L0 = o.all.map(f).filter(Boolean), d = L0.find(x => !x.ok) || L0.reduce((a, x) => !a || (x.ratio || 0) > (a.ratio || 0) ? x : a, null); return `<tr class="${d && d.ok ? '' : 'ng'}"><td>${o.arc ? arcName(o) : eNames([e])}</td><td>${esc(d ? d.sec : '')}</td><td class="sm">${d ? esc(d.bars ? d.bars + ' · ปลอก ' + d.stir : d.top ? 'บน ' + d.top + ' · ล่าง ' + d.bot + ' · ปลอก ' + d.stir : d.sec) : ''}</td><td>${d ? fmt(d.ratio, 2) : '-'}</td><td>${okTag(d)}</td></tr>${d && !d.ok ? `<tr><td colspan="5">${adviceHTML(adviseMem(cx ? cx(e) : e, d))}</td></tr>` : ''}`; }).join('')}</table>`;
 function dlgEditCol(ms) {
   const e = ms[0], s = e.src, d0 = DES && DES.mem[e.id] || {}, fx = s.fixBars;
   const body = `<div class="grid2">${rcSecInputs(e.sec, 1)}
@@ -4512,8 +4527,8 @@ function dlgEditBeam(ms) {
     <label>เหล็กปลอก</label><input id="ed_st" value="${esc(rb.stir || '')}" placeholder="อัตโนมัติ (${esc(d0.stir || '-')}) เช่น RB9@0.15"></div>`;
   const opt = () => ({ sec: rcSecRead(), top: $('#ed_top').value.trim(), bot: $('#ed_bot').value.trim(), stir: $('#ed_st').value.trim() });
   const rbOf = (x, o) => { if (!o.top && !o.bot && !o.stir) return null; const a = A ? KS.designBeam(A, Object.assign({}, x, { sec: o.sec, src: Object.assign({}, x.src, { rb: null }) })) : {}; return { top: o.top || a.top, bot: o.bot || a.bot, stir: o.stir || a.stir }; };
-  edDialog(`แก้ไขคาน ${ms.length} ช่วง`, ms, body, () => { const o = opt(); return prevRows(ms, x => A ? KS.designBeam(A, Object.assign({}, x, { sec: o.sec, src: Object.assign({}, x.src, { rb: rbOf(x, o) }) })) : null, o.sec !== e.sec, x => Object.assign({}, x, { sec: o.sec, src: Object.assign({}, x.src, { rb: rbOf(x, o) }) })); },
-    () => { const o = opt(); snapshot(); for (const x of ms) { const r = rbOf(x, o); x.src.sec = o.sec; if (r) x.src.rb = r; else delete x.src.rb; } changed(); runFEM(); toast(`แก้ไขคาน ${ms.length} ช่วงแล้ว`); });
+  edDialog(ms.every(x => x.src && x.src.arc) ? `แก้ไขคานโค้ง ${arcCollapse(ms).length} ตัว` : `แก้ไขคาน ${arcCollapse(ms).length} ${ms.some(x => x.src && x.src.arc) ? 'ตัว' : 'ช่วง'}`, ms, body, () => { const o = opt(); return prevRows(ms, x => A ? KS.designBeam(A, Object.assign({}, x, { sec: o.sec, src: Object.assign({}, x.src, { rb: rbOf(x, o) }) })) : null, o.sec !== e.sec, x => Object.assign({}, x, { sec: o.sec, src: Object.assign({}, x.src, { rb: rbOf(x, o) }) })); },
+    () => { const o = opt(); snapshot(); for (const x of ms) { const r = rbOf(x, o); x.src.sec = o.sec; if (r) x.src.rb = r; else delete x.src.rb; } changed(); runFEM(); toast(`แก้ไขคาน ${arcCollapse(ms).length} ${ms.some(x => x.src && x.src.arc) ? 'ตัว' : 'ช่วง'}แล้ว`); });
 }
 function dlgEditSteel(ms) {
   const e = ms[0], st = Object.keys(KS.STEEL);
@@ -7620,14 +7635,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 279</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 280</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 279 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 280 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7910,7 +7925,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 279;
+const KC_VER = 280;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
