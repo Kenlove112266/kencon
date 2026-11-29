@@ -434,18 +434,19 @@ function roofGeo(p) { const tn = Math.tan(p.pitch * Math.PI / 180), rx = (p.ridg
   const U1 = rx ? p.x1 : p.y1, U2 = rx ? p.x2 : p.y2, V1 = rx ? p.y1 : p.x1, V2 = rx ? p.y2 : p.x2, vm = (V1 + V2) / 2, W = V2 - V1;
   let vr = vm, snap = null;
   if (ROOF_SUP && !p._part && (p.type === 'hip' || p.type === 'gable' || !p.type) && p.ridgeSnap !== false && !roofEdited(p) && !(p.wings && p.wings.length)) {
-    const lim = Math.min(0.6, 0.15 * W); let best = null; const LN = {};   // v269: คานแนวเดียวกันที่แบ่งช่วงตามกริด → รวมความยาวทั้งแนว (เดิมดูทีละช่วง → ไม่ถึง 50% → สันไม่ย้ายขึ้นคาน ดั้งไม่ตรงหัวเสา)
+    const lim = Math.min(1.5, 0.25 * W); let best = null; const LN = {}; /* v270: ยอมให้หลังคาปรับระยะ/ความชันเองได้มากขึ้น (เดิม ≤ 60 ซม. และ ≤ 15%) เพื่อให้สันอยู่บนคาน · ความชันฝั่งแคบต้องไม่เกิน 45° */   // v269: คานแนวเดียวกันที่แบ่งช่วงตามกริด → รวมความยาวทั้งแนว (เดิมดูทีละช่วง → ไม่ถึง 50% → สันไม่ย้ายขึ้นคาน ดั้งไม่ตรงหัวเสา)
     for (const b of ROOF_SUP.B) { if (Math.abs(b.a[2] - p.z) > 0.05) continue; const bu1 = rx ? b.a[0] : b.a[1], bu2 = rx ? b.b[0] : b.b[1], bv1 = rx ? b.a[1] : b.a[0], bv2 = rx ? b.b[1] : b.b[0]; if (Math.abs(bv1 - bv2) > 1e-3) continue;
       const ov = Math.min(Math.max(bu1, bu2), U2) - Math.max(Math.min(bu1, bu2), U1); if (ov <= 0) continue; const kk = bv1.toFixed(3); (LN[kk] = LN[kk] || { v: bv1, ov: 0, b }).ov += ov; }
-    for (const kk in LN) { const o = LN[kk]; if (o.ov < 0.5 * (U2 - U1) - 1e-6) continue; const d = Math.abs(o.v - vm); if (d > 1e-3 && d <= lim + 1e-6 && (!best || d < best.d)) best = { v: o.v, d, b: o.b }; }
+    for (const kk in LN) { const o = LN[kk]; if (o.ov < 0.5 * (U2 - U1) - 1e-6) continue; const d = Math.abs(o.v - vm), wn = Math.min(o.v - V1, V2 - o.v), wx = Math.max(o.v - V1, V2 - o.v); if (wn <= 0.3 || tn * wx / wn > 1 + 1e-9) continue; if (d > 1e-3 && d <= lim + 1e-6 && (!best || d < best.d)) best = { v: o.v, d, b: o.b }; }
     if (best) { const wmx = Math.max(best.v - V1, V2 - best.v); if (p.type !== 'hip' || U2 - U1 >= 2 * wmx - 1e-6) { vr = best.v; snap = best.b; } } }
   const wl = vr - V1, wr = V2 - vr, wmax = Math.max(wl, wr), H = tn * (snap ? wmax : W / 2), tnA = H / wl, tnB = H / wr;
   let ur1 = U1 + (snap ? wmax : W / 2), ur2 = U2 - (snap ? wmax : W / 2), posts = null;
+  if (snap && p.type !== 'hip') { ur1 = U1; ur2 = U2; }   // v270: จั่ว — สันยาวเต็ม U1..U2 (เดิมใช้ U1+wmax → ดั้งหลุดนอกแนวสันเมื่อหลังคาสั้น)
   if (snap) {   // v212: ดั้งต้องตรงเสา/คานก่อน → จุดบนแนวสันที่มีหัวเสาหรือคานตัด · ปลายสันเลื่อนไปที่จุดรองรับที่ใกล้ (≤ 50 ซม.) แล้วปรับความชันด้านปลายตาม
     const sup = []; for (const c of ROOF_SUP.C) { const t = c.a[2] > c.b[2] ? c.a : c.b; if (Math.abs(t[2] - p.z) > 0.05) continue; const cu = rx ? t[0] : t[1], cv = rx ? t[1] : t[0]; if (Math.abs(cv - vr) < 0.05 && cu > U1 + 0.3 && cu < U2 - 0.3) sup.push(cu); }
     for (const b of ROOF_SUP.B) { if (Math.abs(b.a[2] - p.z) > 0.05) continue; const bu1 = rx ? b.a[0] : b.a[1], bu2 = rx ? b.b[0] : b.b[1], bv1 = rx ? b.a[1] : b.a[0], bv2 = rx ? b.b[1] : b.b[0]; if (Math.abs(bu1 - bu2) > 1e-3) continue; if (Math.min(bv1, bv2) <= vr + 0.05 && Math.max(bv1, bv2) >= vr - 0.05 && bu1 > U1 + 0.3 && bu1 < U2 - 0.3) sup.push(bu1); }
     sup.sort((x, y) => x - y); const S = sup.filter((u, i) => !i || u - sup[i - 1] > 0.05);
-    if (p.type === 'hip') { const n1 = S.filter(u => Math.abs(u - ur1) <= 0.5).sort((x, y) => Math.abs(x - ur1) - Math.abs(y - ur1))[0], n2 = S.filter(u => Math.abs(u - ur2) <= 0.5).sort((x, y) => Math.abs(x - ur2) - Math.abs(y - ur2))[0]; if (n1 != null) ur1 = n1; if (n2 != null) ur2 = n2; if (ur2 < ur1) { const m = (ur1 + ur2) / 2; ur1 = ur2 = m; } }
+    if (p.type === 'hip') { const n1 = S.filter(u => Math.abs(u - ur1) <= 1.0).sort((x, y) => Math.abs(x - ur1) - Math.abs(y - ur1))[0], n2 = S.filter(u => Math.abs(u - ur2) <= 1.0).sort((x, y) => Math.abs(x - ur2) - Math.abs(y - ur2))[0]; /* v270: ปลายสันเลื่อนไปหัวเสา/คานที่ใกล้ ≤ 1 ม. (เดิม 50 ซม.) */ if (n1 != null) ur1 = n1; if (n2 != null) ur2 = n2; if (ur2 < ur1) { const m = (ur1 + ur2) / 2; ur1 = ur2 = m; } }
     posts = [...new Set([ur1, ...S.filter(u => u > ur1 + 0.05 && u < ur2 - 0.05), ur2].map(u => +u.toFixed(4)))]; }
   const tE1 = p.type === 'hip' ? H / Math.max(1e-6, ur1 - U1) : tn, tE2 = p.type === 'hip' ? H / Math.max(1e-6, U2 - ur2) : tn;
   let ov = null; if (snap) { const [ohx, ohy] = ohXY(p), o0 = p.type === 'hip' ? (rx ? ohy : ohx) : +p.overhang || 0, D = o0 * tn, oE0 = p.type === 'hip' ? (rx ? ohx : ohy) : Math.max(0, +p.rake || 0);   // v213: เชิงชายระดับเดียวรอบ (ไม่หักมุม) → ระยะยื่นแต่ละด้าน = ระยะตก ÷ ความชันด้านนั้น
@@ -7469,14 +7470,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 269</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 270</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 269 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 270 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7750,7 +7751,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 269;
+const KC_VER = 270;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
