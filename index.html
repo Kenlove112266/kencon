@@ -3005,7 +3005,8 @@ function arcInfo(g) { const S = M.members.filter(e => e.arc === g); if (!S.lengt
 function unifyArcSecs() {   // v281: คานโค้ง 1 ตัว = หน้าตัดเดียวตลอด (ใช้หน้าตัดใหญ่สุดของท่อนย่อย) — เช่นหลัง Auto Fix ขยายบางท่อน
   const G = {}; let n = 0; for (const e of M.members) if (e.arc && KS.parseRC(e.sec)) (G[e.arc] = G[e.arc] || []).push(e);
   for (const g in G) { const big = G[g].map(e => e.sec).reduce((a, b) => { const p = KS.parseRC(a), q = KS.parseRC(b); return q[0] * q[1] > p[0] * p[1] || (q[0] * q[1] === p[0] * p[1] && q[1] > p[1]) ? b : a; }); for (const e of G[g]) if (e.sec !== big) { e.sec = big; n++; } } return n; }
-function fixGroups() { unifyArcSecs();   // เลขกลุ่ม cb/arc ที่ถูกคัดลอกซ้ำ (Copy/Mirror/Copy Level) → แยกเลขใหม่ตามชิ้นที่ต่อกันจริง · หาท่อนกลางของคานโค้งไว้วางป้ายเบอร์
+let ARC_M = null, ARC_N = -1;   // v286: เปิดไฟล์/รีเฟรช/ย้อนกลับ โดยไม่ผ่าน changed() → คำนวณกลุ่มคานโค้งใหม่ตอนวาด
+function fixGroups() { ARC_M = M; ARC_N = M.members.length; unifyArcSecs();   // เลขกลุ่ม cb/arc ที่ถูกคัดลอกซ้ำ (Copy/Mirror/Copy Level) → แยกเลขใหม่ตามชิ้นที่ต่อกันจริง · หาท่อนกลางของคานโค้งไว้วางป้ายเบอร์
   const by = {}; for (const e of M.members) if (e.cb) (by[e.cb] = by[e.cb] || []).push(e); let nx = Math.max(0, ...M.members.map(e => Math.max(+e.cb || 0, +e.arc || 0))); ARC_MID = new Set(); ARC_END = new Set(); ARC_C = {};
   const k = p => p.map(v => Math.round(v * 1000)).join(',');
   for (const g in by) { const L = by[g], par = L.map((_, i) => i), f = i => par[i] === i ? i : (par[i] = f(par[i])), at = {};
@@ -3126,6 +3127,7 @@ function dlgQuality() { const q = V.quality || 4; const d = dlg('◈ คุณ�
 let DRAW_RAF = 0, FAST_T = 0;
 function drawSoon(fast) { if (fast) { V.fast = true; clearTimeout(FAST_T); FAST_T = setTimeout(() => { V.fast = false; draw(); }, 150); } if (DRAW_RAF) return; DRAW_RAF = requestAnimationFrame(() => { DRAW_RAF = 0; draw(); }); }
 function draw(target, vwIn) {
+  if (ARC_M !== M || ARC_N !== M.members.length) try { fixGroups(); } catch (er) { }
   const c = target || cv(); if (!c || !M) return; if (!target && !vwIn) saveView();
   const vw = vwIn || V;
   const dpr = target ? ((vwIn && vwIn.dpr) || 1) : Math.max(0.5, (window.devicePixelRatio || 1) * [1, 0.6, 0.8, 1, 1, 1][V.quality || 4]), W = target ? c.width / dpr : c.clientWidth, H = target ? c.height / dpr : c.clientHeight;
@@ -7689,14 +7691,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 285</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 286</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 285 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 286 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7980,7 +7982,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 285;
+const KC_VER = 286;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
