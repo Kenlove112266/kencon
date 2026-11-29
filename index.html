@@ -1467,6 +1467,20 @@ function eqParams(m, H) {
 }
 // ฐานรากกำหนดเองรายตำแหน่ง (Select/Add Footing): m.found.ov["x,y"] = { type, B, h, Bx, By, np, pileType, Qp, db, nb } (0/ว่าง = อัตโนมัติ)
 const fkey = (x, y) => `${(+x).toFixed(3)},${(+y).toFixed(3)}`;
+function footEnvelope(A, D) {
+  const m = A.m, tol = (m.grpTolF != null ? m.grpTolF : 50) / 100; if (!(tol > 0) || !m.found) return;
+  const L = Object.keys(D.found).map(i => ({ i: +i, f: D.found[i] })).filter(o => o.f && !o.f.np && !o.f.user && o.f.ok && o.f.Bx !== undefined || (o.f && !o.f.np && !o.f.user && o.f.ok && o.f.B > 0));
+  if (L.length < 2) return; const dim = f => [f.Bx || f.B, f.By || f.B, f.h], cost = f => footCost(m, f);
+  L.forEach(o => o.c = cost(o.f)); L.sort((a, b) => b.c - a.c || b.f.h - a.f.h);
+  const ovAll = m.found.ov = m.found.ov || {}, T = [];   // ชนิดฐานรากที่ใช้แล้ว [Bx, By, h]
+  for (const o of L) { const n = A.nodes[o.i], key = fkey(n.x, n.y), [bx, by, h] = dim(o.f); let best = null;
+    for (const t of T) { if (t[0] + 1e-6 < bx || t[1] + 1e-6 < by || t[2] < h) continue; if (t[0] === bx && t[1] === by && t[2] === h) { best = null; break; }
+      const had = Object.prototype.hasOwnProperty.call(ovAll, key), old = ovAll[key]; ovAll[key] = Math.abs(t[0] - t[1]) < 1e-6 ? { B: t[0], h: t[2] } : { Bx: t[0], By: t[1], h: t[2] };
+      let f2 = null; try { f2 = designFooting(A, o.i); } catch (e) { } if (had) ovAll[key] = old; else delete ovAll[key];
+      if (f2 && f2.ok) { f2.user = false; f2.env = true; const c2 = cost(f2); if (c2 <= o.c * (1 + tol) + 1e-6 && (!best || c2 < best.c)) best = { f: f2, c: c2 }; } }
+    if (best) D.found[o.i] = best.f; else if (!T.some(t => t[0] === bx && t[1] === by && t[2] === h)) T.push([bx, by, h]); }
+  if (!Object.keys(ovAll).length) delete m.found.ov;
+}
 function footOv(m, n) { const o = m.found && m.found.ov && n ? m.found.ov[fkey(n.x, n.y)] : null; return o && Object.keys(o).some(k => o[k] && o[k] !== 'auto') ? o : null; }
 function designFooting(A, i) {
   const m = A.m, F = Object.assign({}, m.found), n = A.nodes[i], ov = footOv(m, n);
@@ -1722,13 +1736,16 @@ function designAll(A) {
   for (const st of m.stairs) D.stair[st.id] = designStair(m, st);
   for (const rf of m.roofs) D.purlin[rf.id] = designPurlin(m, rf);
   for (const i in A.R) D.found[i] = designFooting(A, +i);
+  footEnvelope(A, D);   // v263: ลดเบอร์ฐานราก — ใช้ขนาดฐานรากที่ใหญ่กว่าที่มีอยู่แล้ว (ออกแบบตรวจซ้ำจริงทุกฐาน) ถ้าราคาเพิ่มไม่เกินค่าที่ตั้ง
   // footing groups F1, F2 ...
   const g = {}; let k = 0;
   { const G = {}; for (const i in D.found) { const f = D.found[i], key = f.label + (f.user ? '|' + f.bars : ''); (G[key] = G[key] || []).push(f); }   // ฐานเข็ม: F + จำนวนเข็ม (F4 = 4 ต้น), ขนาดต่างกัน → F4, F4A, F4B …; ฐานแผ่ (ไม่มีเข็ม) เรียง F1, F2 … ตามเดิม
     const keys = Object.keys(G), pile = keys.filter(q => G[q][0].np), hasPile = pile.length > 0, byN = {};
     for (const q of pile) (byN[G[q][0].np] = byN[G[q][0].np] || []).push(q);
     for (const n in byN) byN[n].sort((p, q) => { const a = G[p][0], b = G[q][0]; return a.Bx * a.By - b.Bx * b.By || a.h - b.h || (p < q ? -1 : 1); }).forEach((q, j) => { const mk = 'F' + n + (j ? String.fromCharCode(64 + j) : ''); G[q].forEach(f => f.mark = mk); });
-    for (const q of keys) if (!G[q][0].np) { const mk = (hasPile ? 'FS' : 'F') + (++k); G[q].forEach(f => f.mark = mk); } }
+    for (const q of keys) if (!G[q][0].np) { const mk = (hasPile ? 'FS' : 'F') + (++k); G[q].forEach(f => f.mark = mk); }
+    for (const q of keys) { const L2 = G[q]; if (L2.length < 2 || L2[0].np || L2.some(f => f.user && !f.env)) continue; const As = f => (f.bx ? f.bx.n * f.bx.d * f.bx.d : 0) + (f.by ? f.by.n * f.by.d * f.by.d : 0), top = L2.reduce((a, f) => As(f) > As(a) ? f : a);   // v263: เบอร์เดียวกัน = เหล็กเท่ากัน (ใช้ของฐานที่เหล็กมากสุด · ปลอดภัยเสมอ)
+      for (const f of L2) if (f !== top) { f.bars = top.bars; f.bx = Object.assign({}, top.bx); if (top.by) f.by = Object.assign({}, top.by); } } }
   harmonizeCols(A, D);
   stubDowels(A, D);
   groupAll(A, D);
@@ -4955,19 +4972,19 @@ function costSuggest() { if (!A) runFEM(); if (!A || !DES) return []; const G = 
   return out.sort((a, b) => b.save - a.save); }
 // v262: จำนวนเบอร์ — นับเบอร์คาน/เสา/พื้น/ฐานราก · เลือกระดับ "ประหยัดเหล็ก ↔ เบอร์น้อย" ได้ตลอดเวลา (ใช้เหล็กของตัวที่หนักที่สุดในกลุ่ม = ปลอดภัยเสมอ)
 function markCounts(D) { D = D || DES; if (!D || !D.groups) return null; const G = D.groups; return { B: G.beam.length, C: new Set(G.col.map(g => g.base || g.mark)).size, S: G.slab.length, F: new Set(Object.values(D.found || {}).map(f => f.mark)).size }; }
-const MARK_PRESET = [['eco', 'ประหยัดเหล็กสุด', 'เบอร์มากขึ้น', 10, 20], ['std', 'มาตรฐาน (ค่าเริ่มต้น)', '', 20, 40], ['few', 'เบอร์น้อย', 'ใช้เหล็กเผื่อมากขึ้น', 40, 60], ['min', 'เบอร์น้อยที่สุด', 'ใช้เหล็กเผื่อมากที่สุด', 80, 90]];
+const MARK_PRESET = [['eco', 'ประหยัดเหล็กสุด', 'เบอร์มากขึ้น', 10, 20, 0], ['std', 'มาตรฐาน (ค่าเริ่มต้น)', '', 20, 40, 50], ['few', 'เบอร์น้อย', 'ใช้เหล็ก/คอนกรีตเผื่อมากขึ้น', 40, 60, 120], ['min', 'เบอร์น้อยที่สุด', 'ใช้เหล็ก/คอนกรีตเผื่อมากที่สุด', 80, 90, 300]];
 function rebarKg(D) { let t = 0; const wt = d => 0.00617 * d * d, sum = (txt, L) => { String(txt || '').replace(/(\d+)\s*(?:DB|RB)\s*(\d+)/gi, (_, n, d) => { t += +n * wt(+d) * L; return _; }); };
   for (const e of (A ? A.mem : [])) { const d = D.mem[e.id]; if (!d || !KS.parseRC(e.sec)) continue; const L = e.L || 0; if (e.kind === 'B') { sum(d.gTop || d.top, L); sum(d.gBot || d.bot, L); } else if (e.kind === 'C') sum(d.bars, L); } return t; }
-function dlgMarks() { if (!A) runFEM(); if (!A || !DES) return; const m0 = A.m, keep = [m0.grpTolB, m0.grpTolC], cur = markCounts(), kg0 = rebarKg(DES);
-  const P = MARK_PRESET.map(([k, nm, note, tb, tc]) => { m0.grpTolB = tb; m0.grpTolC = tc; let D2 = null; try { D2 = KS.designAll(A); } catch (e) { } return { k, nm, note, tb, tc, n: D2 && markCounts(D2), kg: D2 ? rebarKg(D2) : 0 }; });
-  m0.grpTolB = keep[0]; m0.grpTolC = keep[1]; if (keep[0] == null) delete m0.grpTolB; if (keep[1] == null) delete m0.grpTolC;
-  const tbN = M.grpTolB != null ? M.grpTolB : 20, tcN = M.grpTolC != null ? M.grpTolC : 40, now = (P.find(p => p.tb === tbN && p.tc === tcN) || {}).k;
+function dlgMarks() { if (!A) runFEM(); if (!A || !DES) return; const m0 = A.m, keep = [m0.grpTolB, m0.grpTolC, m0.grpTolF], cur = markCounts(), kg0 = rebarKg(DES);
+  const P = MARK_PRESET.map(([k, nm, note, tb, tc, tf]) => { m0.grpTolB = tb; m0.grpTolC = tc; m0.grpTolF = tf; let D2 = null; try { D2 = KS.designAll(A); } catch (e) { } return { k, nm, note, tb, tc, tf, n: D2 && markCounts(D2), kg: D2 ? rebarKg(D2) : 0 }; });
+  m0.grpTolB = keep[0]; m0.grpTolC = keep[1]; m0.grpTolF = keep[2]; if (keep[0] == null) delete m0.grpTolB; if (keep[1] == null) delete m0.grpTolC; if (keep[2] == null) delete m0.grpTolF;
+  const tbN = M.grpTolB != null ? M.grpTolB : 20, tcN = M.grpTolC != null ? M.grpTolC : 40, tfN = M.grpTolF != null ? M.grpTolF : 50, now = (P.find(p => p.tb === tbN && p.tc === tcN && p.tf === tfN) || {}).k;
   const row = p => `<tr><td><input type="radio" name="mkp" value="${p.k}"${p.k === now ? ' checked' : ''}></td><td><b>${p.nm}</b>${p.note ? `<br><small>${p.note}</small>` : ''}</td><td>${p.n ? p.n.B : '-'}</td><td>${p.n ? p.n.C : '-'}</td><td>${p.n ? p.n.S : '-'}</td><td>${p.n ? p.n.F : '-'}</td><td>${p.n ? (p.n.B + p.n.C + p.n.S + p.n.F) : '-'}</td><td>${kg0 ? (p.kg >= kg0 ? '+' : '') + fmt((p.kg - kg0) / kg0 * 100, 1) + '%' : '-'}</td></tr>`;
   dlg('🔢 จำนวนเบอร์ คาน / เสา / พื้น / ฐานราก', `<p style="margin:0 0 6px">ตอนนี้: คาน <b>${cur.B}</b> · เสา <b>${cur.C}</b> · พื้น <b>${cur.S}</b> · ฐานราก <b>${cur.F}</b> เบอร์ — เลือกระดับแล้วกดใช้ เปลี่ยนกลับได้ตลอดเวลา</p>
     <table class="t sm" style="width:100%"><tr><th></th><th>ระดับ</th><th>คาน</th><th>เสา</th><th>พื้น</th><th>ฐานราก</th><th>รวม</th><th>เหล็กคาน+เสา</th></tr>${P.map(row).join('')}</table>
-    <p class="note">เบอร์น้อย = คานหน้าตัดเดียวกันใช้เหล็กของตัวที่หนักที่สุดในกลุ่ม (ปลอดภัยเสมอ แต่เหล็กเพิ่ม) · ขนาดหน้าตัดไม่เปลี่ยน · พื้นและฐานรากจัดเบอร์ตามความหนา/ขนาดเดิม</p>`, d => {
-    const p = P.find(x => x.k === (d.querySelector('[name=mkp]:checked') || {}).value); if (!p) return; snapshot(); M.grpTolB = p.tb; M.grpTolC = p.tc; save(); runFEM.busy = true; try { runFEM(); } finally { runFEM.busy = false; }
-    const n = markCounts(); toast(`จำนวนเบอร์: คาน ${cur.B}→${n.B} · เสา ${cur.C}→${n.C} · พื้น ${n.S} · ฐานราก ${n.F} (Ctrl+Z ย้อนได้)`, 0, 7000); }, 'ใช้ระดับนี้', 1); }
+    <p class="note">เบอร์น้อย = คานหน้าตัดเดียวกันใช้เหล็กของตัวที่หนักที่สุดในกลุ่ม (ปลอดภัยเสมอ แต่เหล็กเพิ่ม) · ฐานราก: ใช้ขนาดที่ใหญ่กว่าที่มีอยู่แล้ว (ตรวจผ่านจริงทุกฐาน) เบอร์เดียวกันใช้เหล็กเท่ากัน · ขนาดคาน/เสาไม่เปลี่ยน</p>`, d => {
+    const p = P.find(x => x.k === (d.querySelector('[name=mkp]:checked') || {}).value); if (!p) return; snapshot(); M.grpTolB = p.tb; M.grpTolC = p.tc; M.grpTolF = p.tf; save(); runFEM.busy = true; try { runFEM(); } finally { runFEM.busy = false; }
+    const n = markCounts(); toast(`จำนวนเบอร์: คาน ${cur.B}→${n.B} · เสา ${cur.C}→${n.C} · พื้น ${n.S} · ฐานราก ${cur.F}→${n.F} (Ctrl+Z ย้อนได้)`, 0, 7000); }, 'ใช้ระดับนี้', 1); }
 function costRevertHTML() { const H = M.costLog || []; return H.length ? `<h4 style="margin:10px 0 4px">ที่เปลี่ยนไปแล้ว — ย้อนกลับได้ทุกเมื่อ</h4><table class="t sm" style="width:100%">${H.map((h, i) => `<tr><td>${esc(h.t)}</td><td>${h.kind === 'C' ? 'เสา' : 'คาน'} ${esc(h.mark)} ×${h.ids.length}</td><td>${esc(h.from.replace('RC ', ''))} → ${esc(h.to.replace('RC ', ''))}</td><td><button type="button" class="btn" data-cr="${i}">ย้อนเป็น ${esc(h.from.replace('RC ', ''))}</button></td></tr>`).join('')}</table>` : ''; }
 function bindCostRevert(dd) { dd.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => { const H = M.costLog || [], h = H[+b.dataset.cr]; if (!h) return; const n0 = markCounts(); snapshot(); let k = 0; for (const id of h.ids) { const m = M.members.find(e => e.id === id); if (m && m.sec === h.to) { m.sec = h.from; delete m.rb; k++; } } H.splice(+b.dataset.cr, 1); changed(); runFEM.busy = true; try { runFEM(); } finally { runFEM.busy = false; } dd.close(); const n1 = markCounts(); toast(`ย้อน ${h.kind === 'C' ? 'เสา' : 'คาน'} ${h.mark} ${k} ชิ้นเป็น ${h.from.replace('RC ', '')}${n0 && n1 ? ` · เบอร์คาน ${n0.B}→${n1.B} · เสา ${n0.C}→${n1.C}` : ''}`, 0, 6000); }); }
 function dlgCostSuggest() { const t0 = performance.now(), L = costSuggest(), U = unitCost(); if (!L.length) { if ((M.costLog || []).length) { const d0 = dlg('💡 ข้อเสนอประหยัดต้นทุน', '<p>ไม่พบขนาดมาตรฐานที่ถูกกว่าและยังผ่านเพิ่มเติม</p>' + costRevertHTML(), null, '', 1); bindCostRevert(d0); return; } toast('ไม่พบขนาดมาตรฐานที่ถูกกว่าและยังผ่าน (ตรวจทุกกลุ่มคาน/เสาแล้ว)'); return; }
@@ -7319,14 +7336,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 262</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 263</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 262 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 263 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7598,7 +7615,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 262;
+const KC_VER = 263;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
