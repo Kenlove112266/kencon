@@ -2372,7 +2372,7 @@ function renderProps() {
           <button class="btn" id="applySec">Apply</button> <button class="btn danger" id="delSel">ลบคานโค้ง</button>
           ${F ? `<p class="note">การแอ่นตัวทั้งโค้ง λΔ<sub>D</sub>+Δ<sub>L</sub> = <b>${fmt(F.dlt, 1)}</b> มม. ${F.ok ? '≤' : '>'} L/${F.wall ? 480 : 240} = ${fmt(F.lim, 1)} มม. ${F.ok ? '✓' : '✗ เพิ่มความลึกคาน'}</p>` : ''}
           ${d ? designBox(d) : ''}`;
-        $('#edOne').onclick = editSel; bindIso(); $('#mlAdd').onclick = dlgMemberLoad; $('#delSel').onclick = deleteSel;
+        loadEditor(P, ms); $('#edOne').onclick = editSel; bindIso(); $('#mlAdd').onclick = dlgMemberLoad; $('#delSel').onclick = deleteSel;
         $('#applySec').onclick = () => { snapshot(); for (const m of ms) if (m.src) m.src.sec = $('#secSel').value; changed(); }; return; } }
       const secs = allSections();
       P.innerHTML = `<button class="btn pri" id="edOne" style="width:100%;margin-bottom:6px">✎ แก้ไขเฉพาะ${ms.length > 1 ? ` ${ms.length} ชิ้นที่เลือก` : 'ชิ้นนี้'} (ขนาด/เหล็กเสริม)</button>${isoBtn()}<button class="btn sm" id="mlAdd" style="margin-bottom:6px">+ แรงแผ่ (Member Load)</button><h4>Element ที่เลือก (${ms.length})</h4>
@@ -2386,7 +2386,7 @@ function renderProps() {
         <div class="row"><input id="newB" type="number" placeholder="b ซม." style="width:5em"> × <input id="newH" type="number" placeholder="h ซม." style="width:5em"><button class="btn sm" id="addRC">+ RC</button></div>
         <button class="btn" id="applySec">Apply</button> <button class="btn" id="addLd">+ แรงแผ่</button> <button class="btn danger" id="delSel">ลบ</button>`}
         ${one && DES && DES.mem[one] ? designBox(DES.mem[one]) + adviceHTML(adviseMem(findMem(one), DES.mem[one])) : ''}`;
-      if ($('#edOne')) $('#edOne').onclick = editSel; bindIso(); if ($('#mlAdd')) $('#mlAdd').onclick = dlgMemberLoad;
+      if (!gen) loadEditor(P, ms); if ($('#edOne')) $('#edOne').onclick = editSel; bindIso(); if ($('#mlAdd')) $('#mlAdd').onclick = dlgMemberLoad;
       if ($('#applySec')) $('#applySec').onclick = () => { snapshot(); for (const m of ms) if (m.src) { m.src.sec = $('#secSel').value; m.src.kind = $('#kSel').value; } changed(); };
       $$('#props [data-rel]').forEach(cb => cb.onchange = () => { snapshot(); for (const m of ms) if (m.src) { m.src.rel = Object.assign({}, m.src.rel || {}, { [cb.dataset.rel]: cb.checked }); if (!m.src.rel.i && !m.src.rel.j) delete m.src.rel; } changed(); });
       $$('#props [data-rot]').forEach(bt => bt.onclick = () => { snapshot(); for (const m of ms) if (m.src) m.src.rot = +bt.dataset.rot; changed(); });
@@ -4200,6 +4200,35 @@ function dlgCopyLevel() {
   const upd = () => { const zb = zOf(+v('ct')), rf = (M.roofs || []).some(r => Math.abs(r.z - zb) < 1e-3) || +v('ct') === M.grid.z.length - 1; $('#cpS').checked = !rf; $('#cpN').textContent = rf ? '(ระดับนี้เป็นระดับหลังคา — ไม่คัดลอกพื้นให้ ติ๊กเองได้)' : ''; };
   const ct = d && d.querySelector ? d.querySelector('#ct') : $('#ct'); if (ct) { ct.onchange = upd; upd(); }
 }
+// ================================================================== v285 แก้น้ำหนักบนคานที่แผงขวา (แรงแผ่ D/L · ผนัง ชนิด/สูง/ช่องเปิด/ช่วง)
+function loadEditor(P, ms) {
+  const own = ms.map(x => x.src).filter(e => e && M.members.includes(e)); if (!own.length) return; const ids = new Set(own.map(e => e.id)), beams = own.filter(e => e.kind === 'B');
+  const LG = {}; M.loads.forEach((q, i) => { if (!ids.has(q.mid)) return; const k = [q.c, q.w1, q.w2, q.s0 ?? '', q.s1 ?? ''].join('|'); (LG[k] = LG[k] || { q, idx: [] }).idx.push(i); }); const G = Object.values(LG);
+  const W0 = beams.find(e => e.wall), W = W0 && W0.wall, isArc = own.every(e => e.arc), one = own.length === 1 ? own[0] : null, q0 = W0 && KS.wallLoad(M, W0), Lb = one ? Math.hypot(one.b[0] - one.a[0], one.b[1] - one.a[1], one.b[2] - one.a[2]) : 0;
+  const cs = c => KS.CASES.map(x => `<option ${x === c ? 'selected' : ''}>${x}</option>`).join('');
+  let h = `<h4 style="margin-top:12px">น้ำหนักบนคาน</h4>`;
+  h += G.length ? `<table class="tb"><tr><th>Case</th><th>w₁</th><th>w₂</th><th></th></tr>${G.map((g, i) => `<tr><td><select data-lc="${i}" style="width:auto">${cs(g.q.c)}</select></td><td><input data-lw1="${i}" type="number" value="${g.q.w1}" style="width:5em"></td><td><input data-lw2="${i}" type="number" value="${g.q.w2}" style="width:5em"></td><td><button type="button" class="btn sm danger" data-ldel="${i}">ลบ</button></td></tr>${g.q.note ? `<tr><td colspan="4" class="note">${esc(g.q.note)}${g.idx.length > 1 ? ` · ${g.idx.length} ชิ้น` : ''}</td></tr>` : ''}${g.q.s1 != null ? `<tr><td colspan="4" class="note">ช่วง ${fmt(+g.q.s0 || 0, 2)}–${fmt(+g.q.s1, 2)} ม.</td></tr>` : ''}`).join('')}</table><button type="button" class="btn sm pri" id="ldApply">บันทึกแรงแผ่</button> ` : `<p class="note">ไม่มีแรงแผ่ที่ใส่เอง</p>`;
+  h += `<button type="button" class="btn sm" id="ldAdd">+ แรงแผ่</button>`;
+  if (beams.length) { const T = W ? W.t : 'b05'; h += `<h4 style="margin-top:10px">ผนังบนคาน${isArc ? ' (ทั้งคานโค้ง)' : beams.length > 1 ? ` (${beams.length} ชิ้น)` : ''}</h4>${W ? '' : '<p class="note">ยังไม่มีผนัง — ตั้งค่าแล้วกด ใส่ผนัง</p>'}
+    <div class="grid2"><label>ชนิดผนัง</label><select id="wpT">${Object.entries(KS.WALLS).map(([k, v]) => `<option value="${k}" ${k === T ? 'selected' : ''}>${esc(v[0])} (${v[1]} kg/m²)</option>`).join('')}<option value="cus" ${T === 'cus' ? 'selected' : ''}>กำหนดเอง</option></select>
+    <label>น้ำหนัก (kg/m²)</label><input id="wpU" type="number" value="${W && W.t === 'cus' ? +W.w || 0 : (KS.WALLS[T] || [0, 180])[1]}" ${T === 'cus' ? '' : 'disabled'}>
+    <label>ความสูง (ม.)</label><span><input id="wpH" type="number" step="0.05" value="${W && W.h !== 'auto' && W.h != null ? W.h : ''}" placeholder="อัตโนมัติ${q0 && q0.auto ? ' = ' + fmt(q0.h, 2) : ''}" style="width:6em"> <small>ว่าง = อัตโนมัติ</small></span>
+    <label>ช่องเปิด (%)</label><input id="wpO" type="number" min="0" max="90" value="${W ? +W.op || 0 : 0}">
+    ${one && !one.arc ? `<label>ช่วงผนัง จาก/ถึง (ม. จากปลาย i)</label><span><input id="wpS0" type="number" step="0.05" value="${q0 ? fmt(q0.s0, 2) : 0}" style="width:5em"> – <input id="wpS1" type="number" step="0.05" value="${q0 ? fmt(q0.s1, 2) : fmt(Lb, 2)}" style="width:5em"> <small>ยาวคาน ${fmt(Lb, 2)}</small></span>` : ''}</div>
+    ${q0 ? `<p class="note">ตอนนี้: ${esc(q0.name)} สูง ${fmt(q0.h, 2)} ม. → <b>W=${fmt(q0.w)} kg/m</b>${q0.part ? ` · ยาว ${fmt(q0.len, 2)} ม.` : ''}</p>` : ''}
+    <button type="button" class="btn sm pri" id="wpApply">${W ? 'บันทึกผนัง' : 'ใส่ผนัง'}</button>${W ? ' <button type="button" class="btn sm danger" id="wpDel">ลบผนัง</button>' : ''}`; }
+  P.insertAdjacentHTML('beforeend', h);
+  const tg = () => isArc ? M.members.filter(e => own.some(o => o.arc === e.arc)) : beams;
+  const ldEdit = f => { snapshot(); f(); changed(); };
+  P.querySelectorAll('[data-ldel]').forEach(b => b.onclick = () => ldEdit(() => { const g = G[+b.dataset.ldel], del = new Set(g.idx); M.loads = M.loads.filter((_, i) => !del.has(i)); toast('ลบแรงแผ่แล้ว'); }));
+  const ap = P.querySelector('#ldApply'); if (ap) ap.onclick = () => ldEdit(() => { G.forEach((g, i) => { const c = P.querySelector(`[data-lc="${i}"]`).value, w1 = +P.querySelector(`[data-lw1="${i}"]`).value || 0, w2 = +P.querySelector(`[data-lw2="${i}"]`).value || 0; for (const j of g.idx) Object.assign(M.loads[j], { c, w1, w2 }); }); toast('บันทึกแรงแผ่แล้ว'); });
+  P.querySelector('#ldAdd').onclick = dlgMemberLoad;
+  if (beams.length) { const t = P.querySelector('#wpT'), u = P.querySelector('#wpU'); t.onchange = () => { u.disabled = t.value !== 'cus'; if (t.value !== 'cus') u.value = (KS.WALLS[t.value] || [0, 0])[1]; };
+    P.querySelector('#wpApply').onclick = () => ldEdit(() => { const hv = P.querySelector('#wpH').value.trim(), o = { t: t.value, h: hv === '' ? 'auto' : +hv }; const op = +P.querySelector('#wpO').value || 0; if (op) o.op = Math.min(90, Math.max(0, op)); if (o.t === 'cus') o.w = +u.value || 0;
+      const s0e = P.querySelector('#wpS0'), s1e = P.querySelector('#wpS1'); if (s0e && one) { const a = Math.max(0, +s0e.value || 0), b = Math.min(Lb, +s1e.value || Lb); if (b - a < Lb - 1e-3 && b > a) { o.s0 = a; o.s1 = b; } }
+      for (const e of tg()) e.wall = Object.assign({}, o); V.loads = true; toast(`ผนัง ${esc((KS.WALLS[o.t] || ['กำหนดเอง'])[0])} — บันทึกแล้ว`); });
+    const wd = P.querySelector('#wpDel'); if (wd) wd.onclick = () => ldEdit(() => { for (const e of tg()) delete e.wall; toast('ลบผนังแล้ว'); }); }
+}
 function dlgMemberLoad() {
   // รับทั้งการเลือกชิ้นส่วนอย่างเดียว และการเลือกรวม (ลากกรอบได้ทั้งคาน+จุดต่อ แบบ Pro) — ใช้เฉพาะคาน/ชิ้นส่วนในโมเดล
   const all = sel.t === 'mix' ? sel.items.filter(o => o.t === 'mem').map(o => o.id) : sel.t === 'mem' ? sel.ids : [];
@@ -4709,13 +4738,13 @@ function drawWallLoads(ctx, P, vw, dark, ar) {
   if (V.lcase !== 'all' && V.lcase !== 'D') return; const col = dark ? '#f0a070' : '#c2410c';
   for (const sl of M.slabs) { if (!sl.wall || !sl.cant || isoOut(vw, 'slab', sl.id)) continue; if (vw.view === 'xy' && Math.abs(sl.z - zOf(V.lvl)) > 1e-3) continue; const S = KS.slabWall(M, sl); if (!S) continue;   // v174: ผนังบนพื้นยื่น
     for (const E of S.E) for (const [g0, g1] of E.segs) { let top; const EL = Math.hypot(E.b[0] - E.a[0], E.b[1] - E.a[1]) || 1, at = s2 => [E.a[0] + (E.b[0] - E.a[0]) * s2 / EL, E.a[1] + (E.b[1] - E.a[1]) * s2 / EL], nk = Math.max(2, Math.round((g1 - g0) * 2)); for (let k = 0; k <= nk; k++) { const xy = at(g0 + (g1 - g0) * k / nk), pp = ar(xy[0], xy[1], sl.z, vw.view === 'xy' ? 0 : 0.35 + 0.25 * E.w / 1000, col); if (k === Math.round(nk / 2)) top = pp; }
-      const mm = at((g0 + g1) / 2), m = vw.view === 'xy' ? P(mm[0], mm[1], sl.z) : top; if (!m) continue; const t = `w=${fmt(E.w)} kg/m (พื้นยื่น)`; ctx.save(); ctx.font = '600 11px system-ui'; ctx.textAlign = 'center'; const tw = ctx.measureText(t).width, y = vw.view === 'xy' ? m[1] + 16 : m[1] - 4; ctx.fillStyle = dark ? 'rgba(20,24,28,0.85)' : 'rgba(255,255,255,0.9)'; ctx.fillRect(m[0] - tw / 2 - 4, y - 11, tw + 8, 15); ctx.fillStyle = col; ctx.fillText(t, m[0], y); ctx.restore(); } }
+      const mm = at((g0 + g1) / 2), m = vw.view === 'xy' ? P(mm[0], mm[1], sl.z) : top; if (!m) continue; const t = `W=${fmt(E.w)} kg/m (พื้นยื่น)`; ctx.save(); ctx.font = '600 11px system-ui'; ctx.textAlign = 'center'; const tw = ctx.measureText(t).width, y = vw.view === 'xy' ? m[1] + 16 : m[1] - 4; ctx.fillStyle = dark ? 'rgba(20,24,28,0.85)' : 'rgba(255,255,255,0.9)'; ctx.fillRect(m[0] - tw / 2 - 4, y - 11, tw + 8, 15); ctx.fillStyle = col; ctx.fillText(t, m[0], y); ctx.restore(); } }
   for (const e of M.members) { if (!e.wall || e.kind !== 'B' || !memVisible(e, vw) || isoOut(vw, 'mem', 'M' + e.id)) continue; const q = KS.wallLoad(M, e); if (!(q.w > 0)) continue; let top;
-    if (e.arc) { const tops = arcArrows(e, vw.view === 'xy' ? 0 : 0.35 + 0.25 * q.w / 1000, col, ar); if (!ARC_MID.has(e.id)) continue; const I = arcInfo(e.arc), t = `w=${fmt(q.w)} kg/m · คานโค้งยาว ${fmt(I ? I.len : 0, 2)} ม.`; ctx.save(); ctx.font = '600 11px system-ui'; ctx.textAlign = 'center'; const tw = ctx.measureText(t).width, m = vw.view === 'xy' ? P(...arcPt2(e, 0.5, 0) || e.a, e.a[2]) : tops; const yy = vw.view === 'xy' ? m[1] + 16 : m[1] - 4; ctx.fillStyle = dark ? 'rgba(20,24,28,0.85)' : 'rgba(255,255,255,0.9)'; ctx.fillRect(m[0] - tw / 2 - 4, yy - 11, tw + 8, 15); ctx.fillStyle = col; ctx.fillText(t, m[0], yy); ctx.restore(); continue; }   // v284: คานโค้ง = ลูกศรห่างสม่ำเสมอตามโค้ง ป้ายเดียว
+    if (e.arc) { const tops = arcArrows(e, vw.view === 'xy' ? 0 : 0.35 + 0.25 * q.w / 1000, col, ar); if (!ARC_MID.has(e.id)) continue; const I = arcInfo(e.arc), t = `W=${fmt(q.w)} kg/m · คานโค้งยาว ${fmt(I ? I.len : 0, 2)} ม.`; ctx.save(); ctx.font = '600 11px system-ui'; ctx.textAlign = 'center'; const tw = ctx.measureText(t).width, m = vw.view === 'xy' ? P(...arcPt2(e, 0.5, 0) || e.a, e.a[2]) : tops; const yy = vw.view === 'xy' ? m[1] + 16 : m[1] - 4; ctx.fillStyle = dark ? 'rgba(20,24,28,0.85)' : 'rgba(255,255,255,0.9)'; ctx.fillRect(m[0] - tw / 2 - 4, yy - 11, tw + 8, 15); ctx.fillStyle = col; ctx.fillText(t, m[0], yy); ctx.restore(); continue; }   // v284: คานโค้ง = ลูกศรห่างสม่ำเสมอตามโค้ง ป้ายเดียว
     const L3 = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1], e.b[2] - e.a[2]) || 1, big = q.segs.reduce((b2, g) => g[1] - g[0] > b2[1] - b2[0] ? g : b2, q.segs[0] || [0, 0]), t0 = big[0] / L3, t1 = big[1] / L3;
     for (const [g0, g1] of q.segs) { const a0 = g0 / L3, a1 = g1 / L3, nk = Math.max(2, Math.round(6 * (a1 - a0)));
       for (let k = 0; k <= nk; k++) { const t = a0 + (a1 - a0) * k / nk, x = e.a[0] + (e.b[0] - e.a[0]) * t, y = e.a[1] + (e.b[1] - e.a[1]) * t, z = e.a[2] + (e.b[2] - e.a[2]) * t; const pp = ar(x, y, z, vw.view === 'xy' ? 0 : 0.35 + 0.25 * q.w / 1000, col); if (g0 === big[0] && k === Math.round(nk / 2)) top = pp; } }
-    const lbl = `w=${fmt(q.w)} kg/m${q.part ? ` · ยาว ${fmt(q.len, 2)} ม.` : ''}`;   // v148: ป้ายน้ำหนักผนัง = w=
+    const lbl = `W=${fmt(q.w)} kg/m${q.part ? ` · ยาว ${fmt(q.len, 2)} ม.` : ''}`;   // v148: ป้ายน้ำหนักผนัง = w=
     const tag = (t, x, y) => { ctx.save(); ctx.font = '600 11px system-ui'; ctx.textAlign = 'center'; const tw = ctx.measureText(t).width; ctx.fillStyle = dark ? 'rgba(20,24,28,0.85)' : 'rgba(255,255,255,0.9)'; ctx.fillRect(x - tw / 2 - 4, y - 11, tw + 8, 15); ctx.fillStyle = col; ctx.fillText(t, x, y); ctx.restore(); };   // v140: ป้ายน้ำหนักผนังมีพื้นหลัง อ่านชัด
     if (vw.view !== 'xy') tag(lbl, top[0], top[1] - 4);
     else { const tm = (t0 + t1) / 2, m = P(e.a[0] + (e.b[0] - e.a[0]) * tm, e.a[1] + (e.b[1] - e.a[1]) * tm, e.a[2]); tag(lbl, m[0], m[1] + 16); } } }
@@ -4778,11 +4807,11 @@ function drawLoads(ctx, P, vw, dark) {
   ctx.font = '10px system-ui'; ctx.textAlign = 'center';
   const ar = (x, y, z, len, col) => { const a = P(x, y, z + len), b = P(x, y, z); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); const ang = Math.atan2(b[1] - a[1], b[0] - a[0]); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - 6 * Math.cos(ang - 0.4), b[1] - 6 * Math.sin(ang - 0.4)); ctx.lineTo(b[0] - 6 * Math.cos(ang + 0.4), b[1] - 6 * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill(); return a; };
   for (const q of M.loads) { if (V.lcase !== 'all' && q.c !== V.lcase) continue; const e = M.members.find(x => x.id === q.mid); if (!e || !memVisible(e, vw) || isoOut(vw, 'mem', 'M' + e.id)) continue; const col = q.c === 'D' ? '#e0548b' : '#3e8ef7';
-    if (e.arc && q.s1 == null && q.w1 === q.w2) { const tp = arcArrows(e, vw.view === 'xy' ? 0 : 0.35 + 0.25 * q.w1 / 1000, col, ar); if (ARC_MID.has(e.id) && M.loads.find(o => o.mid === e.id && o.c === q.c) === q) { const m = vw.view === 'xy' ? P(...(arcPt2(e, 0.5, 0) || e.a), e.a[2]) : tp; ctx.fillStyle = col; ctx.fillText(`${q.c} ${fmt(q.w1)} kg/m`, m[0], m[1] - (vw.view === 'xy' ? 8 : 4)); } continue; }   // v284
+    if (e.arc && q.s1 == null && q.w1 === q.w2) { const tp = arcArrows(e, vw.view === 'xy' ? 0 : 0.35 + 0.25 * q.w1 / 1000, col, ar); if (ARC_MID.has(e.id) && M.loads.find(o => o.mid === e.id && o.c === q.c) === q) { const m = vw.view === 'xy' ? P(...(arcPt2(e, 0.5, 0) || e.a), e.a[2]) : tp; ctx.fillStyle = col; ctx.fillText(`${/ผนัง/.test(q.note || '') ? 'W=' : q.c + ' '}${fmt(q.w1)} kg/m`, m[0], m[1] - (vw.view === 'xy' ? 8 : 4)); } continue; }   // v284
     const Le = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1], e.b[2] - e.a[2]) || 1, ta = q.s1 != null ? Math.max(0, (+q.s0 || 0) / Le) : 0, tb = q.s1 != null ? Math.min(1, +q.s1 / Le) : 1;
     let top; for (let k = 0; k <= 6; k++) { const t = ta + (tb - ta) * k / 6, w = q.w1 + (q.w2 - q.w1) * k / 6, x = e.a[0] + (e.b[0] - e.a[0]) * t, y = e.a[1] + (e.b[1] - e.a[1]) * t, z = e.a[2] + (e.b[2] - e.a[2]) * t; const pp = ar(x, y, z, vw.view === 'xy' ? 0 : 0.35 + 0.25 * w / 1000, col); if (k === 3) top = pp; }
-    if (vw.view !== 'xy') { ctx.fillStyle = col; ctx.fillText(`${q.c} ${fmt(q.w1)}${q.w2 !== q.w1 ? '–' + fmt(q.w2) : ''} kg/m`, top[0], top[1] - 4); }
-    else { const tm = (ta + tb) / 2, m = P(e.a[0] + (e.b[0] - e.a[0]) * tm, e.a[1] + (e.b[1] - e.a[1]) * tm, e.a[2]); ctx.fillStyle = col; ctx.fillText(`${q.c} ${fmt(q.w1)} kg/m`, m[0], m[1] - 8); } }
+    if (vw.view !== 'xy') { ctx.fillStyle = col; ctx.fillText(`${/ผนัง/.test(q.note || '') ? 'W=' : q.c + ' '}${fmt(q.w1)}${q.w2 !== q.w1 ? '–' + fmt(q.w2) : ''} kg/m`, top[0], top[1] - 4); }
+    else { const tm = (ta + tb) / 2, m = P(e.a[0] + (e.b[0] - e.a[0]) * tm, e.a[1] + (e.b[1] - e.a[1]) * tm, e.a[2]); ctx.fillStyle = col; ctx.fillText(`${/ผนัง/.test(q.note || '') ? 'W=' : q.c + ' '}${fmt(q.w1)} kg/m`, m[0], m[1] - 8); } }
   drawWallLoads(ctx, P, vw, dark, ar);
   for (const q of (M.nloads || [])) { if (V.lcase !== 'all' && q.c !== V.lcase) continue; if (vw.view !== '3d' && !inPlane(q.p, vw)) continue; const col = '#ff7a1a', t = ar(q.p[0], q.p[1], q.p[2], vw.view === 'xy' ? 0 : 0.8, col); const p = P(...q.p); ctx.beginPath(); ctx.arc(p[0], p[1], 4, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.fillText(`${q.c} Fz ${fmt(q.F[2])}${q.F[0] ? ' Fx ' + fmt(q.F[0]) : ''}${q.F[1] ? ' Fy ' + fmt(q.F[1]) : ''} kg`, t[0], t[1] - 6); }
 }
@@ -7660,14 +7689,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 284</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 285</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 284 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 285 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7951,7 +7980,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 284;
+const KC_VER = 285;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
