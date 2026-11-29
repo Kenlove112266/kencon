@@ -3349,7 +3349,7 @@ function draw(target, vwIn) {
     if (A && B && Math.abs(A[0] - B[0]) > 0.05 && Math.abs(A[1] - B[1]) > 0.05) slabDimLater = () => slabDimLbl([[A[0], A[1]], [B[0], A[1]], [B[0], B[1]], [A[0], B[1]]], z); }
   if (!target && V.tool === 'slab' && V.pts.length && V.hover) { const a = V.pts[0], b = V.hover, q = (V.pts.length === 1 ? [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]] : [...V.pts, b]).map(c => P(c[0], c[1], a[2])); ctx.fillStyle = 'rgba(80,140,255,0.25)'; ctx.strokeStyle = '#4c8dff'; ctx.setLineDash([5, 4]); ctx.beginPath(); q.forEach((p, n) => n ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); }
   if (!target && V.boxSel && V.tool === 'pcdir') { const [x1, y1, x2, y2] = V.boxSel, an = Math.atan2(y2 - y1, x2 - x1); ctx.strokeStyle = '#ffd400'; ctx.fillStyle = '#ffd400'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); for (const [x, y, a] of [[x2, y2, an], [x1, y1, an + Math.PI]]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 14 * Math.cos(a - 0.4), y - 14 * Math.sin(a - 0.4)); ctx.lineTo(x - 14 * Math.cos(a + 0.4), y - 14 * Math.sin(a + 0.4)); ctx.closePath(); ctx.fill(); } }
-  else if (!target && V.boxSel) { const [x1, y1, x2, y2] = V.boxSel; ctx.setLineDash(x2 < x1 ? [6, 4] : []); ctx.strokeStyle = '#4c8dff'; ctx.fillStyle = 'rgba(76,141,255,0.12)'; ctx.fillRect(x1, y1, x2 - x1, y2 - y1); ctx.strokeRect(x1, y1, x2 - x1, y2 - y1); ctx.setLineDash([]); }
+  else if (!target && V.boxSel) { const [x1, y1, x2, y2] = V.boxSel; ctx.setLineDash(x2 < x1 ? [6, 4] : []); ctx.strokeStyle = x2 < x1 ? '#22c55e' : '#4c8dff'; ctx.fillStyle = x2 < x1 ? 'rgba(34,197,94,0.12)' : 'rgba(76,141,255,0.12)'; ctx.fillRect(x1, y1, x2 - x1, y2 - y1); ctx.strokeRect(x1, y1, x2 - x1, y2 - y1); ctx.setLineDash([]); }
   if (slabDimLater) { slabDimLater(); slabDimLater = null; }
   if (!target) { if (GD && GD.np && vw.view !== 'xy') { const zs = levels().concat([0, GD.np[2]]), z0 = Math.min(...zs), z1 = Math.max(...zs), v0 = P(GD.np[0], GD.np[1], z0), v1 = P(GD.np[0], GD.np[1], z1); ctx.save(); ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(v1[0], v1[1]); ctx.lineTo(v0[0], v0[1]); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(v0[0], v0[1], 3.5, 0, 7); ctx.fill(); const al = gripAlign(GD); if (al) { const vp = P(...GD.np); ctx.font = '700 13px sans-serif'; const tw = ctx.measureText(al.t).width; ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fillRect(vp[0] + 12, vp[1] + 8, tw + 12, 22); ctx.strokeStyle = al.ok ? '#22c55e' : '#f59e0b'; ctx.lineWidth = 1.5; ctx.strokeRect(vp[0] + 12, vp[1] + 8, tw + 12, 22); ctx.fillStyle = al.ok ? '#4ade80' : '#fbbf24'; ctx.textAlign = 'left'; ctx.fillText(al.t, vp[0] + 18, vp[1] + 24); } ctx.restore(); }   /* v159b: เส้นประแนวดิ่งจากจุดปลายที่ยืด — ดูว่าตรงกับเสา/ชิ้นด้านล่าง */
     if (GD && GD.np) { const a = P(...GD.q), b = P(...GD.np); ctx.save(); ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 4; ctx.setLineDash([8, 5]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); ctx.font = '600 12px sans-serif'; const tx = GD.typed != null ? `พิมพ์ระยะ: ${GD.typed} ม. → Enter` : `ยาว ${fmt(GD.Ln, 2)} ม. (${GD.t >= 0 ? '+' : ''}${fmt(GD.t, 2)})${GD.how ? ' · ' + GD.how : ''}`, w = ctx.measureText(tx).width; ctx.fillStyle = 'rgba(15,23,42,.9)'; ctx.fillRect(b[0] + 12, b[1] - 26, w + 12, 20); ctx.fillStyle = '#ffd400'; ctx.fillText(tx, b[0] + 18, b[1] - 12); ctx.restore(); }
@@ -4952,27 +4952,27 @@ function pickNode(px, py) {
   return best;
 }
 function boxSelect([x1, y1, x2, y2], add) {
-  if (x2 > x1 && y2 > y1) {   // ลากจากซ้ายบน → ขวาล่าง = เลือกเฉพาะจุด (Node) ในกรอบ
-    const lx = x1, hx = x2, ly = y1, hy = y2, b = KS.build(M), pts = [];
-    b.nodes.forEach(n => { const p = [n.x, n.y, n.z]; if (V.view === 'xy' && !inPlane(p)) return; /* รูปด้าน: ทะลุทุกแนวด้านหลัง */ const q = PJ.f(...p); if (q[0] >= lx && q[0] <= hx && q[1] >= ly && q[1] <= hy) pts.push(p); });
-    const its = pts.map(p => ({ t: 'node', id: String(p), p }));
-    if (add) selAdd(its, false); else sel = selFrom(its);
-    toast(add ? `เพิ่มจุด ${pts.length} จุด · รวมที่เลือก ${sel.ids.length} รายการ` : `เลือกจุด ${pts.length} จุด`); PTAB = 'Properties'; renderProps(); draw(); return;
-  }
+  // v293: แบบ AutoCAD — ลากซ้าย→ขวา (ขึ้นหรือลงก็ได้) = Window เลือกชิ้นที่อยู่ในกรอบทั้งชิ้น · ลากขวา→ซ้าย = Crossing เลือกทุกชิ้นที่กรอบแตะ/ตัดผ่าน
+  // ทะลุถึงด้านหลังทุกมุมมอง (รวมชิ้นที่ถูกบัง/โครงหลังคา) · ไม่โดนชิ้นใดเลย (Window) = เลือกจุดต่อ (Node) ในกรอบแทน
   const lx = Math.min(x1, x2), hx = Math.max(x1, x2), ly = Math.min(y1, y2), hy = Math.max(y1, y2), cross = x2 < x1, ins = p => p[0] >= lx && p[0] <= hx && p[1] >= ly && p[1] <= hy;
-  const cand = memList().filter(e => !String(e.id).startsWith('S') && memVisible(e, V)).map(e => ({ id: String(e.id), roof: e.roof, pa: PJ.f(...e.a), pb: PJ.f(...e.b) }));   // v292: ลากกรอบ = ทะลุถึงด้านหลังทุกมุมมอง (รวมชิ้นที่ถูกบัง และโครงหลังคา) · ไม่นับชิ้นที่ซ่อน/อยู่นอกระดับที่ดู
-  const ids = cand.filter(p => (cross ? (ins(p.pa) || ins(p.pb) || ins([(p.pa[0] + p.pb[0]) / 2, (p.pa[1] + p.pb[1]) / 2])) : (ins(p.pa) && ins(p.pb)))).map(p => p.id);
-  if (!ids.length) { const sl = PICK.filter(p => p.t === 'slab' && p.poly.every(ins)).map(p => p.id); if (sl.length) { if (add) selAdd(sl.map(id => ({ t: 'slab', id })), false); else sel = { t: 'slab', ids: sl }; toast(`เลือกพื้น ${sl.length} แผ่น`); renderProps(); draw(); return; } }
-  if (add) selAdd(ids.map(id => ({ t: 'mem', id })), false); else sel = { t: ids.length ? 'mem' : null, ids };
-  // v251: หลังคา / บันได / พื้น ที่อยู่ในกรอบ → จำไว้ กด Delete แล้วลบพร้อมกันทั้งหมด (การเลือกเพื่อแก้ไขคาน/เสา ยังเหมือนเดิม)
-  const mid = p => [(p.pa[0] + p.pb[0]) / 2, (p.pa[1] + p.pb[1]) / 2], hitM = p => cross ? (ins(p.pa) || ins(p.pb) || ins(mid(p))) : (ins(p.pa) && ins(p.pb)),
-    hitP = p => cross ? (p.poly.some(ins) || ins([p.poly.reduce((a, q) => a + q[0], 0) / p.poly.length, p.poly.reduce((a, q) => a + q[1], 0) / p.poly.length])) : p.poly.every(ins), RF = {};
-  for (const p of PICK) if (p.t === 'mem' && p.roof) { const m = String(p.id).match(/^R(\d+)-/); if (!m) continue; const r = RF[m[1]] = RF[m[1]] || { all: true, any: false }; if (hitM(p)) r.any = true; else r.all = false; }
+  const segX = (a, b) => { if (ins(a) || ins(b)) return true; const sx = (p, q, r, s2) => { const d = (q[0] - p[0]) * (s2[1] - r[1]) - (q[1] - p[1]) * (s2[0] - r[0]); if (Math.abs(d) < 1e-12) return false; const t = ((r[0] - p[0]) * (s2[1] - r[1]) - (r[1] - p[1]) * (s2[0] - r[0])) / d, u = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d; return t >= 0 && t <= 1 && u >= 0 && u <= 1; };
+    const C = [[lx, ly], [hx, ly], [hx, hy], [lx, hy]]; for (let k = 0; k < 4; k++) if (sx(a, b, C[k], C[(k + 1) % 4])) return true; return false; };
+  const cand = memList().filter(e => !String(e.id).startsWith('S') && memVisible(e, V)).map(e => ({ id: String(e.id), roof: e.roof, pa: PJ.f(...e.a), pb: PJ.f(...e.b) }));
+  const hitM = p => cross ? segX(p.pa, p.pb) : (ins(p.pa) && ins(p.pb)), ids = cand.filter(p => !p.roof && hitM(p)).map(p => p.id).concat(cand.filter(p => p.roof && hitM(p)).map(p => p.id));
+  const polyHit = pl => cross ? (pl.some(ins) || pl.some((q, k) => segX(q, pl[(k + 1) % pl.length])) || ins([pl.reduce((a, q) => a + q[0], 0) / pl.length, pl.reduce((a, q) => a + q[1], 0) / pl.length])) : pl.every(ins);
+  if (!ids.length) {
+    const sl = [...new Set(PICK.filter(p => p.t === 'slab' && polyHit(p.poly)).map(p => p.id))]; if (sl.length) { if (add) selAdd(sl.map(id => ({ t: 'slab', id })), false); else sel = { t: 'slab', ids: sl }; BOXX = null; toast(`เลือกพื้น ${sl.length} แผ่น`); PTAB = 'Properties'; renderProps(); draw(); return; }
+    const b = KS.build(M), pts = []; b.nodes.forEach(n => { const p = [n.x, n.y, n.z]; if (V.view === 'xy' && !inPlane(p)) return; if (ins(PJ.f(...p))) pts.push(p); });
+    if (pts.length) { const its = pts.map(p => ({ t: 'node', id: String(p), p })); if (add) selAdd(its, false); else sel = selFrom(its); BOXX = null; toast(`เลือกจุดต่อ ${pts.length} จุด`); PTAB = 'Properties'; renderProps(); draw(); return; }
+    if (!add) { sel = { t: null, ids: [] }; BOXX = null; } toast(cross ? 'กรอบไม่โดนชิ้นส่วน' : 'ไม่มีชิ้นที่อยู่ในกรอบทั้งชิ้น — ลากจากขวาไปซ้าย (เส้นประ) เพื่อเลือกชิ้นที่กรอบแตะ', 1); draw(); return; }
+  if (add) selAdd(ids.map(id => ({ t: 'mem', id })), false); else sel = { t: 'mem', ids };
+  // หลังคา / บันได / พื้น ที่อยู่ในกรอบ → จำไว้ กด Delete แล้วลบพร้อมกัน
+  const RF = {}; for (const p of cand) if (p.roof != null) { const r = RF[p.roof] = RF[p.roof] || { all: true, any: false }; if (hitM(p)) r.any = true; else r.all = false; }
   const xr = Object.keys(RF).filter(k => cross ? RF[k].any : RF[k].all).map(Number).filter(id => M.roofs.some(r => r.id === id)),
-    xs = [...new Set(PICK.filter(p => p.t === 'stair' && hitP(p)).map(p => p.id))], xl = ids.length ? [...new Set(PICK.filter(p => p.t === 'slab' && hitP(p)).map(p => p.id))] : [];
+    xs = [...new Set(PICK.filter(p => p.t === 'stair' && polyHit(p.poly)).map(p => p.id))], xl = [...new Set(PICK.filter(p => p.t === 'slab' && polyHit(p.poly)).map(p => p.id))];
   if (!add) BOXX = null; if (sel.t === 'mem' && (xr.length || xs.length || xl.length)) { const o = add && BOXX ? BOXX : { roof: [], stair: [], slab: [] }; BOXX = { roof: [...new Set([...o.roof, ...xr])], stair: [...new Set([...o.stair, ...xs])], slab: [...new Set([...o.slab, ...xl])] }; BOXX.key = sel.ids.join('|'); }
-  const xt = BOXX ? [BOXX.roof.length ? `หลังคา ${BOXX.roof.length}` : '', BOXX.stair.length ? `บันได ${BOXX.stair.length}` : '', BOXX.slab.length ? `พื้น ${BOXX.slab.length}` : ''].filter(Boolean).join(' · ') : '';
-  toast((add ? `เพิ่ม ${ids.length} · รวมที่เลือก ${sel.ids.length} รายการ` : `เลือก ${sel.ids.length} elements`) + (xt ? ` (+ ${xt} — กด Delete ลบพร้อมกัน)` : '')); PTAB = 'Properties'; renderProps(); draw();
+  const nR = ids.filter(i => /^R/.test(i)).length, xt = BOXX ? [BOXX.roof.length ? `หลังคา ${BOXX.roof.length}` : '', BOXX.stair.length ? `บันได ${BOXX.stair.length}` : '', BOXX.slab.length ? `พื้น ${BOXX.slab.length}` : ''].filter(Boolean).join(' · ') : '';
+  toast((add ? `เพิ่ม ${ids.length} · รวมที่เลือก ${sel.ids.length} ชิ้น` : `${cross ? 'Crossing' : 'Window'}: เลือก ${ids.length} ชิ้น${nR ? ` (โครงหลังคา ${nR})` : ''}`) + (xt ? ` · + ${xt} — กด Delete ลบพร้อมกัน` : '')); PTAB = 'Properties'; renderProps(); draw();
 }
 let BOXX = null;   // สิ่งที่อยู่ในกรอบที่ลากเลือก นอกจากคาน/เสา (ลบพร้อมกันเมื่อการเลือกยังเป็นชุดเดิม)
 // แสดงเฉพาะที่เลือก (Isolate) — ซ่อนส่วนอื่นบนจอเท่านั้น ไม่กระทบโมเดล/การวิเคราะห์/รายการคำนวณ
@@ -7705,14 +7705,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 292</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 293</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 292 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 293 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7996,7 +7996,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 292;
+const KC_VER = 293;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
