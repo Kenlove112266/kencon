@@ -417,8 +417,9 @@ function postsOnSupport(R, rf) { if (!ROOF_SUP || (!ROOF_SUP.B.length && !ROOF_S
     const ex = rg.b[0] - rg.a[0], ey = rg.b[1] - rg.a[1], L = Math.hypot(ex, ey); if (L < 1e-6) { drop.add(pm); continue; } const ux = ex / L, uy = ey / L, s0 = (H[0] - rg.a[0]) * ux + (H[1] - rg.a[1]) * uy, z = P0[2], cand = [];
     for (const b of ROOF_SUP.B) { if (Math.abs(b.a[2] - z) > 0.05) continue; const bx = b.b[0] - b.a[0], by = b.b[1] - b.a[1], den = ux * by - uy * bx, wx = b.a[0] - rg.a[0], wy = b.a[1] - rg.a[1];
       if (Math.abs(den) < 1e-9) continue; const s1 = (wx * by - wy * bx) / den, t1 = (wx * uy - wy * ux) / den; if (t1 > -1e-3 && t1 < 1 + 1e-3 && s1 > -1e-3 && s1 < L + 1e-3) cand.push(Math.max(0, Math.min(L, s1))); }
-    for (const c of ROOF_SUP.C) { const t = c.a[2] > c.b[2] ? c.a : c.b; if (Math.abs(t[2] - z) > 0.05) continue; const wx = t[0] - rg.a[0], wy = t[1] - rg.a[1], s1 = wx * ux + wy * uy; if (Math.abs(wx * uy - wy * ux) < 0.05 && s1 > -1e-3 && s1 < L + 1e-3) cand.push(Math.max(0, Math.min(L, s1))); }
-    cand.sort((p, q) => Math.abs(p - s0) - Math.abs(q - s0)); let moved = false;
+    const colC = []; for (const c of ROOF_SUP.C) { const t = c.a[2] > c.b[2] ? c.a : c.b; if (Math.abs(t[2] - z) > 0.05) continue; const wx = t[0] - rg.a[0], wy = t[1] - rg.a[1], s1 = wx * ux + wy * uy; if (Math.abs(wx * uy - wy * ux) < 0.05 && s1 > -1e-3 && s1 < L + 1e-3) colC.push(Math.max(0, Math.min(L, s1))); }
+    const by = (p, q) => Math.abs(p - s0) - Math.abs(q - s0), near = colC.filter(c => Math.abs(c - s0) <= 1.0).sort(by), rest = [...cand, ...colC].sort(by); cand.length = 0; cand.push(...near, ...rest);   // v269: ตรงหัวเสาก่อน (เชื่อมเพลท) ในระยะ 1 ม. · ไม่มีหัวเสา → วางบนคาน
+    let moved = false;
     for (const s1 of cand) { const x = r3(rg.a[0] + ux * s1), y = r3(rg.a[1] + uy * s1), zt = r3(rg.a[2] + (rg.b[2] - rg.a[2]) * s1 / L), np = [x, y, r3(z)];
       if (posts.some(q => q !== pm && !drop.has(q) && near2(lo(q), np))) continue; if (pm.a[2] <= pm.b[2]) { pm.a = np; pm.b = [x, y, zt]; } else { pm.b = np; pm.a = [x, y, zt]; } pm.snapMoved = true; moved = true; break; }
     if (!moved) drop.add(pm); }
@@ -433,9 +434,10 @@ function roofGeo(p) { const tn = Math.tan(p.pitch * Math.PI / 180), rx = (p.ridg
   const U1 = rx ? p.x1 : p.y1, U2 = rx ? p.x2 : p.y2, V1 = rx ? p.y1 : p.x1, V2 = rx ? p.y2 : p.x2, vm = (V1 + V2) / 2, W = V2 - V1;
   let vr = vm, snap = null;
   if (ROOF_SUP && !p._part && (p.type === 'hip' || p.type === 'gable' || !p.type) && p.ridgeSnap !== false && !roofEdited(p) && !(p.wings && p.wings.length)) {
-    const lim = Math.min(0.6, 0.15 * W); let best = null;
+    const lim = Math.min(0.6, 0.15 * W); let best = null; const LN = {};   // v269: คานแนวเดียวกันที่แบ่งช่วงตามกริด → รวมความยาวทั้งแนว (เดิมดูทีละช่วง → ไม่ถึง 50% → สันไม่ย้ายขึ้นคาน ดั้งไม่ตรงหัวเสา)
     for (const b of ROOF_SUP.B) { if (Math.abs(b.a[2] - p.z) > 0.05) continue; const bu1 = rx ? b.a[0] : b.a[1], bu2 = rx ? b.b[0] : b.b[1], bv1 = rx ? b.a[1] : b.a[0], bv2 = rx ? b.b[1] : b.b[0]; if (Math.abs(bv1 - bv2) > 1e-3) continue;
-      const ov = Math.min(Math.max(bu1, bu2), U2) - Math.max(Math.min(bu1, bu2), U1); if (ov < 0.5 * (U2 - U1) - 1e-6) continue; const d = Math.abs(bv1 - vm); if (d > 1e-3 && d <= lim + 1e-6 && (!best || d < best.d)) best = { v: bv1, d, b }; }
+      const ov = Math.min(Math.max(bu1, bu2), U2) - Math.max(Math.min(bu1, bu2), U1); if (ov <= 0) continue; const kk = bv1.toFixed(3); (LN[kk] = LN[kk] || { v: bv1, ov: 0, b }).ov += ov; }
+    for (const kk in LN) { const o = LN[kk]; if (o.ov < 0.5 * (U2 - U1) - 1e-6) continue; const d = Math.abs(o.v - vm); if (d > 1e-3 && d <= lim + 1e-6 && (!best || d < best.d)) best = { v: o.v, d, b: o.b }; }
     if (best) { const wmx = Math.max(best.v - V1, V2 - best.v); if (p.type !== 'hip' || U2 - U1 >= 2 * wmx - 1e-6) { vr = best.v; snap = best.b; } } }
   const wl = vr - V1, wr = V2 - vr, wmax = Math.max(wl, wr), H = tn * (snap ? wmax : W / 2), tnA = H / wl, tnB = H / wr;
   let ur1 = U1 + (snap ? wmax : W / 2), ur2 = U2 - (snap ? wmax : W / 2), posts = null;
@@ -7467,14 +7469,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 268</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 269</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 268 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 269 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7748,7 +7750,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 268;
+const KC_VER = 269;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
