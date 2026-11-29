@@ -882,9 +882,11 @@ function slabWall(m, sl) { if (!sl.wall || !sl.cant) return null; const eds = (s
   return { E, w, tipW, sideW, tot, name: E[0].name, h: E[0].h }; }
 function slabSW(sl) { if (sl.kind === 'none') return 0; return sl.kind === 'pc' ? 120 + (sl.top || 5) / 100 * 2400 : sl.t / 100 * 2400; }   // precast plank 5 cm ≈ 120 kg/m² + topping
 // ================================================================== analysis
-function analyze(m) {
+function analyze(m) {   // v281: มีคานโค้ง → วิเคราะห์ซ้ำด้วย GJ เต็มของคานโค้ง (แรงบิดสมดุล ห้ามพึ่งการลดสติฟเนสบิดจากการแตกร้าว) แล้วออกแบบจากค่ามากสุดของทั้งสองกรณี
+  const A = analyze0(m); if (m._arcJ == null && m.members.some(e => e.arc && parseRC(e.sec))) { try { A.alt = analyze0(Object.assign({}, m, { _arcJ: 1 })); } catch (er) { A.alt = null; } } return A; }
+function analyze0(m) {
   const B = build(m), { nodes, mem, els } = B;
-  const props = els.map(el => { const p = secProps(m, el.mem.rot ? rotSec(el.mem.sec) : el.mem.sec, el.mem.kind); if (!p) throw new Error('ไม่รู้จักหน้าตัด ' + el.mem.sec); return p; });
+  const props = els.map(el => { let p = secProps(m, el.mem.rot ? rotSec(el.mem.sec) : el.mem.sec, el.mem.kind); if (!p) throw new Error('ไม่รู้จักหน้าตัด ' + el.mem.sec); if (el.mem.arc && p.mat === 'RC') p = Object.assign({}, p, { J: p.J / 0.15 * (m._arcJ != null ? m._arcJ : 0.15) }); return p; });
   const AX = els.map(el => axes(nodes, el));
   // diaphragm braces for slabs (rigid floor)
   const brace = [];
@@ -1182,10 +1184,11 @@ function ieBranson(m, b, h, d, As, Ma) { const Ec = 15100 * Math.sqrt(m.fc), n =
 function designBeam(A, e) {
   const m = A.m, [b, h] = parseRC(e.sec), d = h - m.cover - 0.9 - 0.8, cs = combos(m, 'U');
   let Mp = 0, Mn = 0, Vu = 0, gov = '';
-  for (const c of cs) { const dg = memDiagram(A, e, c.f); for (const p of dg) { if (p.Mz > Mp) Mp = p.Mz; if (p.Mz < Mn) { Mn = p.Mz; gov = c.n; } Vu = Math.max(Vu, Math.abs(p.Vy)); } }
+  const AE = [[A, e]].concat(e._alt && e._alt[1] ? [e._alt] : []);   // v281: คานโค้ง = ค่ามากสุดจาก 2 การวิเคราะห์ (GJ แตกร้าว 0.15 / GJ เต็ม)
+  for (const [AA, ee] of AE) for (const c of cs) { const dg = memDiagram(AA, ee, c.f); for (const p of dg) { if (p.Mz > Mp) Mp = p.Mz; if (p.Mz < Mn) { Mn = p.Mz; gov = c.n; } Vu = Math.max(Vu, Math.abs(p.Vy)); } }
   let Ab = asReq(m, Mp, b, d), At = asReq(m, -Mn, b, d); const pv = phiV(m), Vc = 0.53 * Math.sqrt(m.fc) * b * d, Vs = Math.max(0, Vu / pv - Vc);
   // v177: แรงบิด (ACI 318 §22.7, 9.5.4) — Tu จาก FEM (รวมโมเมนต์พื้นยื่น/คานยื่นที่ถ่ายเข้าคาน) · แรงบิดสมดุล (equilibrium torsion) ไม่ลดค่า
-  let Tu = 0; for (const c of cs) for (const el of e.els) { const f = comb(c.f, cc => A.F[el.idx][cc]); Tu = Math.max(Tu, Math.abs(f[3]), Math.abs(f[9])); }
+  let Tu = 0, Tu0 = 0; for (const [AA, ee] of AE) for (const c of cs) for (const el of ee.els) { const f = comb(c.f, cc => AA.F[el.idx][cc]); Tu = Math.max(Tu, Math.abs(f[3]), Math.abs(f[9])); if (AA === A) Tu0 = Tu; }
   const Acp = b * h, pcp = 2 * (b + h), Tth = pv * 0.27 * Math.sqrt(m.fc) * Acp * Acp / pcp / 100, Tfem = Tu; if (!e.eqT) Tu = m.torComp === false ? 0 : Math.min(Tu, 4 * Tth);   // แรงบิดจากความต่อเนื่อง (compatibility) ลดได้ถึง φ·1.06√f'c·Acp²/pcp (ACI 22.7.3.2) · คานรับพื้นยื่น = แรงบิดสมดุล ห้ามลด
   const x1 = b - 2 * (m.cover + 0.45), y1 = h - 2 * (m.cover + 0.45), Aoh = x1 * y1, ph = 2 * (x1 + y1), Ao = 0.85 * Aoh, TOR = Tu > Tth && m.std !== 3;
   const atS = TOR ? Tu * 100 / (pv * 2 * Ao * m.fys) : 0;   // At/s ต่อขา (ซม.²/ซม.) θ = 45°
@@ -1194,7 +1197,7 @@ function designBeam(A, e) {
   for (const c of SL) { sk = c; const k = c.slice(0, 2), dS = +c.slice(2), fy_ = stirFy(m, k); s = Vs > 0 || TOR ? AB(dS) / (Vs / (2 * fy_ * d) + atS * m.fys / fy_) : smax;
     if (TOR) s = Math.min(s, 2 * AB(dS) / Math.max(0.2 * Math.sqrt(m.fc) * b / fy_, 3.5 * b / fy_)); s = Math.min(s, smax, 30); if (s >= 7.5) break; }
   const AlT = TOR ? Math.max(atS * ph * m.fys / m.fy, 1.33 * Math.sqrt(m.fc) * Acp / m.fy - Math.max(atS, 1.75 * b / m.fys) * ph * m.fys / m.fy) : 0;   // เหล็กยืนรับแรงบิด (ACI 22.7.6.1, 9.6.4.3)
-  const tor = TOR ? { Tu, Tth, atS, Al: AlT, tLim, Aoh, ph, eq: !!e.eqT, Tfem } : !e.eqT && m.torComp === false && Tfem > Tth ? { Tu: 0, Tth, Tfem, none: true, skipped: true } : Tu > 0.05 ? { Tu, Tth, none: true, eq: !!e.eqT, Tfem } : null;
+  const tor = TOR ? { Tu, Tth, atS, Al: AlT, tLim, Aoh, ph, eq: !!e.eqT, Tfem, env: AE.length > 1, Tu0 } : !e.eqT && m.torComp === false && Tfem > Tth ? { Tu: 0, Tth, Tfem, none: true, skipped: true } : Tu > 0.05 ? { Tu, Tth, none: true, eq: !!e.eqT, Tfem } : null;
   if (TOR) { Ab += AlT / 2; At += AlT / 2; }   // เหล็กยืนรับแรงบิด: แบ่งครึ่งบน/ล่าง
   const okV = Vs <= 2.1 * Math.sqrt(m.fc) * b * d && (!TOR || tLim <= 1.0005), ok = isFinite(Ab) && isFinite(At) && okV;
   const cap = (As) => momCap(m, As, b, d);
@@ -1813,7 +1816,10 @@ function seismicDetail(A, D) {
 
 function designAll(A) {
   const m = A.m, D = { mem: {}, slab: {}, stair: {}, purlin: {}, found: {} };
+  const altOf = {}; if (A.alt) for (const x of A.alt.mem) altOf[x.id] = x; const arcN = new Set(); for (const e of A.mem) if (e.src && e.src.arc) { arcN.add(e.na); arcN.add(e.nb); }
   for (const e of A.mem) {
+    if (A.alt && e.src && e.src.arc && altOf[e.id]) e._alt = [A.alt, altOf[e.id]];
+    if (A.alt && e.kind === 'C' && parseRC(e.sec) && altOf[e.id] && (arcN.has(e.na) || arcN.has(e.nb))) { const d1 = designColumn(A, e), d2 = designColumn(A.alt, altOf[e.id]); D.mem[e.id] = (d2.ratio || 0) > (d1.ratio || 0) ? Object.assign(d2, { arcEnv: true }) : d1; continue; }   // v281: เสาที่รับคานโค้ง = กรณีวิกฤตจาก 2 การวิเคราะห์
     if (e.kind === 'B') D.mem[e.id] = parseRC(e.sec) ? designBeam(A, e) : designSteel(A, Object.assign(e, { role: 'beam' }));
     else if (e.kind === 'C') D.mem[e.id] = parseRC(e.sec) ? designColumn(A, e) : designSteel(A, Object.assign(e, { role: 'post' }));
     else D.mem[e.id] = parseRC(e.sec) ? designBeam(A, e) : designSteel(A, e);
@@ -2995,7 +3001,10 @@ function arcCreate(p, q, via) { const G = arcGeo(p, q, via); if (!G) { toast('�
 function arcInfo(g) { const S = M.members.filter(e => e.arc === g); if (!S.length) return null; const deg = {}, k = p => p.map(v => Math.round(v * 1000)).join(','); for (const e of S) for (const p of [e.a, e.b]) deg[k(p)] = (deg[k(p)] || 0) + 1;
   const ends = S.flatMap(e => [e.a, e.b]).filter(p => deg[k(p)] === 1), len = S.reduce((s, e) => s + Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]), 0), mid = S.find(e => ARC_MID.has(e.id)) || S[0];
   const C = ends.length === 2 ? arcCirc3(ends[0], mid.a, ends[1]) : null; return { n: S.length, len, r: C ? C.r : 0, ends, sec: S[0].sec }; }
-function fixGroups() {   // เลขกลุ่ม cb/arc ที่ถูกคัดลอกซ้ำ (Copy/Mirror/Copy Level) → แยกเลขใหม่ตามชิ้นที่ต่อกันจริง · หาท่อนกลางของคานโค้งไว้วางป้ายเบอร์
+function unifyArcSecs() {   // v281: คานโค้ง 1 ตัว = หน้าตัดเดียวตลอด (ใช้หน้าตัดใหญ่สุดของท่อนย่อย) — เช่นหลัง Auto Fix ขยายบางท่อน
+  const G = {}; let n = 0; for (const e of M.members) if (e.arc && KS.parseRC(e.sec)) (G[e.arc] = G[e.arc] || []).push(e);
+  for (const g in G) { const big = G[g].map(e => e.sec).reduce((a, b) => { const p = KS.parseRC(a), q = KS.parseRC(b); return q[0] * q[1] > p[0] * p[1] || (q[0] * q[1] === p[0] * p[1] && q[1] > p[1]) ? b : a; }); for (const e of G[g]) if (e.sec !== big) { e.sec = big; n++; } } return n; }
+function fixGroups() { unifyArcSecs();   // เลขกลุ่ม cb/arc ที่ถูกคัดลอกซ้ำ (Copy/Mirror/Copy Level) → แยกเลขใหม่ตามชิ้นที่ต่อกันจริง · หาท่อนกลางของคานโค้งไว้วางป้ายเบอร์
   const by = {}; for (const e of M.members) if (e.cb) (by[e.cb] = by[e.cb] || []).push(e); let nx = Math.max(0, ...M.members.map(e => Math.max(+e.cb || 0, +e.arc || 0))); ARC_MID = new Set(); ARC_END = new Set(); ARC_C = {};
   const k = p => p.map(v => Math.round(v * 1000)).join(',');
   for (const g in by) { const L = by[g], par = L.map((_, i) => i), f = i => par[i] === i ? i : (par[i] = f(par[i])), at = {};
@@ -4588,7 +4597,7 @@ function designSummaryHTML(compact) {
   const push = (grp, name, sec, d, sel) => rows.push({ grp, name, sec, d, sel });
   const groups = {};
   const worst = ids => ids.reduce((b, id) => !b || DES.mem[id].ratio > DES.mem[b].ratio ? id : b, null);
-  for (const g of DES.groups.beam) { const w = worst(g.ids); push('คาน', `${g.mark} คาน ×${g.ids.length}`, g.sec, DES.mem[w], { t: 'mem', id: w }); }
+  for (const g of DES.groups.beam) { const w = worst(g.ids); push('คาน', `${g.mark} คาน ×${typeof beamUnits === 'function' ? beamUnits(g.ids).length : g.ids.length}`, g.sec, DES.mem[w], { t: 'mem', id: w }); }
   for (const g of DES.groups.col) { const w = worst(g.ids); push('เสา', `${g.mark} เสา ×${g.ids.length}`, g.sec + ' ' + g.d.bars, DES.mem[w], { t: 'mem', id: w }); }
   for (const id in DES.mem) { const d = DES.mem[id], e = A.mem.find(x => x.id === id); if (d.mark) continue; const key = d.type + '|' + d.sec + '|' + (e.role || e.kind); if (!groups[key] || groups[key].d.ratio < d.ratio) groups[key] = { d, id, n: (groups[key] ? groups[key].n : 0) + 1, role: e.role, kind: e.kind }; else groups[key].n++; }
   for (const k in groups) { const g = groups[k]; push(g.kind === 'C' ? 'เสา' : g.kind === 'B' ? 'คาน' : 'เหล็กหลังคา', (g.role ? kindName({ kind: 'S', role: g.role }) : g.kind === 'C' ? 'เสา' : 'คาน') + ` ×${g.n}`, g.d.sec, g.d, { t: 'mem', id: g.id }); }
@@ -5236,7 +5245,7 @@ function autoFix() {
     for (const id in DES.purlin) if (!DES.purlin[id].ok) { const r = M.roofs.find(x => x.id === +id); if (r) { r.secPurlin = 'auto'; ch++; } }
     { const FX = []; for (const i in DES.found) if (!DES.found[i].ok) { const b = footFix(+i); if (b) FX.push([fKeyOf(+i), b, 'ฐานราก ' + (DES.found[i].mark || '') + ' @ ' + nodeName(A.nodes[+i])]); }   // v244: ฐานรากไม่ผ่าน → ขนาด Bx×By/ความหนา/เหล็ก หรือจำนวนเข็ม ที่ผ่านและถูกสุด
       if (FX.length) { const ov = M.found.ov = M.found.ov || {}; for (const [k, b, nm] of FX) { ov[k] = b.T; CF.push({ id: nm, how: b.f.label + ' · ' + b.f.bars, cost: b.cost, old: b.old, alt: b.alt ? [{ how: b.alt.f.label + ' · ' + b.alt.f.bars, cost: b.alt.cost }] : [] }); } ch += FX.length; } }
-    if (!ch) break; changedN += ch; A = null; try { A = KS.analyze(M); DES = KS.designAll(A); } catch (er) { toast(er.message, 1); break; } if (!countFails()) break; }
+    if (!ch) break; changedN += ch; unifyArcSecs(); A = null; try { A = KS.analyze(M); DES = KS.designAll(A); } catch (er) { toast(er.message, 1); break; } if (!countFails()) break; }
   CHEAP_LOG = CF;
   const us = unifySteel(true);   /* v165: ชิ้นเหล็กที่ขยายทีละชิ้น → รวมเป็นเบอร์เดียวต่อกลุ่ม */
   try { recordDesign('Auto Fix'); } catch (er) { } save(); MODES = null; setStatus(); refresh(); toast((countFails() ? `Auto Fix: ปรับ ${changedN} ครั้ง ยังไม่ผ่าน ${countFails()} รายการ` : `Auto Fix: ปรับ ${changedN} ครั้ง – ผ่านทุกรายการ`) + (CF.length ? ` · เลือกวิธีถูกสุด ${CF.length} ชิ้น (ดูเหตุผล: Design Summary → 💰)` : '') + (us ? ` · เหล็กรูปพรรณ ${us.n0}→${us.n1} เบอร์` : ''), !!countFails(), 6000);
@@ -7255,7 +7264,7 @@ function openReport0() {
     ${M.stairs.map(s => `<tr><td>บันได SDL / LL</td><td>${s.sdl} / ${s.ll} kg/m²</td></tr>`).join('')}
     ${M.loads.length ? `<tr><td>น้ำหนักบนคาน (ผนัง ฯลฯ)</td><td>${M.loads.length} รายการ เช่น ${fmt(M.loads[0].w1)} kg/m</td></tr>` : ''}</table>
     ${(() => { const ws = M.members.filter(e => e.wall && e.kind === 'B'), wsS = M.slabs.filter(sl => sl.wall && sl.cant); if (!ws.length && !wsS.length) return ''; const G = {}, lvN = z => { const L = LV.find(l => Math.abs(+l.z - z) < 1e-3); return L ? L.n : fmt(z, 2); };
-      for (const e of ws) { const q = KS.wallLoad(M, e), k = [lvN(e.a[2]), q.name, q.u, fmt(q.h, 2), q.op].join('|'); const g = G[k] = G[k] || { lv: lvN(e.a[2]), z: e.a[2], q, n: 0, L: 0 }; g.n++; g.L += q.len; }
+      for (const e of ws) { const q = KS.wallLoad(M, e), k = [lvN(e.a[2]), q.name, q.u, fmt(q.h, 2), q.op].join('|'); const g = G[k] = G[k] || { lv: lvN(e.a[2]), z: e.a[2], q, n: 0, L: 0, arcs: new Set() }; if (e.arc) { if (!g.arcs.has(e.arc)) { g.arcs.add(e.arc); g.n++; } } else g.n++; g.L += q.len; }   // v281: คานโค้ง 1 ตัว = นับ 1
       for (const sl of wsS) { const S = KS.slabWall(M, sl); if (!S) continue; const op = Math.min(0.9, Math.max(0, (+sl.wall.op || 0) / 100)), q = { name: S.name + ' (บนพื้นยื่น)', u: (KS.WALLS[sl.wall.t] || [0, +sl.wall.w || 0])[1] || +sl.wall.w || 0, h: S.h, op, w: S.w }, k = [lvN(sl.z), q.name, q.u, fmt(q.h, 2), op].join('|'), g = G[k] = G[k] || { lv: lvN(sl.z), z: sl.z, q, n: 0, L: 0 }; g.n++; g.L += S.E.reduce((t, E) => t + E.len, 0); }
       return `<h3>1.2.1 น้ำหนักผนังบนคาน/พื้นยื่น (ผนังจริงในแบบจำลอง)</h3><table class="t sm"><tr><th>ระดับคาน</th><th>ชนิดผนัง</th><th>หน่วย (kg/m²)</th><th>สูง (ม.)</th><th>ช่องเปิด</th><th>w บนคาน (kg/m)</th><th>จำนวนคาน</th><th>ยาวรวม (ม.)</th></tr>${Object.values(G).sort((a, b) => a.z - b.z || b.q.w - a.q.w).map(g => `<tr><td>${esc(g.lv)}</td><td>${esc(g.q.name)}</td><td>${g.q.u}</td><td>${fmt(g.q.h, 2)}${g.q.auto ? ' <span class="sm">(อัตโนมัติ: ' + esc(g.q.why || '') + ')</span>' : ''}</td><td>${g.q.op ? fmt(g.q.op * 100) + '%' : '-'}</td><td><b>${fmt(g.q.w)}</b></td><td>${g.n}</td><td>${fmt(g.L, 2)}</td></tr>`).join('')}</table>
       <p class="note">w = หน่วยน้ำหนักผนัง × ความสูง × (1 − สัดส่วนช่องเปิด) · ความสูงอัตโนมัติ = ระดับชั้นถัดไป − ระดับคาน − ความลึกคานชั้นบน (ปรับตามความสูงชั้นทุกครั้งที่วิเคราะห์) · คิดเป็นน้ำหนักบรรทุกคงที่ (D)</p>`; })()}
@@ -7357,7 +7366,7 @@ function openReport0() {
     add(`4.${k} ตารางผลออกแบบคาน ${LV[k].n}`, `<table class="t sm"><thead><tr><th>คาน</th><th>กลุ่ม</th><th>หน้าตัด</th><th>ช่วง (ม.)</th><th>Mu− / Mu+ (kg-m)</th><th>Vu (kg)</th><th>เหล็กบน</th><th>เหล็กล่าง</th><th>ปลอก</th><th>ratio</th><th>ผล</th></tr></thead>${list.map(({ e, d }) => `<tr class="${d.ok ? '' : 'ngr'}"><td>${e.id} ${nodeName(A.nodes[e.els[0].a])}→${nodeName(A.nodes[e.els[e.els.length - 1].b])}</td><td><b>${d.mark || '-'}</b></td><td>${esc(e.sec)}</td><td>${fmt(e.L, 2)}</td><td>${d.Mn !== undefined ? fmt(-d.Mn) + ' / ' + fmt(d.Mp) : '-'}</td><td>${d.Vu !== undefined ? fmt(d.Vu) : '-'}</td><td>${d.top || '-'}</td><td>${d.bot || '-'}</td><td>${d.stir || '-'}</td><td>${fmt(d.ratio, 2)}</td><td>${d.ok ? '✓' : '✗'}</td></tr>`).join('')}</table>`);
   }
   // beam schedule by group
-  if (DES.groups.beam.length) add('4.x ตารางคาน (Beam Schedule)', `<div class="cards2">${DES.groups.beam.map(g => { const d = g.d; return `<div class="cd"><b>${g.mark}</b> — ${esc(g.sec)} (${g.ids.length} ตัว)<br>${beamSvg(d)}<br>บน ${d.top}<br>ล่าง ${d.bot}<br>ปลอก ${d.stir}<br><small>Mu− ${fmt(-d.Mn)} / Mu+ ${fmt(d.Mp)} kg-m, Vu ${fmt(d.Vu)} kg · ratio ${fmt(d.ratio, 2)}${d.user ? ' (เหล็กกำหนดเอง)' : ''}</small></div>`; }).join('')}</div>
+  if (DES.groups.beam.length) add('4.x ตารางคาน (Beam Schedule)', `<div class="cards2">${DES.groups.beam.map(g => { const d = g.d; return `<div class="cd"><b>${g.mark}</b> — ${esc(g.sec)} (${beamUnits(g.ids).length} ตัว)<br>${beamSvg(d)}<br>บน ${d.top}<br>ล่าง ${d.bot}<br>ปลอก ${d.stir}<br><small>Mu− ${fmt(-d.Mn)} / Mu+ ${fmt(d.Mp)} kg-m, Vu ${fmt(d.Vu)} kg · ratio ${fmt(d.ratio, 2)}${d.user ? ' (เหล็กกำหนดเอง)' : ''}</small></div>`; }).join('')}</div>
     <p class="note">จัดเบอร์คานอัตโนมัติ: คานที่ปริมาณเหล็กต่างกันไม่เกิน ${M.grpTolB != null ? M.grpTolB : 40}% และเหล็กทุกตำแหน่งไม่เกินคานหัวกลุ่ม ใช้เบอร์เดียวกัน · แสดงการคำนวณของคานหัวกลุ่ม (ค่าวิกฤตของกลุ่ม) · ${M.std === 3 ? `WSD: As = M/(f<sub>s</sub>·j·d), f<sub>c</sub> = ${fmt(KS.wsdP(M).fc, 1)}, f<sub>s</sub> = ${fmt(KS.wsdP(M).fs)} ksc, n = ${KS.wsdP(M).n}, k = ${fmt(KS.wsdP(M).k, 3)}, j = ${fmt(KS.wsdP(M).j, 3)}, R = ${fmt(KS.wsdP(M).R, 2)} ksc;` : `φMn = 0.9·As·fy·(d − a/2), a = As·fy/(0.85f'c·b);`} φVc = ${M.std === 2 ? '0.75' : '0.85'}·0.53√f'c·b·d</p>`);
   for (const g of DES.groups.beam) {
     const lead = A.mem.find(x => x.id === g.lead), d = g.d, cs2 = KS.combos(M, 'U'), L = lead.L, pts = [0, 0.5, 1], tag = ['END-I', 'MID', 'END-J'];
@@ -7379,13 +7388,13 @@ function openReport0() {
       ${(() => { const T = g.ids.map(id => DES.mem[id] && DES.mem[id].tor).filter(t => t && !t.none).sort((a, b) => b.Tu - a.Tu)[0]; if (!T) return '';   // v177: แรงบิด
         const fc = M.fc, sq = Math.sqrt(fc), pv = M.std === 3 ? 0.55 : M.std === 2 ? 0.75 : 0.85, s1 = parseFloat(String(d.gStir || d.stir).split('@')[1]) || 10, dS = (String(d.gStir || d.stir).match(/(\d+)@/) || [0, 9])[1], Aleg = Math.PI * (dS / 10) ** 2 / 4;
         return `<table class="t sm"><tr><th colspan="2">4. Torsion (ACI 318 §22.7) — ${T.eq ? (lead.src && lead.src.arc ? 'แรงบิดสมดุล (คานโค้งในแปลน · ห้ามลดค่า)' : 'แรงบิดสมดุล (รับพื้นยื่น/คานยื่น · ห้ามลดค่า)') : 'แรงบิดจากความต่อเนื่อง (ลดได้ ≤ 4T<sub>th</sub>)'}</th></tr>
-        <tr><td>Factored torsion T<sub>u</sub></td><td>${fmt(T.Tu)} kg-m${T.Tfem && Math.abs(T.Tfem - T.Tu) > 1 ? ` (จาก FEM ${fmt(T.Tfem)} kg-m)` : ''}</td></tr>
+        <tr><td>Factored torsion T<sub>u</sub></td><td>${fmt(T.Tu)} kg-m${T.env ? ` — คานโค้ง: วิเคราะห์ 2 กรณี สติฟเนสบิดแตกร้าว 0.15GJ (T<sub>u</sub> = ${fmt(T.Tu0)}) และ GJ เต็ม · ใช้ค่ามากสุด (M, V, T ทุกค่า) · ไม่ลดค่าตาม ACI 22.7.3` : T.Tfem && Math.abs(T.Tfem - T.Tu) > 1 ? ` (จาก FEM ${fmt(T.Tfem)} kg-m)` : ''}</td></tr>
         <tr><td>Threshold T<sub>th</sub> = φ·0.27√f'c·A<sub>cp</sub>²/p<sub>cp</sub></td><td>${fmt(T.Tth)} kg-m → T<sub>u</sub> > T<sub>th</sub> ต้องเสริมรับแรงบิด</td></tr>
         <tr><td>A<sub>oh</sub> / p<sub>h</sub> (ศูนย์กลางปลอก)</td><td>${fmt(T.Aoh, 0)} ซม.² / ${fmt(T.ph, 1)} ซม.</td></tr>
         <tr><td>ขนาดหน้าตัด √[(V<sub>u</sub>/b<sub>w</sub>d)² + (T<sub>u</sub>p<sub>h</sub>/1.7A<sub>oh</sub>²)²] ≤ φ(V<sub>c</sub>/b<sub>w</sub>d + 2.12√f'c)</td><td>ratio = ${fmt(T.tLim, 3)} ${T.tLim <= 1 ? '✓' : '✗ ต้องขยายหน้าตัด'}</td></tr>
         <tr><td>A<sub>t</sub>/s = T<sub>u</sub>/(2φA<sub>o</sub>f<sub>yt</sub>) (ต่อขา, θ = 45°)</td><td>${fmt(T.atS, 4)} ซม.²/ซม.</td></tr>
         <tr><td>ปลอกรวมเฉือน+บิด (A<sub>v</sub>/2s + A<sub>t</sub>/s) ≤ A<sub>ขา</sub>/s</td><td>ใช้ ${esc(d.gStir || d.stir)} → ${fmt(Aleg / s1, 4)} ซม.²/ซม. ต่อขา · s ≤ p<sub>h</sub>/8 = ${fmt(T.ph / 8, 1)} ซม. · ปลอกปิดงอ 135°</td></tr>
-        <tr><td>เหล็กยืนรับแรงบิด A<sub>l</sub> (≥ A<sub>l,min</sub>)</td><td>${fmt(T.Al, 2)} ซม.² → เพิ่มบน/ล่าง ด้านละ ${fmt(T.Al / 2, 2)} ซม.² (รวมอยู่ในเหล็กบน/ล่างแล้ว)</td></tr></table>`; })()}
+        <tr><td>เหล็กยืนรับแรงบิด A<sub>l</sub> (≥ A<sub>l,min</sub>)</td><td>${fmt(T.Al, 2)} ซม.² → เพิ่มบน/ล่าง ด้านละ ${fmt(T.Al / 2, 2)} ซม.² (รวมอยู่ในเหล็กบน/ล่างแล้ว)${(() => { const hh = (KS.parseRC(lead.sec) || [0, 0])[1], y1 = hh - 2 * ((M.cover || 4) + 0.45), n = Math.ceil(y1 / 30) - 1; return n > 0 ? ` · <b>หน้าตัดลึก: ต้องมีเหล็กข้างรับแรงบิดอย่างน้อย ${n} เส้น/ข้าง (ระยะเหล็กยืนรอบหน้าตัด ≤ 30 ซม. ACI 9.7.5.1) ใช้ DB12 (≥ 0.042s) ยาวตลอดคาน — รวมใน BOQ/ตารางตัดเหล็กแล้ว</b>` : ''; })()}</td></tr></table>`; })()}
       ${(() => { const F = g.ids.map(id => DES.mem[id] && DES.mem[id].defl).filter(Boolean).sort((a, b) => b.dlt / b.lim - a.dlt / a.lim)[0]; if (!F) return '';   // v177: คานยื่น การแอ่นตัวระยะยาว
         return `<table class="t sm"><tr><th colspan="2">5. Deflection — คานยื่น (ACI 318 §24.2)</th></tr><tr><td>ช่วงยื่น L</td><td>${fmt(F.Lc, 2)} ม.</td></tr>
         <tr><td>I<sub>e</sub> (Branson) / I<sub>g</sub></td><td>${fmt(F.Ie, 0)} / ${fmt(F.Ig, 0)} ซม.⁴</td></tr>
@@ -7395,7 +7404,7 @@ function openReport0() {
         <tr><td>ระยะแอ่นทันที Δ<sub>i</sub> (D+L) รวม</td><td>${fmt(F.dIm, 2)} มม.</td></tr>
         <tr><td>ระยะแอ่นระยะยาว λ·Δ<sub>D</sub> + Δ<sub>L</sub> (λ = ${fmt(F.lam, 2)}, ξ = 2.0)</td><td>${fmt(F.dlt, 2)} มม.</td></tr>
         <tr><td>เกณฑ์ L/${F.wall ? '480 (มีผนังบนคาน)' : '240'}</td><td>${fmt(F.lim, 2)} มม. → ${F.dlt <= F.lim * 1.0005 ? '✓ ผ่าน' : `⚠ เกินเกณฑ์ ${fmt(F.dlt / F.lim, 2)} เท่า — ตรวจสภาพใช้งาน (ไม่กระทบกำลัง) · ${F.rot > F.flex ? 'ส่วนใหญ่มาจากคานรับบิดตัว → เพิ่มขนาดคานรับ/ใส่เสาใต้คานรับ' : 'เพิ่มความลึกคานยื่น'} หรือยกท้องแบบ (camber) ${fmt(F.dIm, 0)} มม.`}</td></tr></table>`; })()}
-      <p class="note">สมาชิกในกลุ่ม: ${g.ids.join(', ')}</p>`);
+      <p class="note">${lead.src && lead.src.arc ? `คานโค้ง ${beamUnits(g.ids).length} ตัว (แต่ละตัวต่อเนื่องตลอด · วิเคราะห์เป็น ${g.ids.length} ท่อนย่อย)` : `สมาชิกในกลุ่ม: ${g.ids.join(', ')}`}</p>`);
   }
   // 5 columns – plan with marks + one sheet per group with P–M diagram
   const CF = colFootPlanSvg();
@@ -7474,7 +7483,7 @@ function openReport0() {
     for (let i = 0; i < ys.length; i += 2) sh(`รูปด้าน แนว ${ys.slice(i, i + 2).map(j => String.fromCharCode(65 + j)).join(', ')}`, `<div class="two2">${ys.slice(i, i + 2).map(j => `<div>${elevationSheet('y', j)}</div>`).join('')}</div>`, '1:100');
     for (let i = 0; i < xs.length; i += 2) sh(`รูปด้าน แนว ${xs.slice(i, i + 2).map(j => j + 1).join(', ')}`, `<div class="two2">${xs.slice(i, i + 2).map(j => `<div>${elevationSheet('x', j)}</div>`).join('')}</div>`, '1:100');
     sh('รายละเอียดการเสริมเหล็กคานต่อเนื่อง (ทั่วไป)', typicalBeamDetail());
-    for (let q = 0, BG = DES.groups.beam; q < BG.length; q += 5) sh('รายละเอียดคาน' + (BG.length > 5 ? ` (${q / 5 + 1}/${Math.ceil(BG.length / 5)})` : ''), `<div class="bdet">${BG.slice(q, q + 5).map(g => `<div class="bdg"><b>${g.mark}</b> <small>${esc(g.sec.replace('RC ', ''))} · ${g.ids.length} ชิ้น · ${g.d.ok ? 'ผ่าน' : 'ไม่ผ่าน'}</small><div class="two3">${['ปลายซ้าย', 'กลางช่วง', 'ปลายขวา'].map((t, i) => secStd(g.d.b, g.d.h, i === 1 ? KS.splitBars(g.d.gTop || g.d.top).main : (g.d.gTop || g.d.top), i === 1 ? (g.d.gBot || g.d.bot) : KS.splitBars(g.d.gBot || g.d.bot).main, g.d.gStir || g.d.stir, g.mark, t)).join('')}</div></div>`).join('')}</div>`);
+    for (let q = 0, BG = DES.groups.beam; q < BG.length; q += 5) sh('รายละเอียดคาน' + (BG.length > 5 ? ` (${q / 5 + 1}/${Math.ceil(BG.length / 5)})` : ''), `<div class="bdet">${BG.slice(q, q + 5).map(g => `<div class="bdg"><b>${g.mark}</b> <small>${esc(g.sec.replace('RC ', ''))} · ${beamUnits(g.ids).length} ชิ้น · ${g.d.ok ? 'ผ่าน' : 'ไม่ผ่าน'}</small><div class="two3">${['ปลายซ้าย', 'กลางช่วง', 'ปลายขวา'].map((t, i) => secStd(g.d.b, g.d.h, i === 1 ? KS.splitBars(g.d.gTop || g.d.top).main : (g.d.gTop || g.d.top), i === 1 ? (g.d.gBot || g.d.bot) : KS.splitBars(g.d.gBot || g.d.bot).main, g.d.gStir || g.d.stir, g.mark, t)).join('')}</div></div>`).join('')}</div>`);
     { const stirOf = g => { const dd = DES.mem[g.ids[0]] || g.d; return dd.seis && dd.seis.duct ? `@${dd.seis.sEnd} (l<sub>o</sub> ${fmt(dd.seis.lo, 2)}) / @${dd.seis.sMid}` : g.d.stir; }, BM = {};   // ตารางเสา: 1 เบอร์ ต่อ 1 ตำแหน่ง ขนาด/เหล็กแยกตามช่วงชั้น
       for (const g of DES.groups.col) (BM[g.base || g.mark] = BM[g.base || g.mark] || []).push(g);
       { const SS = colSchedSheets(); SS.forEach((h, i) => sh('ตารางเหล็กเสริมเสา' + (SS.length > 1 ? ` (${i + 1}/${SS.length})` : ''), h)); }
@@ -7494,7 +7503,7 @@ function openReport0() {
   } else {   // v126: รายการคำนวณแยกชิ้น — แนบแบบขยายของชิ้นนั้น
     let no = 0; for (const ONE of ONLY) { const tg = ONE, sh = (t, b, sc) => { no++; add(`แบบโครงสร้าง S-${String(no).padStart(2, '0')} — ${t}`, sheetFrame(t, 'S-' + String(no).padStart(2, '0'), b, sc), tg); }, [kd, kv] = [ONE.split(':')[0], ONE.slice(ONE.indexOf(':') + 1)];
     if (kd === 'beam') { const g = DES.groups.beam.find(x => x.mark === kv); if (g) {
-      sh('รายละเอียดคาน ' + g.mark, `<div class="bdet"><div class="bdg"><b>${g.mark}</b> <small>${esc(g.sec.replace('RC ', ''))} · ${g.ids.length} ชิ้น · ${g.d.ok ? 'ผ่าน' : 'ไม่ผ่าน'}</small><div class="two3">${['ปลายซ้าย', 'กลางช่วง', 'ปลายขวา'].map((t, i) => secStd(g.d.b, g.d.h, i === 1 ? KS.splitBars(g.d.gTop || g.d.top).main : (g.d.gTop || g.d.top), i === 1 ? (g.d.gBot || g.d.bot) : KS.splitBars(g.d.gBot || g.d.bot).main, g.d.gStir || g.d.stir, g.mark, t)).join('')}</div></div></div>${g.d.seis ? `<div class="c">${beamSeisSvg(g.d, g.mark)}</div>` : ''}`);
+      sh('รายละเอียดคาน ' + g.mark, `<div class="bdet"><div class="bdg"><b>${g.mark}</b> <small>${esc(g.sec.replace('RC ', ''))} · ${beamUnits(g.ids).length} ชิ้น · ${g.d.ok ? 'ผ่าน' : 'ไม่ผ่าน'}</small><div class="two3">${['ปลายซ้าย', 'กลางช่วง', 'ปลายขวา'].map((t, i) => secStd(g.d.b, g.d.h, i === 1 ? KS.splitBars(g.d.gTop || g.d.top).main : (g.d.gTop || g.d.top), i === 1 ? (g.d.gBot || g.d.bot) : KS.splitBars(g.d.gBot || g.d.bot).main, g.d.gStir || g.d.stir, g.mark, t)).join('')}</div></div></div>${g.d.seis ? `<div class="c">${beamSeisSvg(g.d, g.mark)}</div>` : ''}`);
       sh('รายละเอียดการเสริมเหล็กคานต่อเนื่อง (ทั่วไป)', typicalBeamDetail()); } }
     else if (kd === 'col') { const base = kv.split(' (')[0], SS = colSchedSheets(base); SS.forEach((h, i) => sh('ตารางเหล็กเสริมเสา ' + base + (SS.length > 1 ? ` (${i + 1}/${SS.length})` : ''), h));
       if (!SS.length) { const G = DES.groups.col.filter(g => (g.base || g.mark) === base || g.mark === kv); if (G.length) sh('รายละเอียดเสา ' + base, `<div class="cards2">${G.map(g => `<div class="cd">${colSvg(g.d)}<br><b>${esc(g.sec.replace('RC ', ''))} · ${g.d.bars}</b><br><small>ปลอก ${g.d.stir}</small></div>`).join('')}</div>`); }
@@ -7645,14 +7654,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 281</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 282</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 281 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 282 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7693,6 +7702,7 @@ const RBW = d => 0.00617 * d * d;
 function arcInfoR(g) { const S = A.mem.filter(x => x.src && x.src.arc === g), deg = {}; for (const x of S) for (const n of [x.na, x.nb]) deg[n] = (deg[n] || 0) + 1; const en = Object.keys(deg).filter(n => deg[n] === 1).map(Number), N = A.nodes || (A.B && A.B.nodes) || null;
   let r = 0; try { const P = n => { const q = (N || [])[n]; return q ? [q.x, q.y] : null; }, a = P(en[0]), b = P(en[1]), m = S[Math.floor(S.length / 2)], c = m && P(m.na); if (a && b && c) { const d = 2 * (a[0] * (c[1] - b[1]) + c[0] * (b[1] - a[1]) + b[0] * (a[1] - c[1])); if (Math.abs(d) > 1e-9) { const A2 = a[0] ** 2 + a[1] ** 2, C2 = c[0] ** 2 + c[1] ** 2, B2 = b[0] ** 2 + b[1] ** 2, ux = (A2 * (c[1] - b[1]) + C2 * (b[1] - a[1]) + B2 * (a[1] - c[1])) / d, uy = (A2 * (b[0] - c[0]) + C2 * (a[0] - b[0]) + B2 * (c[0] - a[0])) / d; r = Math.hypot(a[0] - ux, a[1] - uy); } } } catch (e) {}
   return { n: S.length, len: S.reduce((s, x) => s + x.L, 0), r }; }
+function torSideN(g, sec) { const T = g.ids.some(i => DES.mem[i] && DES.mem[i].tor && !DES.mem[i].tor.none); if (!T) return 0; const hh = (KS.parseRC(sec) || [0, 0])[1], y1 = hh - 2 * ((M.cover || 4) + 0.45); return Math.max(0, Math.ceil(y1 / 30) - 1); }   // v282: เหล็กข้างรับแรงบิด (ระยะเหล็กยืนรอบหน้าตัด ≤ 30 ซม.)
 function beamUnits(ids) { const out = [], seen = new Set();
   for (const id of ids) { if (seen.has(id)) continue; const e = A.mem.find(x => x.id === id); if (!e) continue; if (!(e.src && e.src.arc)) { out.push(e); continue; }
     const S = ids.map(i => A.mem.find(x => x.id === i)).filter(x => x && x.src && x.src.arc === e.src.arc); S.forEach(x => seen.add(x.id)); const deg = {}; for (const x of S) for (const n of [x.na, x.nb]) deg[n] = (deg[n] || 0) + 1;
@@ -7716,7 +7726,7 @@ function boqData() {
       const endA = (contAt(e, e.na) ? 0 : 1) + (contAt(e, e.nb) ? 0 : 1);
       for (const [S, isTop] of [[top, true], [bot, false]]) { const m0 = BT(S.main)[0]; if (m0) add(row, m0.k, m0.d, m0.n * (e.L + endA * 12 * m0.d / 1000) * lapF(m0.d));
         for (const x of S.extra) add(row, x.k, x.d, isTop ? x.n * 2 * (Ln * KS.BAR_CUT.top + halfCol(e.na) + 12 * x.d / 1000) : x.n * Ln * (1 - 2 * KS.BAR_CUT.bot)); }
-      const st = ST(L.gStir || L.stir); if (st) { const z = dd.seis, nS = z && z.duct && !e.arcSet ? 2 * z.nEnd + z.nMid : Math.ceil(Ln / st.s) + 1; add(row, st.k, st.d, nS * ring(b, h, st.d)); } }
+      const st = ST(L.gStir || L.stir); if (st) { const z = dd.seis, nS = z && z.duct && !e.arcSet ? 2 * z.nEnd + z.nMid : Math.ceil(Ln / st.s) + 1; add(row, st.k, st.d, nS * ring(b, h, st.d)); } { const ns = torSideN(g, e.sec); if (ns) add(row, 'DB', 12, 2 * ns * (e.L + 0.288) * lapF(12)); } }
     out.beam.push(row); }
   // เสา (เบอร์ + ช่วงชั้น)
   for (const g of DES.groups.col) { const row = { mark: g.mark, sec: g.sec.replace('RC ', ''), n: g.ids.length, len: 0, conc: 0, form: 0, bars: {} };
@@ -7790,7 +7800,7 @@ function bbsData() { if (!A || !DES) return null; const cov = (M.cover || 4) / 1
     for (const e of beamUnits(g.ids)) { const id = e.id; const [b, h] = KS.parseRC(e.sec).map(v => v / 100), Ln = Math.max(0.3, e.L - halfCol(e.na) - halfCol(e.nb)), dd = DES.mem[id] || L, endA = (contAt(e, e.na) ? 0 : 1) + (contAt(e, e.nb) ? 0 : 1);
       for (const [S, isTop] of [[top, true], [bot, false]]) { const m0 = BT(S.main)[0]; if (m0) put('คาน', g.mark, isTop ? 'เหล็กบนยาวตลอด' : 'เหล็กล่างยาวตลอด', m0.k, m0.d, e.L + endA * 12 * m0.d / 1000, m0.n, endA ? `งอ 12d ${endA} ปลาย (${fmt(12 * m0.d / 10, 0)} ซม.)` : 'ตรง (ต่อเนื่อง)');
         for (const x of S.extra) { if (isTop) put('คาน', g.mark, 'เหล็กบนเสริมที่หัวเสา', x.k, x.d, Ln * KS.BAR_CUT.top + halfCol(e.na) + 12 * x.d / 1000, x.n * 2, 'งอ 12d หนึ่งปลาย'); else put('คาน', g.mark, 'เหล็กล่างเสริมกลางช่วง', x.k, x.d, Ln * (1 - 2 * KS.BAR_CUT.bot), x.n, 'ตรง'); } }
-      const st = ST(L.gStir || L.stir); if (st) { const z = dd.seis, nS = z && z.duct && !e.arcSet ? 2 * z.nEnd + z.nMid : Math.ceil(Ln / st.s) + 1, [x, y, hk] = ringD(b, h, st.d); put('คาน', g.mark, 'ปลอก', st.k, st.d, ring(b, h, st.d), nS, `ปลอกปิด ${fmt(x * 100, 0)}×${fmt(y * 100, 0)} ซม. ขอ 135° ${fmt(hk * 100, 1)} ซม.`); } } }
+      const st = ST(L.gStir || L.stir); if (st) { const z = dd.seis, nS = z && z.duct && !e.arcSet ? 2 * z.nEnd + z.nMid : Math.ceil(Ln / st.s) + 1, [x, y, hk] = ringD(b, h, st.d); put('คาน', g.mark, 'ปลอก', st.k, st.d, ring(b, h, st.d), nS, `ปลอกปิด ${fmt(x * 100, 0)}×${fmt(y * 100, 0)} ซม. ขอ 135° ${fmt(hk * 100, 1)} ซม.`); } { const ns = torSideN(g, e.sec); if (ns) put('คาน', g.mark, 'เหล็กข้างรับแรงบิด', 'DB', 12, e.L + 2 * 12 * 12 / 1000, 2 * ns, 'งอ 12d สองปลาย · ข้างละ ' + ns + ' เส้น'); } } }
   for (const g of DES.groups.col) for (const id of g.ids) { const e = A.mem.find(x => x.id === id), d = DES.mem[id]; if (!e || !d) continue; const Dc = KS.circD(e.sec), rc = KS.parseRC(e.sec), b = rc[0] / 100, h = rc[1] / 100, z = d.seis, lb = BT(d.bars)[0];
     if (lb) { const base = Math.min(e.a[2], e.b[2]), atFound = !A.mem.some(o => o.kind === 'C' && o !== e && Math.abs(Math.max(o.a[2], o.b[2]) - base) < 1e-3 && Math.abs(o.a[0] - e.a[0]) < 1e-3 && Math.abs(o.a[1] - e.a[1]) < 1e-3), up = z && z.hasUp ? z.ls : 0.3 + 12 * lb.d / 1000, dn = atFound ? (0.5 + 12 * lb.d / 1000) : 0;
       if (z && z.stub) { const n1 = Math.ceil(lb.n / 2); for (const [k, n] of [[0, n1], [1, lb.n - n1]]) if (n) put('เสา', g.mark, 'เหล็กเดือยตอม่อ' + (k ? ' (ทาบสลับ)' : ''), lb.k, lb.d, e.L + z.upLap[k] + dn, n, `โผล่เหนือพื้นชั้นถัดไป ${fmt(z.upLap[k] * 100, 0)} ซม. · ฝังฐาน + งอ 12d`); } else put('เสา', g.mark, 'เหล็กยืน', lb.k, lb.d, e.L + up + dn, lb.n, (z && z.hasUp ? `ทาบต่อบน ${fmt(up * 100, 0)} ซม.` : 'งอ 12d ที่ปลายบน') + (atFound ? ' · ฝังฐาน + งอ 12d' : '')); }
@@ -7935,7 +7945,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 281;
+const KC_VER = 282;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
