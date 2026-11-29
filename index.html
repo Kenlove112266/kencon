@@ -802,12 +802,12 @@ function assembleLoads(m, B) {
   const memTorque = (c, e, s1, s2, mv) => { for (const el of e.els) { const a = el.t0 * e.L, b = el.t1 * e.L, lo = Math.max(a, s1), hi = Math.min(b, s2); if (hi - lo < 1e-9) continue; (L[c].el[el.idx] = L[c].el[el.idx] || []).push({ x1: lo - a, x2: hi - a, w1: 0, w2: 0, dir: [0, 0, 0], tq: [mv[0], mv[1], 0] }); } e.eqT = true; };   // แรงบิดแผ่ (kg-m/m) บนช่วงของ element → FEF แรงบิดที่ปลาย
   const cantN = sl => ({ y1: [0, 1], y2: [0, -1], x1: [1, 0], x2: [-1, 0] })[sl.cant];
   const cantEdge = (c, w, sl) => { const g = cantGeo(sl), B = beamsAt(sl.z, g.p0, g.p1), cov = B.out.reduce((t, [, lo, hi]) => t + hi - lo, 0); if (cov <= 0) return; const q = w * g.Lc * g.B / cov, mt = q * g.Lc / 2, n = cantN(sl), mv = [-n[1] * mt, n[0] * mt];
-    for (const [e, lo, hi, pa] of B.out) { const sa = Math.abs(lo - pa), sb = Math.abs(hi - pa); memLoad(c, e, Math.min(sa, sb), Math.max(sa, sb), q, q, DOWN); if (!m.noTorsion) memTorque(c, e, Math.min(sa, sb), Math.max(sa, sb), mv); } };
+    for (const [e, lo, hi, pa] of B.out) { const sa = Math.abs(lo - pa), sb = Math.abs(hi - pa); memLoad(c, e, Math.min(sa, sb), Math.max(sa, sb), q, q, DOWN); if (!m.noTorsion || (e.src && e.src.arc)) memTorque(c, e, Math.min(sa, sb), Math.max(sa, sb), mv); } };
   for (const sl of m.slabs) { if (sl.kind === 'gs' || sl.kind === 'none') continue; const fn = sl.cant ? cantEdge : sl.poly ? polyEdge : slabEdge; fn('D', slabSW(sl) + sl.sdl, sl); if (sl.ll) fn('L', sl.ll, sl); }
   for (const sl of m.slabs) { if (!sl.cant || sl.kind === 'gs' || sl.kind === 'none') continue; const W = slabWall(m, sl); if (!W || !(W.tot > 0)) continue;   // v174: ผนังบนพื้นยื่น → น้ำหนักรวมลงคานที่ยึด
     const g = cantGeo(sl), B = beamsAt(sl.z, g.p0, g.p1), cov = B.out.reduce((t, [, lo, hi]) => t + hi - lo, 0); if (cov <= 0) continue; const q = W.tot / cov;
     const MW = W.E.reduce((t, E) => t + E.w * E.len * (E.tip ? g.Lc : g.Lc / 2), 0), mt = MW / cov, n = cantN(sl), mv = [-n[1] * mt, n[0] * mt];   // v177: แรงบิดจากผนังบนพื้นยื่น (ปลาย = แขน Lc · ด้านข้าง = Lc/2)
-    for (const [e, lo, hi, pa] of B.out) { const sa = Math.abs(lo - pa), sb = Math.abs(hi - pa); memLoad('D', e, Math.min(sa, sb), Math.max(sa, sb), q, q, DOWN); if (!m.noTorsion) memTorque('D', e, Math.min(sa, sb), Math.max(sa, sb), mv); } }
+    for (const [e, lo, hi, pa] of B.out) { const sa = Math.abs(lo - pa), sb = Math.abs(hi - pa); memLoad('D', e, Math.min(sa, sb), Math.max(sa, sb), q, q, DOWN); if (!m.noTorsion || (e.src && e.src.arc)) memTorque('D', e, Math.min(sa, sb), Math.max(sa, sb), mv); } }
   // stairs -> beams at the two ends (line load = reaction per metre of width)
   for (const st of m.stairs) {
     const { D, L: LL, g } = stairLoads(st);
@@ -1189,15 +1189,16 @@ function designBeam(A, e) {
   let Ab = asReq(m, Mp, b, d), At = asReq(m, -Mn, b, d); const pv = phiV(m), Vc = 0.53 * Math.sqrt(m.fc) * b * d, Vs = Math.max(0, Vu / pv - Vc);
   // v177: แรงบิด (ACI 318 §22.7, 9.5.4) — Tu จาก FEM (รวมโมเมนต์พื้นยื่น/คานยื่นที่ถ่ายเข้าคาน) · แรงบิดสมดุล (equilibrium torsion) ไม่ลดค่า
   let Tu = 0, Tu0 = 0; for (const [AA, ee] of AE) for (const c of cs) for (const el of ee.els) { const f = comb(c.f, cc => AA.F[el.idx][cc]); Tu = Math.max(Tu, Math.abs(f[3]), Math.abs(f[9])); if (AA === A) Tu0 = Tu; }
-  const Acp = b * h, pcp = 2 * (b + h), Tth = pv * 0.27 * Math.sqrt(m.fc) * Acp * Acp / pcp / 100, Tfem = Tu; if (!e.eqT) Tu = m.torComp === false ? 0 : Math.min(Tu, 4 * Tth);   // แรงบิดจากความต่อเนื่อง (compatibility) ลดได้ถึง φ·1.06√f'c·Acp²/pcp (ACI 22.7.3.2) · คานรับพื้นยื่น = แรงบิดสมดุล ห้ามลด
-  const x1 = b - 2 * (m.cover + 0.45), y1 = h - 2 * (m.cover + 0.45), Aoh = x1 * y1, ph = 2 * (x1 + y1), Ao = 0.85 * Aoh, TOR = Tu > Tth && m.std !== 3;
-  const atS = TOR ? Tu * 100 / (pv * 2 * Ao * m.fys) : 0;   // At/s ต่อขา (ซม.²/ซม.) θ = 45°
-  const tLim = TOR ? Math.hypot(Vu / (b * d), Tu * 100 * ph / (1.7 * Aoh * Aoh)) / (pv * (Vc / (b * d) + 2.12 * Math.sqrt(m.fc))) : 0;   // ขนาดหน้าตัดพอ (ACI 22.7.7.1)
+  const arcW = !!(e.src && e.src.arc) && m.std === 3, kT = arcW ? 1.7 : 1, pvT = arcW ? 0.75 : pv; if (arcW) { Tu *= kT; Tu0 *= kT; }   // v283: คานโค้ง + WSD → ออกแบบแรงบิดแบบกำลัง (Tu = 1.7×T ใช้งาน, φ 0.75) ห้ามปิด
+  const Acp = b * h, pcp = 2 * (b + h), Tth = pvT * 0.27 * Math.sqrt(m.fc) * Acp * Acp / pcp / 100, Tfem = Tu; if (!e.eqT) Tu = m.torComp === false ? 0 : Math.min(Tu, 4 * Tth);   // แรงบิดจากความต่อเนื่อง (compatibility) ลดได้ถึง φ·1.06√f'c·Acp²/pcp (ACI 22.7.3.2) · คานรับพื้นยื่น = แรงบิดสมดุล ห้ามลด
+  const x1 = b - 2 * (m.cover + 0.45), y1 = h - 2 * (m.cover + 0.45), Aoh = x1 * y1, ph = 2 * (x1 + y1), Ao = 0.85 * Aoh, TOR = Tu > Tth && (m.std !== 3 || arcW);
+  const atS = TOR ? Tu * 100 / (pvT * 2 * Ao * m.fys) : 0;   // At/s ต่อขา (ซม.²/ซม.) θ = 45°
+  const tLim = TOR ? Math.hypot(Vu * kT / (b * d), Tu * 100 * ph / (1.7 * Aoh * Aoh)) / (pvT * (Vc / (b * d) + 2.12 * Math.sqrt(m.fc))) : 0;   // ขนาดหน้าตัดพอ (ACI 22.7.7.1)
   const smax = Math.min(Vs > 1.06 * Math.sqrt(m.fc) * b * d ? d / 4 : d / 2, TOR ? ph / 8 : 99), SL = stirSet(m, ['RB9']); let sk = SL[0], s = 0;
   for (const c of SL) { sk = c; const k = c.slice(0, 2), dS = +c.slice(2), fy_ = stirFy(m, k); s = Vs > 0 || TOR ? AB(dS) / (Vs / (2 * fy_ * d) + atS * m.fys / fy_) : smax;
     if (TOR) s = Math.min(s, 2 * AB(dS) / Math.max(0.2 * Math.sqrt(m.fc) * b / fy_, 3.5 * b / fy_)); s = Math.min(s, smax, 30); if (s >= 7.5) break; }
   const AlT = TOR ? Math.max(atS * ph * m.fys / m.fy, 1.33 * Math.sqrt(m.fc) * Acp / m.fy - Math.max(atS, 1.75 * b / m.fys) * ph * m.fys / m.fy) : 0;   // เหล็กยืนรับแรงบิด (ACI 22.7.6.1, 9.6.4.3)
-  const tor = TOR ? { Tu, Tth, atS, Al: AlT, tLim, Aoh, ph, eq: !!e.eqT, Tfem, env: AE.length > 1, Tu0 } : !e.eqT && m.torComp === false && Tfem > Tth ? { Tu: 0, Tth, Tfem, none: true, skipped: true } : Tu > 0.05 ? { Tu, Tth, none: true, eq: !!e.eqT, Tfem } : null;
+  const tor = TOR ? { Tu, Tth, atS, Al: AlT, tLim, Aoh, ph, eq: !!e.eqT, Tfem, env: AE.length > 1, Tu0, wsd: arcW } : !e.eqT && m.torComp === false && Tfem > Tth ? { Tu: 0, Tth, Tfem, none: true, skipped: true } : Tu > 0.05 ? { Tu, Tth, none: true, eq: !!e.eqT, Tfem } : null;
   if (TOR) { Ab += AlT / 2; At += AlT / 2; }   // เหล็กยืนรับแรงบิด: แบ่งครึ่งบน/ล่าง
   const okV = Vs <= 2.1 * Math.sqrt(m.fc) * b * d && (!TOR || tLim <= 1.0005), ok = isFinite(Ab) && isFinite(At) && okV;
   const cap = (As) => momCap(m, As, b, d);
@@ -3925,7 +3926,7 @@ function dlgOptions() {
     ${(() => { const I = torInfo(); return I.comp.length || I.eq.length || M.torComp != null || M.noTorsion; })() ? '' : '<div style="display:none">'}<div style="border:1px solid var(--line,#334155);border-radius:8px;padding:8px;margin-top:10px"><b>แรงบิดในคาน (Torsion · ACI 318 §22.7)</b>
       <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="o_tq" ${M.noTorsion ? '' : 'checked'}> คิดแรงบิดจากพื้นยื่น/ผนังบนพื้นยื่น ลงคานที่ยึด (แรงบิดสมดุล — ห้ามลดค่า)</label>
       <label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" id="o_tc" ${M.torComp === false ? '' : 'checked'}> ออกแบบแรงบิดจากความต่อเนื่องของโครงข้อแข็ง (compatibility — ลดได้ถึง 4·T<sub>th</sub> ตาม ACI 22.7.3.2)</label>
-      <p class="note" style="margin:4px 0 0">คานยื่นที่ต่อเข้าคานอีกตัว → แรงบิดในคานรับคำนวณจาก FEM อัตโนมัติ · ถ้า Tu ≤ T<sub>th</sub> ไม่ต้องเสริม</p></div>${(() => { const I = torInfo(); return I.comp.length || I.eq.length || M.torComp != null || M.noTorsion; })() ? '' : '</div>'}`,
+      <p class="note" style="margin:4px 0 0"><b>คานโค้ง: คิดแรงบิดเต็มค่าเสมอ ไม่ว่าจะปิดตัวเลือกด้านบนหรือใช้ WSD</b> · คานยื่นที่ต่อเข้าคานอีกตัว → แรงบิดในคานรับคำนวณจาก FEM อัตโนมัติ · ถ้า Tu ≤ T<sub>th</sub> ไม่ต้องเสริม</p></div>${(() => { const I = torInfo(); return I.comp.length || I.eq.length || M.torComp != null || M.noTorsion; })() ? '' : '</div>'}`,
     () => { snapshot(); { const tq = document.getElementById('o_tq'), tc = document.getElementById('o_tc'); if (tq) { if (tq.checked) delete M.noTorsion; else M.noTorsion = true; } if (tc && !tc.closest('[style*="display:none"]')) M.torComp = tc.checked; { const g = id => document.getElementById(id); if (g('o_cm')) { M.stdSec = { colMin: +g('o_cm').value || 20, colStep: +g('o_cs').value || 5, beamB: g('o_bb').value.split(/[ ,]+/).map(Number).filter(x => x > 0), beamHStep: +g('o_hs').value || 10, beamHMin: +g('o_hm').value || 30 }; if (!M.stdSec.beamB.length) M.stdSec.beamB = [15, 20, 25, 30, 40]; } } const ur = document.getElementById('o_ur'); if (ur) { if (ur.checked) M.uniRun = true; else delete M.uniRun; } } { const bm = [...document.querySelectorAll('#dlg [data-bm]:checked')].map(c => +c.dataset.bm), bs = [...document.querySelectorAll('#dlg [data-bs]:checked')].map(c => c.dataset.bs); if (bm.length) M.barMain = bm; else delete M.barMain; if (bs.length) M.barStir = bs; else delete M.barStir; }   // v150
       Object.assign(M, { stdSteel: v('osst'), std: +v('ostd'), fc: nv('ofc'), fy: nv('ofy'), fys: nv('ofs'), fyst: nv('ost'), cover: nv('ocv'), crackB: nv('ocb'), crackC: nv('occ'), colAuto: v('oca') === '1', pdelta: v('opd') === '1' }); changed(); });
 }
@@ -7388,7 +7389,7 @@ function openReport0() {
       ${(() => { const T = g.ids.map(id => DES.mem[id] && DES.mem[id].tor).filter(t => t && !t.none).sort((a, b) => b.Tu - a.Tu)[0]; if (!T) return '';   // v177: แรงบิด
         const fc = M.fc, sq = Math.sqrt(fc), pv = M.std === 3 ? 0.55 : M.std === 2 ? 0.75 : 0.85, s1 = parseFloat(String(d.gStir || d.stir).split('@')[1]) || 10, dS = (String(d.gStir || d.stir).match(/(\d+)@/) || [0, 9])[1], Aleg = Math.PI * (dS / 10) ** 2 / 4;
         return `<table class="t sm"><tr><th colspan="2">4. Torsion (ACI 318 §22.7) — ${T.eq ? (lead.src && lead.src.arc ? 'แรงบิดสมดุล (คานโค้งในแปลน · ห้ามลดค่า)' : 'แรงบิดสมดุล (รับพื้นยื่น/คานยื่น · ห้ามลดค่า)') : 'แรงบิดจากความต่อเนื่อง (ลดได้ ≤ 4T<sub>th</sub>)'}</th></tr>
-        <tr><td>Factored torsion T<sub>u</sub></td><td>${fmt(T.Tu)} kg-m${T.env ? ` — คานโค้ง: วิเคราะห์ 2 กรณี สติฟเนสบิดแตกร้าว 0.15GJ (T<sub>u</sub> = ${fmt(T.Tu0)}) และ GJ เต็ม · ใช้ค่ามากสุด (M, V, T ทุกค่า) · ไม่ลดค่าตาม ACI 22.7.3` : T.Tfem && Math.abs(T.Tfem - T.Tu) > 1 ? ` (จาก FEM ${fmt(T.Tfem)} kg-m)` : ''}</td></tr>
+        <tr><td>Factored torsion T<sub>u</sub></td><td>${fmt(T.Tu)} kg-m${T.wsd ? ' (WSD: คานโค้งออกแบบแรงบิดแบบกำลัง T<sub>u</sub> = 1.7 × T ใช้งาน, φ = 0.75 — ปิดไม่ได้)' : ''}${T.env ? ` — คานโค้ง: วิเคราะห์ 2 กรณี สติฟเนสบิดแตกร้าว 0.15GJ (T<sub>u</sub> = ${fmt(T.Tu0)}) และ GJ เต็ม · ใช้ค่ามากสุด (M, V, T ทุกค่า) · ไม่ลดค่าตาม ACI 22.7.3` : T.Tfem && Math.abs(T.Tfem - T.Tu) > 1 ? ` (จาก FEM ${fmt(T.Tfem)} kg-m)` : ''}</td></tr>
         <tr><td>Threshold T<sub>th</sub> = φ·0.27√f'c·A<sub>cp</sub>²/p<sub>cp</sub></td><td>${fmt(T.Tth)} kg-m → T<sub>u</sub> > T<sub>th</sub> ต้องเสริมรับแรงบิด</td></tr>
         <tr><td>A<sub>oh</sub> / p<sub>h</sub> (ศูนย์กลางปลอก)</td><td>${fmt(T.Aoh, 0)} ซม.² / ${fmt(T.ph, 1)} ซม.</td></tr>
         <tr><td>ขนาดหน้าตัด √[(V<sub>u</sub>/b<sub>w</sub>d)² + (T<sub>u</sub>p<sub>h</sub>/1.7A<sub>oh</sub>²)²] ≤ φ(V<sub>c</sub>/b<sub>w</sub>d + 2.12√f'c)</td><td>ratio = ${fmt(T.tLim, 3)} ${T.tLim <= 1 ? '✓' : '✗ ต้องขยายหน้าตัด'}</td></tr>
@@ -7654,14 +7655,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 282</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 283</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 282 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 283 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7945,7 +7946,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 282;
+const KC_VER = 283;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
