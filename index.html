@@ -310,16 +310,34 @@ function roofRect(rf) {
 // ---------- หลังคาทรงโมเดิร์น: เพิงหมาแหงน (shed, ชันทางเดียว) และ ผีเสื้อ (butterfly, ต่ำกลาง–สูงสองข้าง)
 // u = แนวยาวตามสัน (ทิศสันหลังคา), v = ทิศลาด · shed: rf.flip = ด้านสูงอยู่ฝั่ง V1 (ค่าเริ่ม = ฝั่ง V2)
 const roofTypeName = t => ({ hip: 'ปั้นหยา', dutch: 'ปั้นหยาจั่ว (Dutch)', shed: 'ทรงโมเดิร์น เพิงหมาแหงน', butterfly: 'ทรงโมเดิร์น ผีเสื้อ' })[t] || 'จั่ว';
+// v294: เพิงหมาแหงน — ดั้งกลางใต้จันทัน: ทุกจุดที่แนวจันทันพาดผ่านคาน คสล./หัวเสา ระดับอะเส (นอกจากปลายสองข้าง) → ดั้งรับจันทัน (เดิมจันทันพาดเต็มความกว้างหลังคา)
+function rafterLines(rf, G, P, U1, U2, z0) { const n0 = Math.max(1, Math.round((U2 - U1) / rf.rafterSp)), eq = Array.from({ length: n0 + 1 }, (_, q) => U1 + q * (U2 - U1) / n0);
+  if (!ROOF_SUP || !ROOF_SNAP || rf.postSnap === false) return eq; const cu = [];
+  for (const c of ROOF_SUP.C) { const t = c.a[2] > c.b[2] ? c.a : c.b; if (Math.abs(t[2] - z0) > 0.05) continue; const u = G.ridgeX ? t[0] : t[1], v = G.ridgeX ? t[1] : t[0]; if (u > U1 + 0.3 && u < U2 - 0.3 && v >= Math.min(G.V1, G.V2) - 0.05 && v <= Math.max(G.V1, G.V2) + 0.05) cu.push(u); }
+  const st = [U1, ...cu.sort((a, b) => a - b), U2].filter((u, i, a) => !i || u - a[i - 1] > 0.3), out = [st[0]];
+  for (let i = 1; i < st.length; i++) { const L = st[i] - st[i - 1], k = Math.max(1, Math.ceil(L / rf.rafterSp - 1e-6)); for (let j = 1; j <= k; j++) out.push(+(st[i - 1] + L * j / k).toFixed(4)); } return out; }
+function midPosts(rf, G, P, us, z0, tn, add) { if (!ROOF_SUP || !ROOF_SNAP) return; const vl = rf.flip ? G.V2 : G.V1, vh = rf.flip ? G.V1 : G.V2, s = Math.sign(vh - vl), W = Math.abs(vh - vl);
+  for (let q = 0; q < us.length; q++) { const u = us[q], A = P(u, vl, z0), B = P(u, vh, z0), dx = B[0] - A[0], dy = B[1] - A[1], ux = dx / W, uy = dy / W, st = [];
+    const onLine = p => Math.abs((p[0] - A[0]) * uy - (p[1] - A[1]) * ux) < 0.05, along = p => (p[0] - A[0]) * ux + (p[1] - A[1]) * uy;
+    for (const c of ROOF_SUP.C) { const t = c.a[2] > c.b[2] ? c.a : c.b; if (Math.abs(t[2] - z0) < 0.05 && onLine(t)) st.push(along(t)); }
+    for (const b of ROOF_SUP.B) { if (Math.abs(b.a[2] - z0) > 0.05 || Math.abs(b.b[2] - z0) > 0.05) continue; const ex = b.b[0] - b.a[0], ey = b.b[1] - b.a[1], den = ux * ey - uy * ex;
+      if (Math.abs(den) < 1e-9) { if (onLine(b.a)) { st.push(along(b.a), along(b.b)); } continue; }   // คานแนวเดียวกับจันทัน → ปลายคาน (หัวเสา/คานตัด)
+      const wx = b.a[0] - A[0], wy = b.a[1] - A[1], s1 = (wx * ey - wy * ex) / den, t1 = (wx * uy - wy * ux) / den; if (t1 > -1e-3 && t1 < 1 + 1e-3) st.push(s1); }
+    st.sort((a, b) => a - b); let last = -1e9; for (const d of st) { if (d < 0.3 || d > W - 0.3 || d - last < 0.3) continue; last = d; const v = vl + s * d, h = d * tn; if (h < 0.03) continue;
+      const pb = P(u, v, z0), onCol = ROOF_SUP.C.some(c => { const t = c.a[2] > c.b[2] ? c.a : c.b; return Math.abs(t[2] - z0) < 0.05 && Math.hypot(t[0] - pb[0], t[1] - pb[1]) < 0.05; });
+      add('post', pb, P(u, v, +(z0 + h).toFixed(4)), rf.secPost); if (!onCol) G.out[G.out.length - 1].rel = { i: true }; } } }   // บนคาน (ไม่ใช่หัวเสา) = ฐานเพลท+พุก → ข้อต่อหมุน (ไม่รับโมเมนต์)
 function roofModern(rf, G) {
   const { U1, U2, V1, V2, W, half, vm, tn, o, P, add, out, ridgeX } = G, z0 = rf.z, shed = rf.type === 'shed';
   const nPost = Math.max(1, Math.ceil((U2 - U1) / (rf.postSp || 3) - 1e-6)), n = Math.max(1, Math.round((U2 - U1) / rf.rafterSp)), du = (U2 - U1) / n;
+  const us = shed ? rafterLines(rf, G, P, U1, U2, z0) : Array.from({ length: n + 1 }, (_, q) => U1 + q * du);   // v294: เพิงหมาแหงน — จันทันตรงแนวหัวเสา คสล. (แบ่งช่องละไม่เกินระยะจันทัน)
   const highs = shed ? [rf.flip ? V1 : V2] : [V1, V2], zr = z0 + (shed ? W : half) * tn;
   for (const vh of highs) {   // ขอบด้านสูง: แปสัน/คานหัวเสา + ดั้ง + คานยึดระดับอะเส
     add('ridge', P(U1, vh, zr), P(U2, vh, zr), rf.secRidge); add('tie', P(U1, vh, z0), P(U2, vh, z0), rf.secRidge);
-    for (let q = 0; q <= nPost; q++) { const u = U1 + (U2 - U1) * q / nPost; add('post', P(u, vh, z0), P(u, vh, zr), rf.secPost); }
+    const pu = shed && ROOF_SUP && ROOF_SNAP && rf.postSnap !== false ? us : Array.from({ length: nPost + 1 }, (_, q) => U1 + (U2 - U1) * q / nPost);   // v294: เพิงหมาแหงน — ดั้งด้านสูงตรงปลายจันทันทุกตัว (จันทันอยู่แนวหัวเสาแล้ว)
+    for (const u of pu) add('post', P(u, vh, z0), P(u, vh, zr), rf.secPost);
   }
   if (!shed) add('valley', P(U1, vm, z0), P(U2, vm, z0), rf.secValley || rf.secRidge);   // รางน้ำกลาง (ต่ำสุด) ระดับอะเส
-  for (let q = 0; q <= n; q++) { const u = U1 + q * du;
+  for (let q = 0; q < us.length; q++) { const u = us[q];
     if (shed) { const vl = rf.flip ? V2 : V1, vh = rf.flip ? V1 : V2, s = Math.sign(vh - vl);
       add('rafter', P(u, vl, z0), P(u, vh, zr), rf.secRafter);
       if (o > 0) { add('rafter', P(u, vl - s * o, z0 - o * tn), P(u, vl, z0), rf.secRafter); add('rafter', P(u, vh, zr), P(u, vh + s * o, zr + o * tn), rf.secRafter); } }
@@ -328,7 +346,9 @@ function roofModern(rf, G) {
   }
   const zl = shed ? z0 - o * tn : null, rk = Math.max(0, +rf.rake || 0), Ua = U1 - rk, Ub = U2 + rk;   // เชิงชายทุกขอบที่ปลายจันทัน · rk = ยื่นด้านหน้าจั่ว
   if (shed) { const vl = rf.flip ? V2 : V1, vh = rf.flip ? V1 : V2, s = Math.sign(vh - vl); add('fascia', P(Ua, vl - s * o, zl), P(Ub, vl - s * o, zl), rf.secFascia); add('fascia', P(Ua, vh + s * o, zr + o * tn), P(Ub, vh + s * o, zr + o * tn), rf.secFascia);
-    if (rk > 0) for (const [ue, ui] of [[Ua, U1], [Ub, U2]]) { add('ridge', P(ui, vh, zr), P(ue, vh, zr), rf.secRidge); add('rafter', P(ue, vl - s * o, zl), P(ue, vh + s * o, zr + o * tn), rf.secRafter); } }
+    /* v294: ยื่นด้านข้าง (rake) ของเพิงหมาแหงน = แปยื่นเลยจันทันริม (ไม่สร้างจันทันขอบ/อกไก่ยื่นที่ไม่มีอะไรรับ) · น้ำหนักแถบยื่นเพิ่มให้จันทันริม (rkW) · แปตรวจช่วงยื่นด้วย */
+    if (rk > 0) for (const m of out) if (m.role === 'rafter' && (Math.abs((G.ridgeX ? m.a[0] : m.a[1]) - U1) < 1e-6 || Math.abs((G.ridgeX ? m.a[0] : m.a[1]) - U2) < 1e-6)) m.rkW = ((m.a[G.ridgeX ? 0 : 1] - U1 < 1e-6 ? us[1] - us[0] : us[us.length - 1] - us[us.length - 2]) || du) / 2 + rk;
+    if (rf.postSnap !== false && rf.midPost !== false) midPosts(rf, G, P, us, z0, tn, add); }
   else { for (const side of [-1, 1]) { const ve = side < 0 ? V1 : V2; add('fascia', P(Ua, ve + side * o, zr + o * tn), P(Ub, ve + side * o, zr + o * tn), rf.secFascia); }
     if (rk > 0) for (const [ue, ui] of [[Ua, U1], [Ub, U2]]) { add('valley', P(ui, vm, z0), P(ue, vm, z0), rf.secValley || rf.secRidge); for (const side of [-1, 1]) { const ve = side < 0 ? V1 : V2; add('ridge', P(ui, ve, zr), P(ue, ve, zr), rf.secRidge); add('rafter', P(ue, vm, z0), P(ue, ve + side * o, zr + o * tn), rf.secRafter); } } }
   return { members: out, ridgeX, zr: zr + o * tn, tn };
@@ -460,7 +480,12 @@ function roofSnapNote(rf) { try { const G = roofGeo(rf); if (!G.snap) return '';
   return t; } catch (e) { return ''; } }
 // หน้าตัดเฉพาะท่อน (rf.secOv[q]) ทับหน้าตัดตามชนิด — ใช้แก้เฉพาะท่อนที่ไม่ผ่าน
 // rf.del = ท่อนที่ผู้ใช้ลบออก (อ้างด้วยลำดับเดิม q) — ลำดับเดิมเก็บใน m.q เพื่อให้ id/หน้าตัดเฉพาะท่อนไม่เลื่อน
-function roofMembers(rf) { ROOF_SNAP = rf.postSnap !== false; let R; try { R = roofMembers0(rf); if (ROOF_SNAP) postsOnSupport(R, rf); } finally { ROOF_SNAP = true; }   /* v206: หลังคาที่ผู้ใช้แก้ชิ้น (secOv/geo/del อ้างลำดับชิ้น) → คงตำแหน่งดั้งเดิม ไม่ให้ลำดับเลื่อน */ R.members.forEach((m, q) => { m.q = q; if (rf.secOv && rf.secOv[q]) { m.sec = rf.secOv[q]; m.ov = true; } if (rf.geo && rf.geo[q]) { m.a = rf.geo[q].a.slice(); m.b = rf.geo[q].b.slice(); m.geo = true; } });   /* geo = ปลายที่ผู้ใช้ยืด/หด */ if (rf.del && rf.del.length) { const D = new Set(rf.del); R.members = R.members.filter(m => !D.has(m.q)); } roofPhys(R.members); return R; }
+// v294: คานเหล็กยึด (tie) ของหลังคาโมเดิร์น วางทับคาน คสล. แนวเดียวกัน (ซ้อนทับ) และดั้งทุกต้นบนแนวนั้นตั้งบนคาน/หัวเสา คสล. แล้ว → ไม่ต้องมี tie (คาน คสล. ทำหน้าที่แทน)
+function tieOnRC(t, ms) { if (!ROOF_SUP) return false; const dx = t.b[0] - t.a[0], dy = t.b[1] - t.a[1], L = Math.hypot(dx, dy); if (L < 1e-6) return false; const ux = dx / L, uy = dy / L;
+  const off = p => Math.abs((p[0] - t.a[0]) * uy - (p[1] - t.a[1]) * ux), al = p => (p[0] - t.a[0]) * ux + (p[1] - t.a[1]) * uy;
+  const ov = ROOF_SUP.B.some(b => Math.abs(b.a[2] - t.a[2]) < 0.05 && Math.abs(b.b[2] - t.a[2]) < 0.05 && off(b.a) < 0.05 && off(b.b) < 0.05 && Math.min(L, Math.max(al(b.a), al(b.b))) - Math.max(0, Math.min(al(b.a), al(b.b))) > 0.05); if (!ov) return false;
+  return ms.every(m => { if (m.role !== 'post') return true; const lo = m.a[2] <= m.b[2] ? m.a : m.b; if (Math.abs(lo[2] - t.a[2]) > 0.05 || off(lo) > 0.05 || al(lo) < -0.05 || al(lo) > L + 0.05) return true; return rcSupAt(lo); }); }
+function roofMembers(rf) { ROOF_SNAP = rf.postSnap !== false; let R; try { R = roofMembers0(rf); if (ROOF_SNAP) postsOnSupport(R, rf); } finally { ROOF_SNAP = true; }   /* v206: หลังคาที่ผู้ใช้แก้ชิ้น (secOv/geo/del อ้างลำดับชิ้น) → คงตำแหน่งดั้งเดิม ไม่ให้ลำดับเลื่อน */ R.members.forEach((m, q) => { m.q = q; if (rf.secOv && rf.secOv[q]) { m.sec = rf.secOv[q]; m.ov = true; } if (rf.geo && rf.geo[q]) { m.a = rf.geo[q].a.slice(); m.b = rf.geo[q].b.slice(); m.geo = true; } });   /* geo = ปลายที่ผู้ใช้ยืด/หด */ if (rf.del && rf.del.length) { const D = new Set(rf.del); R.members = R.members.filter(m => !D.has(m.q)); } if ((rf.type === 'shed' || rf.type === 'butterfly') && rf.postSnap !== false) R.members = R.members.filter(m => !(m.role === 'tie' && tieOnRC(m, R.members))); roofPhys(R.members); return R; }
 // เหล็กชิ้นเดียวยาวตลอด: ท่อนชนิดเดียวกัน หน้าตัดเดียวกัน ต่อเป็นแนวตรง (เช่น จันทันช่วงยื่น + ช่วงใน) → m.ph = รหัสชิ้นจริง (q แรก), m.phn = จำนวนท่อน
 // เรขาคณิต/โมเดลวิเคราะห์ไม่เปลี่ยน (ท่อนต่อแบบแข็ง ต่อเนื่องเต็มที่อยู่แล้ว) — ใช้รวมผลออกแบบ เลือก ลบ และนับชิ้น
 function roofPhys(ms) {
@@ -597,7 +622,7 @@ function build(m) { setRoofSup(m);
   const roofInfo = {};
   for (const rf of m.roofs) {
     const R = roofMembers(rf); roofInfo[rf.id] = R; let q = 0;
-    for (const r of R.members) mem.push({ id: `R${rf.id}-${r.q != null ? r.q : q}`, _q: q++, kind: 'S', role: r.role, roof: rf.id, ph: r.ph, phn: r.phn, sec: r.sec, a: r.a, b: r.b });
+    for (const r of R.members) mem.push({ id: `R${rf.id}-${r.q != null ? r.q : q}`, _q: q++, kind: 'S', role: r.role, roof: rf.id, ph: r.ph, phn: r.phn, sec: r.sec, a: r.a, b: r.b, rkW: r.rkW, rel: r.rel || null });
   }
   // ชานพักลอย (6) ที่ผู้ใช้วางเสา/คานรับใต้ขอบชานพัก → ถือว่ามีคานชานพัก (ถ่ายน้ำหนักลงเสาเหมือนแบบ 5)
 
@@ -843,7 +868,7 @@ function assembleLoads(m, B) {
     const tn = Math.tan(rf.pitch * Math.PI / 180), cs = Math.cos(Math.atan(tn)), sp = rf.rafterSp;
     const pW = steelProps(purlinSec(m, rf)), purlinW = pW ? pW.w / rf.purlinSp : 5;
     const qD = (rf.dl != null ? rf.dl : (ROOFING[rf.roofing] || ROOFING.cpac)[1] + purlinW), qL = rf.ll != null ? rf.ll : 50, qU = qw * windCe(m, rf.z) * m.wind.Cg * m.wind.Cpr;
-    for (const e of mem) if (e.roof === rf.id && (e.role === 'rafter')) {
+    for (const e of mem) if (e.roof === rf.id && (e.role === 'rafter')) { const sp = e.rkW ? Math.max(rf.rafterSp, e.rkW) : rf.rafterSp;   // v294: จันทันริมรับแถบแปยื่นด้านข้าง
       memLoad('D', e, 0, e.L, qD * sp, qD * sp, DOWN); memLoad('L', e, 0, e.L, qL * sp * cs, qL * sp * cs, DOWN);
       if (m.wind.on) for (const c of ['WX', 'WY']) memLoad(c, e, 0, e.L, -qU * sp, -qU * sp, DOWN);
     }
@@ -1462,13 +1487,15 @@ function designPurlin(m, rf) {
   if (m.stdSteel === 'LRFD') { const p = steelProps(rf.secPurlin), th = Math.atan(Math.tan(rf.pitch * Math.PI / 180)), L = rf.rafterSp, sp = rf.purlinSp, Fy = m.fyst || 2400;
     const D = (rf.dl != null ? rf.dl : (ROOFING[rf.roofing] || ROOFING.cpac)[1]) * sp + p.w, LL = (rf.ll != null ? rf.ll : 50) * sp * Math.cos(th), qu = Math.max(1.4 * D, 1.2 * D + 1.6 * LL), qs = D + LL;
     const Mx = qu * Math.cos(th) * L * L / 8, My = qu * Math.sin(th) * (L / 2) ** 2 / 8, Sy = p.Iy / (p.b / 2) * 1e6, defl = 5 * qs * Math.cos(th) / 100 * (L * 100) ** 4 / (384 * 2.04e6 * p.Iz * 1e8);
-    const ratio = Math.max(Mx * 100 / (0.9 * Fy * p.Sx * 1e6) + My * 100 / (0.9 * Fy * Sy), defl / (L * 100 / 200));
-    return { type: 'แป', sec: rf.secPurlin, ratio, ok: ratio <= 1, note: `Mu = ${Mx.toFixed(0)} กก.-ม. (LRFD), ระยะโก่ง ${(defl * 10).toFixed(1)} มม.` }; }
+    const Lc = rf.type === 'shed' ? Math.max(0, +rf.rake || 0) : 0, Mc = qu * Math.cos(th) * Lc * Lc / 2, Myc = qu * Math.sin(th) * Lc * Lc / 2, dc = Lc ? qs * Math.cos(th) / 100 * (Lc * 100) ** 4 / (8 * 2.04e6 * p.Iz * 1e8) : 0;   // v294: แปยื่นด้านข้าง (เพิงหมาแหงน)
+    const ratio = Math.max(Mx * 100 / (0.9 * Fy * p.Sx * 1e6) + My * 100 / (0.9 * Fy * Sy), defl / (L * 100 / 200), Lc ? Mc * 100 / (0.9 * Fy * p.Sx * 1e6) + Myc * 100 / (0.9 * Fy * Sy) : 0, Lc ? dc / (Lc * 100 / 100) : 0);
+    return { type: 'แป', sec: rf.secPurlin, ratio, ok: ratio <= 1, note: `Mu = ${Mx.toFixed(0)} กก.-ม. (LRFD), ระยะโก่ง ${(defl * 10).toFixed(1)} มม.` + (Lc ? ` · ช่วงยื่น ${Lc.toFixed(2)} ม.: Mu = ${Mc.toFixed(0)} กก.-ม., โก่ง ${(dc * 10).toFixed(1)} มม.` : '') }; }
   const p = steelProps(rf.secPurlin), tn = Math.tan(rf.pitch * Math.PI / 180), th = Math.atan(tn), L = rf.rafterSp, sp = rf.purlinSp;
   const q = ((rf.dl != null ? rf.dl : (ROOFING[rf.roofing] || ROOFING.cpac)[1]) * sp + p.w) + (rf.ll != null ? rf.ll : 50) * sp * Math.cos(th), Mx = q * Math.cos(th) * L * L / 8, My = q * Math.sin(th) * (L / 2) ** 2 / 8;
   const Fy = m.fyst || 2400, Sy = p.Iy / (p.b / 2) * 1e6, fb = Mx * 100 / (p.Sx * 1e6) + My * 100 / Sy, defl = 5 * q * Math.cos(th) / 100 * (L * 100) ** 4 / (384 * 2.04e6 * p.Iz * 1e8);
-  const ratio = Math.max(fb / (0.6 * Fy), defl / (L * 100 / 200));
-  return { type: 'แป', sec: rf.secPurlin, ratio, ok: ratio <= 1, note: `M = ${Mx.toFixed(0)} กก.-ม., ระยะโก่ง ${(defl * 10).toFixed(1)} มม.`, det: { q, Mx, My, fb, Fb: 0.6 * Fy, defl, dall: L * 100 / 200, L, sp, th: th * 180 / Math.PI } };
+  const Lc = rf.type === 'shed' ? Math.max(0, +rf.rake || 0) : 0, Mc = q * Math.cos(th) * Lc * Lc / 2, fbc = Lc ? Mc * 100 / (p.Sx * 1e6) + q * Math.sin(th) * Lc * Lc / 2 * 100 / Sy : 0, dc = Lc ? q * Math.cos(th) / 100 * (Lc * 100) ** 4 / (8 * 2.04e6 * p.Iz * 1e8) : 0;   // v294: แปยื่นด้านข้าง (เพิงหมาแหงน) L/100 ของช่วงยื่น
+  const ratio = Math.max(fb / (0.6 * Fy), defl / (L * 100 / 200), fbc / (0.6 * Fy), Lc ? dc / (Lc * 100 / 100) : 0);
+  return { type: 'แป', sec: rf.secPurlin, ratio, ok: ratio <= 1, note: `M = ${Mx.toFixed(0)} กก.-ม., ระยะโก่ง ${(defl * 10).toFixed(1)} มม.` + (Lc ? ` · ช่วงยื่น ${Lc.toFixed(2)} ม.: M = ${Mc.toFixed(0)} กก.-ม., โก่ง ${(dc * 10).toFixed(1)} มม.` : ''), det: { q, Mx, My, fb, Fb: 0.6 * Fy, defl, dall: L * 100 / 200, L, sp, th: th * 180 / Math.PI, Lc, Mc, fbc, dc } };
 }
 // foundations from service reactions
 const PILES = { I12: ['เสาเข็มไอ I-12', 0.12, 0.44, 0.0105, 'ไอ'], I15: ['เสาเข็มไอ I-15', 0.15, 0.54, 0.0156, 'ไอ'], I18: ['เสาเข็มไอ I-18', 0.18, 0.64, 0.0214, 'ไอ'], I22: ['เสาเข็มไอ I-22', 0.22, 0.78, 0.0346, 'ไอ'], I26: ['เสาเข็มไอ I-26', 0.26, 0.92, 0.0484, 'ไอ'], I30: ['เสาเข็มไอ I-30', 0.3, 1.06, 0.0644, 'ไอ'], I35: ['เสาเข็มไอ I-35', 0.35, 1.24, 0.0874, 'ไอ'], I40: ['เสาเข็มไอ I-40', 0.4, 1.42, 0.115, 'ไอ'], S15: ['เสาเข็มสี่เหลี่ยมตัน 15×15', 0.15, 0.6, 0.0225, 'สี่เหลี่ยม'], S18: ['เสาเข็มสี่เหลี่ยมตัน 18×18', 0.18, 0.72, 0.0324, 'สี่เหลี่ยม'], S20: ['เสาเข็มสี่เหลี่ยมตัน 20×20', 0.2, 0.8, 0.04, 'สี่เหลี่ยม'], S22: ['เสาเข็มสี่เหลี่ยมตัน 22×22', 0.22, 0.88, 0.0484, 'สี่เหลี่ยม'], S25: ['เสาเข็มสี่เหลี่ยมตัน 25×25', 0.25, 1, 0.0625, 'สี่เหลี่ยม'], S26: ['เสาเข็มสี่เหลี่ยมตัน 26×26', 0.26, 1.04, 0.0676, 'สี่เหลี่ยม'], S30: ['เสาเข็มสี่เหลี่ยมตัน 30×30', 0.3, 1.2, 0.09, 'สี่เหลี่ยม'], S35: ['เสาเข็มสี่เหลี่ยมตัน 35×35', 0.35, 1.4, 0.1225, 'สี่เหลี่ยม'], S40: ['เสาเข็มสี่เหลี่ยมตัน 40×40', 0.4, 1.6, 0.16, 'สี่เหลี่ยม'], S45: ['เสาเข็มสี่เหลี่ยมตัน 45×45', 0.45, 1.8, 0.2025, 'สี่เหลี่ยม'], S50: ['เสาเข็มสี่เหลี่ยมตัน 50×50', 0.5, 2, 0.25, 'สี่เหลี่ยม'], H15: ['เสาเข็มหกเหลี่ยม 15', 0.15, 0.52, 0.0195, 'หกเหลี่ยม'], H18: ['เสาเข็มหกเหลี่ยม 18', 0.18, 0.624, 0.0281, 'หกเหลี่ยม'], H20: ['เสาเข็มหกเหลี่ยม 20', 0.2, 0.693, 0.0346, 'หกเหลี่ยม'], H25: ['เสาเข็มหกเหลี่ยม 25', 0.25, 0.866, 0.0541, 'หกเหลี่ยม'], P25: ['เสาเข็มกลมกลวงอัดแรง (Spun) Ø25 หนา 5.5 ซม.', 0.25, 0.785, 0.0337, 'Spun'], P30: ['เสาเข็มกลมกลวงอัดแรง (Spun) Ø30 หนา 6 ซม.', 0.3, 0.942, 0.0452, 'Spun'], P35: ['เสาเข็มกลมกลวงอัดแรง (Spun) Ø35 หนา 6.5 ซม.', 0.35, 1.1, 0.0582, 'Spun'], P40: ['เสาเข็มกลมกลวงอัดแรง (Spun) Ø40 หนา 7.5 ซม.', 0.4, 1.257, 0.0766, 'Spun'], P45: ['เสาเข็มกลมกลวงอัดแรง (Spun) Ø45 หนา 8 ซม.', 0.45, 1.414, 0.093, 'Spun'], P50: ['เสาเข็มกลมกลวงอัดแรง (Spun) Ø50 หนา 9 ซม.', 0.5, 1.571, 0.1159, 'Spun'], P60: ['เสาเข็มกลมกลวงอัดแรง (Spun) Ø60 หนา 10 ซม.', 0.6, 1.885, 0.1571, 'Spun'], M18: ['ไมโครไพล์ (Spun Micropile) Ø18', 0.18, 0.565, 0.0176, 'ไมโครไพล์'], M21: ['ไมโครไพล์ (Spun Micropile) Ø21', 0.21, 0.66, 0.0233, 'ไมโครไพล์'], M25: ['ไมโครไพล์ (Spun Micropile) Ø25', 0.25, 0.785, 0.0314, 'ไมโครไพล์'], M30: ['ไมโครไพล์ (Spun Micropile) Ø30', 0.3, 0.942, 0.0452, 'ไมโครไพล์'], B35: ['เข็มเจาะ Ø35', 0.35, 1.1, 0.0962, 'เข็มเจาะ'], B40: ['เข็มเจาะ Ø40', 0.4, 1.257, 0.1257, 'เข็มเจาะ'], B50: ['เข็มเจาะ Ø50', 0.5, 1.571, 0.1963, 'เข็มเจาะ'], B60: ['เข็มเจาะ Ø60', 0.6, 1.885, 0.2827, 'เข็มเจาะ'], B80: ['เข็มเจาะ Ø80', 0.8, 2.513, 0.5027, 'เข็มเจาะ'], B100: ['เข็มเจาะ Ø100', 1, 3.142, 0.7854, 'เข็มเจาะ'], B120: ['เข็มเจาะ Ø120', 1.2, 3.77, 1.131, 'เข็มเจาะ'] };   // v179: [ชื่อ, ขนาด (ม.), เส้นรอบรูป (ม.), พื้นที่ปลาย (ม.²), กลุ่ม] — ค่าโดยประมาณจากแคตตาล็อกผู้ผลิตในไทย
@@ -1924,7 +1951,7 @@ function drifts(A) {
   return out;
 }
 
-return { footCost, setRoofSup, roofSnapNote, splitBars, BAR_CUT, seisOpt, seismicDetail, STEEL, ROOFING, STAIR_TYPES, emptyModel, demoModel, generateFrame, roofMembers, rcSupAt, designCombined, purlins, stairGeom, stairLoads, build, analyze, modal, combos, comb, elDiagram, memDiagram,
+return { COLBARS, COLBARS_C, footCost, setRoofSup, roofSnapNote, splitBars, BAR_CUT, seisOpt, seismicDetail, STEEL, ROOFING, STAIR_TYPES, emptyModel, demoModel, generateFrame, roofMembers, rcSupAt, designCombined, purlins, stairGeom, stairLoads, build, analyze, modal, combos, comb, elDiagram, memDiagram,
   roofFaces, WALLS, wallH, wallLoad, slabWall, slabEdgeLine, OPP, cantGeo, designCant, designGround, designAll, groupAll, BAR_MAIN_ALL, BAR_STIR_ALL, barSet, stirSet, landEdge, landEdges, stairEdgesL, stairXY, landSupL, stairReactL, ensureLandBeams, addLandBeam, proposeLandBeam, roofMembers0, verify, kGeo, condense, polyArea, slabArea, quantities, purlinSec, rotSec, circD, bkkSa, pmCurveCirc, PURLINS, slabPlate, wsdP, momCap, roofBounds, roofParts, roofSurf, designSteelLRFD, pileCap, PILES, parseBars, pmCurve, designPrecast, slabSW, designBeam, designColumn, designSlab, designStair, designSteel, designFooting, eqParams, pileLayout, pileCapDesign, roofTypeName, fkey, footOv, capPoly, footPoly, polyChord, drifts, secProps, steelProps, parseRC, windQ, windCe, CASES, nid, fixedEnd, kLocal };
 })();
 if (typeof module !== 'undefined') module.exports = KS;
@@ -2000,7 +2027,14 @@ function countFails() { let n = 0; const sA = new Set(); for (const k of ['mem',
 
 // v186: รายการชิ้นส่วนที่ไม่ผ่าน — คลิกดู (เลือก + เลื่อนไปกลางจอ / แสดงเฉพาะ) และแก้ไขเฉพาะจุด
 const TI = (c, col) => `<span style="display:inline-block;width:18px;text-align:center;margin-right:4px;color:${col};font-weight:900;font-size:14px;text-shadow:0 0 1px ${col}">${c}</span>`;   // v189: สัญลักษณ์สีใน Model Explorer
-function failList() { const L = []; if (!DES) return L; const mm = memList(), why = d => { if (d.tor && d.tor.tLim > 1) return 'หน้าตัดไม่พอรับแรงบิด+เฉือน'; if (d.stir === '-') return 'แรงเฉือนเกินหน้าตัด'; if (d.ratio >= 8.9) return 'โมเมนต์เกินหน้าตัด (เหล็กเกิน/หน้าตัดเล็ก)'; return d.ratio > 1 ? `อัตราส่วน ${fmt(d.ratio, d.ratio < 1.1 ? 3 : 2)} (> 1.00)` : ''; };
+// v294: ฐานดั้ง/เสาเหล็กบนคาน คสล. (พุกเหล็ก) ไม่ผ่าน → นับเป็นชิ้นไม่ผ่านด้วย (เดิมขึ้น NG เฉพาะในรายการคำนวณ ไม่อยู่ในรายการชิ้นที่ไม่ผ่าน)
+function markAnchors(A1, D1) { if (!A1 || !D1 || typeof postBases !== 'function') return; const a0 = A, d0 = DES; A = A1; DES = D1;
+  try { for (const pb of postBases()) { if (pb.type !== 'A') continue; const k = anchorCheck(pb); if (k.ok) continue; const d = D1.mem[pb.e.id]; if (!d) continue;
+      d.anc = { T: k.T, Nall: k.c.Nall, V: k.V, Vall: k.c.Vall, edge: k.edge, cmin: k.c.cmin, off: !!pb.off }; if (d.ok) { d.ok = false; d.ancOnly = true; } d.ratio = Math.max(d.ratio || 0, pb.off ? 2 : Math.max(k.rT, k.rV, k.edgeOK ? 0 : 1.01)); } }
+  finally { A = a0; DES = d0; } }
+{ const _dA = KS.designAll; KS.designAll = (a, ...r) => { const D = _dA(a, ...r); try { markAnchors(a, D); } catch (er) { console.error(er); } return D; }; }
+const ancWhy = d => d.anc.off ? 'ดั้งไม่อยู่บนคาน/เสา คสล. — ต้องมีคานหรือพื้นรองรับ' : `ฐานดั้ง (พุกเหล็ก) ไม่ผ่าน: แรงดึง/พุก ${fmt(d.anc.T, 0)}/${fmt(d.anc.Nall, 0)} กก. · เฉือน ${fmt(d.anc.V, 0)}/${fmt(d.anc.Vall, 0)} กก.${d.anc.edge != null && d.anc.edge < d.anc.cmin ? ` · ระยะขอบ ${fmt(d.anc.edge * 10, 0)} < ${fmt(d.anc.cmin * 10, 0)} มม.` : ''} — แก้: ย้ายดั้งไปตั้งบนหัวเสา คสล. (เชื่อมเหล็กเสาโผล่) หรือคานกว้างขึ้น/พุกใหญ่ขึ้น`;
+function failList() { const L = []; if (!DES) return L; const mm = memList(), why = d => { if (d.ancOnly || (d.anc && (d.ratio || 0) <= 1)) return ancWhy(d); if (d.tor && d.tor.tLim > 1) return 'หน้าตัดไม่พอรับแรงบิด+เฉือน'; if (d.stir === '-') return 'แรงเฉือนเกินหน้าตัด'; if (d.ratio >= 8.9) return 'โมเมนต์เกินหน้าตัด (เหล็กเกิน/หน้าตัดเล็ก)'; return d.ratio > 1 ? `อัตราส่วน ${fmt(d.ratio, d.ratio < 1.1 ? 3 : 2)} (> 1.00)` : ''; };
   const AF = {}; for (const id in DES.mem) { const d = DES.mem[id]; if (d.ok) continue; const e = mm.find(x => String(x.id) === String(id));
     if (e && e.arc) { const o = AF[e.arc]; if (o) { if ((d.ratio || 0) > (o.r || 0)) { o.r = d.ratio; o.why = why(d); } continue; } const I = arcInfo(e.arc), mid = I && I.ends.length === 2 ? arcPt2(M.members.find(x => 'M' + x.id === id) || e, 0.5, 0) : null; AF[e.arc] = { t: 'mem', id, p: mid ? [mid[0], mid[1], e.a[2]] : e.a.slice(), name: `คานโค้ง${d.mark ? ' ' + d.mark : ''} ${String(d.sec || '').replace('RC ', '')} · ยาวตามโค้ง ${fmt(I ? I.len : 0, 2)} ม.`, why: why(d), r: d.ratio }; L.push(AF[e.arc]); continue; }   // v288: คานโค้ง = รายการเดียว
     L.push({ t: 'mem', id, p: e ? e.a.map((v, i) => (v + e.b[i]) / 2) : null, name: `${e && e.kind === 'C' ? 'เสา' : e && e.kind === 'B' ? 'คาน' : 'เหล็ก/โครงหลังคา'} ${id}${d.mark ? ' · ' + d.mark : ''} ${String(d.sec || '').replace('RC ', '')}`, why: why(d), r: d.ratio }); }
@@ -5200,10 +5234,15 @@ function stdSizes(kind, r, down) { const S = stdCfg(), out = [], up = v => v, rn
   else { const H = rng(Math.max(S.beamHMin, down ? S.beamHMin : r[1]), (down ? r[1] : r[1] + 30), S.beamHStep); for (const b of S.beamB) { if (!down && b < r[0]) continue; if (down && b > r[0]) continue; for (const h of H) if (h >= b) out.push([b, h]); } }
   return out; }
 function cheapFix(e) { const r = KS.parseRC(e.src.sec); if (!r) return null; const kind = e.kind === 'C' ? 'C' : 'B', L = e.L || Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1], e.b[2] - e.a[2]);
-  const des = (sec, rb) => { try { const src = Object.assign({}, e.src, { sec }); if (rb === null) delete src.rb; const o = Object.assign({}, e, { sec, src }); return kind === 'C' ? KS.designColumn(A, o) : KS.designBeam(A, o); } catch (er) { return null; } };
+  const des = (sec, rb, nb) => { try { const src = Object.assign({}, e.src, { sec }); if (rb === null) delete src.rb; if (nb) { src.nb = nb[0]; src.db = nb[1]; } const o = Object.assign({}, e, { sec, src }); return kind === 'C' ? KS.designColumn(A, o) : KS.designBeam(A, o); } catch (er) { return null; } };
   const C = []; if (e.src.rb) C.push({ sec: e.src.sec, rb: null, how: 'เพิ่มเหล็ก (ให้โปรแกรมเสริมเหล็กเอง หน้าตัดเดิม)' });
-  for (const [bb, hh] of stdSizes(kind, r)) { if (bb === r[0] && hh === r[1]) continue; C.push({ sec: `RC ${bb}x${hh}`, rb: null, how: `ขยายหน้าตัด ${r[0]}x${r[1]} → ${bb}x${hh}` }); }
-  for (const c of C) { c.d = des(c.sec, c.rb); c.cost = c.d && c.d.ok ? rcCost(c.sec, c.d, L, kind) : Infinity; }
+  // v294: เสาที่ล็อกเหล็กไว้ (ปิดเลือกเหล็กเสาอัตโนมัติ / fixBars) — เดิม Auto Fix เพิ่มเหล็กไม่ได้ ขยายแต่หน้าตัด → ในโครงที่โยกด้วยแรงลม เสาใหญ่ขึ้นดึงแรงเข้ามาอีก ขยายต่อเนื่องจนเกินจริง (60x70+)
+  //   → ลองเพิ่มเหล็กทั้งในหน้าตัดเดิมและหน้าตัดที่ใหญ่ขึ้น (ρ 1–4%) แล้วเลือกแบบที่ผ่านและถูกสุด
+  const fixB = kind === 'C' && (!M.colAuto || e.src.fixBars), BS = /RC\s*(D|Ø)/i.test(e.src.sec) ? KS.COLBARS_C : KS.COLBARS, nb0 = [e.src.nb || 4, e.src.db || 12];
+  const addB = (sec, b, h, lab) => { for (const nb of BS) { const rho = nb[0] * Math.PI * (nb[1] / 20) ** 2 / (b * h); if (rho < 0.01 - 1e-9 || rho > 0.04 + 1e-9 || (nb[0] === nb0[0] && nb[1] === nb0[1] && sec === e.src.sec)) continue; C.push({ sec, rb: null, nb, how: (lab ? lab + ' + ' : '') + `เหล็กเสา ${nb[0]}DB${nb[1]} (เดิม ${nb0[0]}DB${nb0[1]})` }); } };
+  if (fixB) addB(e.src.sec, r[0], r[1], '');
+  for (const [bb, hh] of stdSizes(kind, r)) { if (bb === r[0] && hh === r[1]) continue; C.push({ sec: `RC ${bb}x${hh}`, rb: null, how: `ขยายหน้าตัด ${r[0]}x${r[1]} → ${bb}x${hh}` }); if (fixB) addB(`RC ${bb}x${hh}`, bb, hh, `ขยายหน้าตัด ${r[0]}x${r[1]} → ${bb}x${hh}`); }
+  for (const c of C) { c.d = des(c.sec, c.rb, c.nb); c.cost = c.d && c.d.ok ? rcCost(c.sec, c.d, L, kind) : Infinity; }
   const ok = C.filter(c => isFinite(c.cost)).sort((a, b) => a.cost - b.cost); return ok.length ? Object.assign(ok[0], { alt: ok.slice(1, 3) }) : null; }
 let CHEAP_LOG = [];
 function dlgCheap() { const U = unitCost(), L = CHEAP_LOG; dlg('💰 Auto Fix เลือกวิธีที่ถูกที่สุด', `<p style="margin:0 0 6px">ชิ้นที่ไม่ผ่าน โปรแกรมลองทั้งเพิ่มเหล็กและขยายหน้าตัดหลายขนาด (ออกแบบจริงทุกแบบ) แล้วเลือก <b>แบบที่ผ่านและราคาต่ำสุด</b><br><small>ราคาต่อหน่วยที่ใช้: คอนกรีต ${fmt(U.conc)} บ./ลบ.ม. · ไม้แบบ ${fmt(U.form)} บ./ตร.ม. · เหล็ก ${fmt(U.steel, 1)} บ./กก. ${U.user ? '(จากราคาที่ใส่ใน BOQ)' : '(ราคากลางโดยประมาณ — ใส่ราคาจริงได้ที่ REPORT → สรุป BOQ)'}</small></p>
@@ -5272,7 +5311,7 @@ function unifySteel(quiet, runMode) {
   const before = ows.map(o => [o, o.es.map(e => [e, e.src ? e.src.sec : null])]), roofB = M.roofs.map(r => [r, JSON.stringify(r)]); snapshot();
   ows.forEach(o => o.set(o.pick));
   for (let it = 0; it < 4; it++) { try { A = KS.analyze(M); DES = KS.designAll(A); } catch (er) { toast(er.message, 1); return null; }
-    let ch = 0; for (const o of ows) { const ids = o.es.map(e => e.id); if (ids.every(id => !DES.mem[id] || DES.mem[id].ok)) continue; o.es = o.es.map(e => A.mem.find(x => x.id === e.id) || e);
+    let ch = 0; for (const o of ows) { const ids = o.es.map(e => e.id); if (ids.every(id => !DES.mem[id] || DES.mem[id].ok || DES.mem[id].ancOnly)) continue;   /* v294: ฐานดั้งไม่ผ่าน ขยายเบอร์ไม่ช่วย */ o.es = o.es.map(e => A.mem.find(x => x.id === e.id) || e);
       const C = cnt(), nx = Object.keys(C).filter(x => W(x) > W(o.pick)).sort((a, b) => W(a) - W(b)).find(x => passAll(o.es, x)) || o.cands.filter(x => W(x) > W(o.pick)).find(x => passAll(o.es, x)); if (nx) { o.pick = nx; o.set(nx); ch++; } }
     if (!ch) break; }
   const n1 = steelCount(); save(); MODES = null; setStatus(); refresh();
@@ -5282,9 +5321,9 @@ function unifySteel(quiet, runMode) {
 function autoFix() {
   if (!A) runFEM(); if (!A) return; snapshot(); let it = 0, changedN = 0; const CF = [];
   if (unifyRoofSecs()) { A = KS.analyze(M); DES = KS.designAll(A); changedN++; }
-  while (it++ < 8) { const bad = Object.keys(DES.mem).filter(id => !DES.mem[id].ok); let ch = 0; const ch_roles = new Set();   // หลังคา: เปลี่ยนทั้งชนิด (ทุกท่อนขนาดเดียวกัน) ครั้งละ 1 ขั้น
+  while (it++ < 8) { const bad = Object.keys(DES.mem).filter(id => !DES.mem[id].ok && !DES.mem[id].ancOnly);   /* v294: ฐานดั้งไม่ผ่านอย่างเดียว — ขยายหน้าตัดดั้งไม่ช่วย (ดั้งแข็งขึ้นรับโมเมนต์มากขึ้น) → แจ้งในรายการไม่ผ่าน */ let ch = 0; const ch_roles = new Set();   // หลังคา: เปลี่ยนทั้งชนิด (ทุกท่อนขนาดเดียวกัน) ครั้งละ 1 ขั้น
     for (const id of bad) { const e = A.mem.find(x => x.id === id);
-      if (e.src && KS.parseRC(e.src.sec) && (e.kind === 'B' || e.kind === 'C')) { const c = cheapFix(e); if (c) { const old = e.src.sec; e.src.sec = c.sec; if (c.rb === null) delete e.src.rb; ch++; CF.push({ id, how: c.how, cost: c.cost, alt: (c.alt || []).map(x => ({ how: x.how, cost: x.cost })), old }); } else { const n = bumpSec(e.src.sec, e.kind, 1); if (n && n !== e.src.sec) { e.src.sec = n; ch++; } } }   /* v187: เลือกวิธีที่ผ่านและถูกสุด */
+      if (e.src && KS.parseRC(e.src.sec) && (e.kind === 'B' || e.kind === 'C')) { const c = cheapFix(e); if (c) { const old = e.src.sec; e.src.sec = c.sec; if (c.rb === null) delete e.src.rb; if (c.nb) { e.src.nb = c.nb[0]; e.src.db = c.nb[1]; } ch++; CF.push({ id, how: c.how, cost: c.cost, alt: (c.alt || []).map(x => ({ how: x.how, cost: x.cost })), old }); } else { const n = bumpSec(e.src.sec, e.kind, 1); if (n && n !== e.src.sec) { e.src.sec = n; ch++; } } }   /* v187: เลือกวิธีที่ผ่านและถูกสุด */
       else if (e.src) { const n = bumpSec(e.src.sec, e.kind, 1); if (n && n !== e.src.sec) { e.src.sec = n; ch++; } }
       else if (e.roof) { const r = M.roofs.find(r => r.id === e.roof), key = { rafter: 'secRafter', ridge: 'secRidge', tie: 'secRidge', hip: 'secHip', post: 'secPost', fascia: 'secFascia', valley: 'secValley' }[e.role];
         // ไม่ผ่านแค่บางท่อน (≤ 25% ของชนิดเดียวกัน) → เปลี่ยนหน้าตัดเฉพาะท่อนนั้น; ไม่ผ่านเยอะ → เปลี่ยนทั้งชนิด
@@ -7255,7 +7294,7 @@ function postBases() { if (!A || !DES) return []; const out = [];
     let near = null; if (!col && !bm) for (const b of A.mem) { if (b.kind !== 'B' || !KS.parseRC(b.sec) || Math.abs((b.a[2] + b.b[2]) / 2 - bot[2]) > 0.05) continue; const dx = b.b[0] - b.a[0], dy = b.b[1] - b.a[1], L2 = dx * dx + dy * dy, u = Math.max(0, Math.min(1, ((bot[0] - b.a[0]) * dx + (bot[1] - b.a[1]) * dy) / L2)), dd = Math.hypot(b.a[0] + u * dx - bot[0], b.a[1] + u * dy - bot[1]); if (!near || dd < near.d) near = { b, d: dd }; }
     const onRC = col || bm || (near && near.d <= KS.parseRC(near.b.sec)[0] / 200), tie = onRC ? null : A.mem.find(t => t.role === 'tie' && t.roof === e.roof && (() => { const dx = t.b[0] - t.a[0], dy = t.b[1] - t.a[1], L2 = dx * dx + dy * dy || 1, u = ((bot[0] - t.a[0]) * dx + (bot[1] - t.a[1]) * dy) / L2; return u > -1e-3 && u < 1 + 1e-3 && Math.abs(t.a[2] - bot[2]) < 0.03 && Math.hypot(t.a[0] + u * dx - bot[0], t.a[1] + u * dy - bot[1]) < 0.03; })());
     if (tie) { out.push({ e, sec: e.sec, type: 'T', tie, P: t.P || 0, comp: !!t.comp, M: Math.hypot(t.Mz || 0, t.My || 0), V: Math.abs(t.V || 0), gov: d.gov || '' }); continue; }   // v211: ดั้งปลายสันวางบนคานรับดั้งเหล็ก (ซื่อ) → เชื่อมรอบ
-    out.push({ e, sec: e.sec, type: col ? 'B' : 'A', col, bm: bm || (near && near.d <= KS.parseRC(near.b.sec)[0] / 200 ? near.b : null), off: !col && !bm && near && near.d > KS.parseRC(near.b.sec)[0] / 200 ? near : null, bw: (bm || (near && near.d <= KS.parseRC(near.b.sec)[0] / 200 && near.b)) ? KS.parseRC((bm || near.b).sec)[0] : null, P: t.P || 0, comp: !!t.comp, M: Math.hypot(t.Mz || 0, t.My || 0), V: Math.abs(t.V || 0), gov: d.gov || '', bars: col && DES.mem[col.id] ? DES.mem[col.id].bars : '' }); }
+    out.push({ e, sec: e.sec, type: col ? 'B' : 'A', col, bm: bm || (near && near.d <= KS.parseRC(near.b.sec)[0] / 200 ? near.b : null), off: !col && !bm && near && near.d > KS.parseRC(near.b.sec)[0] / 200 ? near : null, bw: (bm || (near && near.d <= KS.parseRC(near.b.sec)[0] / 200 && near.b)) ? KS.parseRC((bm || near.b).sec)[0] : null, P: t.P || 0, comp: !!t.comp, M: e.rel && e.rel.i ? 0 : Math.hypot(t.Mz || 0, t.My || 0), pin: !!(e.rel && e.rel.i), V: Math.abs(t.V || 0), gov: d.gov || '', bars: col && DES.mem[col.id] ? DES.mem[col.id].bars : '' }); }
   return out; }
 function anchorCheck(pb) { const c = Object.assign({}, ANC_DEF, M.anchor || {}), s = c.s / 100, T = (pb.comp ? 0 : Math.abs(pb.P)) / 4 + pb.M / (2 * s), V = pb.V / 4, edge = pb.bw != null ? (pb.bw - c.s) / 2 : null;
   return { c, T, V, edge, edgeOK: edge == null || edge >= c.cmin - 1e-9, rT: T / c.Nall, rV: V / c.Vall, ok: T <= c.Nall && V <= c.Vall && (edge == null || edge >= c.cmin - 1e-9) && !pb.off }; }
@@ -7705,14 +7744,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 293</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 294</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 293 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 294 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -7996,7 +8035,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 293;
+const KC_VER = 294;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
