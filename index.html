@@ -2129,7 +2129,7 @@ const RIB = {
   ANALYSIS: [['unlock', '🔓', 'Unlock Model'], ['run', '▶', 'Run FEM Solver'], ['pdelta', 'PΔ', 'P-Delta'], ['modal', '≋', 'Modal Analysis'], ['r:plateMx', '▦', 'Slab FEM'], ['combos', '∑', 'Load Combos'], ['r:react', '⇡', 'Reactions'], ['collapse', '💥', 'การพังทลาย (Collapse)'], ['opts', '⚙', 'Analysis Options']],
   DESIGN: [['dsum', '✔', 'Design Summary'], ['fails', '❌', 'ชิ้นที่ไม่ผ่าน'], ['autofix', '🛠', 'Auto Fix'], ['csug', '💡', 'ข้อเสนอประหยัด'], ['marks', '🔢', 'จำนวนเบอร์'], ['float', '⚠', 'ชิ้นส่วนลอย'], ['torch', '⟳', 'แรงบิด (เลือก/ยกเลิก)'], ['cmp', '📊', 'เปรียบเทียบ'], ['seis', '⛓', 'ปลอกถี่/ทาบสลับ'], ['d:rebar', '⫴', 'Rebar View'], ['d:glabel', 'B1', 'Group Label'], ['found', '⬓', 'Foundation'], ['fcomb', '⧉', 'ฐานรากร่วม'], ['t:fsel', '⬚', 'Select Footing'], ['t:fadd', '⊞', 'Add Footing'], ['fopts', '⚙', 'ตั้งค่าฐานราก']],
   RESULTS: [['r:model', '◇', 'Model'], ['r:M', 'M', 'Moment M3'], ['r:V', 'V', 'Shear V2'], ['r:P', 'P', 'Axial P'], ['r:def', '〜', 'Deflection'], ['r:contour', '🌈', 'Disp. XYZ'], ['r:dispZ', '↧', 'Disp. Z'], ['r:stress', '▥', 'Stress'], ['r:react', '⇡', 'Reactions'], ['r:ratio', '%', 'Design Ratio'], ['r:plateMx', 'Mx', 'Slab Mx (Plate)'], ['r:plateMy', 'My', 'Slab My (Plate)'], ['anim', '▶', 'Animation']],
-  REPORT: [['report', '📄', 'รายการคำนวณ A4'], ['boq', '🧮', 'สรุป BOQ'], ['bbs', '📏', 'ตารางตัดเหล็ก'], ['repone', '🧾', 'แยกรายการคำนวณ'], ['asdrawn', '📐', 'ตามแบบ ↔ โปรแกรม'], ['cadx', '🗂', 'ส่งออก AutoCAD / SketchUp'], ['proj', '📝', 'ข้อมูลโครงการ / ผู้จัดทำ'], ['cmp', '📊', 'เปรียบเทียบการออกแบบ']],
+  REPORT: [['report', '📄', 'รายการคำนวณ A4'], ['boq', '🧮', 'สรุป BOQ'], ['bbs', '📏', 'ตารางตัดเหล็ก'], ['barcut', '🧾', 'แบบบาร์คัตเหล็ก'], ['repone', '🧾', 'แยกรายการคำนวณ'], ['asdrawn', '📐', 'ตามแบบ ↔ โปรแกรม'], ['cadx', '🗂', 'ส่งออก AutoCAD / SketchUp'], ['proj', '📝', 'ข้อมูลโครงการ / ผู้จัดทำ'], ['cmp', '📊', 'เปรียบเทียบการออกแบบ']],
   DISPLAY: [['vm:wire', '⬚', 'Wireframe'], ['d:solid', '◼', 'Solid'], ['d:xray', '◌', 'X-Ray'], ['d:rebar', '⫴', 'Rebar View'], ['d:glabel', 'B1', 'Group Label'], ['d:walls', '▭', 'แนวผนัง (แปลน)'], ['d:loads', '⇣', 'แสดงน้ำหนัก'], ['d:labels', 'Aa', 'ค่าตัวเลข'], ['d:slabs', '▰', 'แสดงพื้น'], ['d:purlins', '≡', 'แสดงแป'], ['d:legend', '▤', 'สีหน้าตัด'], ['d:found', '⬓', 'แสดงฐานราก'], ['theme', '◐', 'ธีมมืด/สว่าง'], ['qual', '◈', 'คุณภาพภาพ']],
 };
 let TAB = 'HOME';
@@ -2178,7 +2178,7 @@ function cmd(k) {
     rndcol: () => { V.colSeed = 1 + Math.floor(Math.random() * 1e9); if (V.colorBy === 'ratio') V.colorBy = 'sec'; if (['ratio', 'stress', 'P', ...DEFSHOW].includes(V.show)) V.show = 'model'; if (V.iso) isoClear(); V.solid = true; applyColSeed(); saveView(); renderRibbon(); renderLegend(); draw(); /* v147: ปิดโหมดที่ทับสี (Design Ratio / Stress / Axial / การเสียรูป / แสดงเฉพาะ) ให้เห็นสีใหม่ทันที */ toast('สุ่มสีโครงสร้างใหม่แล้ว — กดซ้ำได้เรื่อยๆ · ↺ สีเดิม = กลับสีเดิม'); },
     rstcol: () => { V.colSeed = 0; applyColSeed(); saveView(); renderRibbon(); renderLegend(); draw(); toast('กลับสีเดิมแล้ว'); },
     boq: () => dlgBOQ(),
-    bbs: () => dlgBBS(),
+    bbs: () => dlgBBS(), barcut: () => openBarCut(),
     join: () => dlgJoin(),
     merge: () => dlgMerge(),
     about: () => { if (typeof kcAbout === 'function') kcAbout(); },
@@ -7876,8 +7876,8 @@ function openReport0() {
     if (KS.seisOpt(M).duct) { const CG = (DES.groups.colDes || DES.groups.col).map(g => ({ g, d: g.ids.map(id => DES.mem[id]).filter(x => x && x.seis).sort((p, q) => q.seis.Lu - p.seis.Lu)[0] })).filter(o => o.d);
       for (let q = 0; q < CG.length; q += 3) sh('รายละเอียดปลอกถี่ปลายเสา และการต่อทาบเหล็กยืน' + (CG.length > 3 ? ` (${q / 3 + 1}/${Math.ceil(CG.length / 3)})` : ''), `<div class="two3">${CG.slice(q, q + 3).map(o => `<div class="c">${colSeisSvg(o.d, o.g.marks ? o.g.sec.replace('RC ', '') + ' ' + o.g.d.bars : o.g.mark)}</div>`).join('')}</div>`);
       const BG2 = DES.groups.beam.filter(g => g.d && g.d.seis); for (let q = 0; q < BG2.length; q += 3) sh('รายละเอียดปลอกถี่ปลายคาน และตำแหน่งต่อทาบ' + (BG2.length > 3 ? ` (${q / 3 + 1}/${Math.ceil(BG2.length / 3)})` : ''), BG2.slice(q, q + 3).map(g => `<div class="c">${beamSeisSvg(g.d, g.mark)}</div>`).join('')); }
-    { const fk = Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })), PER = 8, fd = FDC, leg = FLEG;
-      const nS = Math.ceil(fk.length / PER); for (let q = 0; q < fk.length; q += PER) sh('รายละเอียดฐานรากและตอม่อ' + (nS > 1 ? ` (${q / PER + 1}/${nS})` : ''), `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px">${fk.slice(q, q + PER).map(fd).join('')}</div>${leg}`); }
+    { const fk = Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })), FB = typeof bcFootBlock === 'function' ? k => bcFootBlock(k) : () => null, nice = fk.every(k => FB(k)), PER = nice ? 2 : 8, fd = nice ? FB : FDC, leg = nice ? '' : FLEG;   /* v297: แบบใหม่ แปลน+รูปตัด+3 มิติ+ตารางเหล็ก (2 ฐาน/แผ่น) */
+      const nS = Math.ceil(fk.length / PER); for (let q = 0; q < fk.length; q += PER) sh('รายละเอียดฐานรากและตอม่อ' + (nS > 1 ? ` (${q / PER + 1}/${nS})` : ''), nice ? fk.slice(q, q + PER).map(fd).join('') : `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px">${fk.slice(q, q + PER).map(fd).join('')}</div>${leg}`); }
     for (const st of M.stairs) sh('รายละเอียดบันได ' + ((DES.stair[st.id] && DES.stair[st.id].mark) || 'ST-' + st.id), `<div class="c">${stairDetail(st, DES.stair[st.id])}</div>`);   // v216: บันไดแต่ละตัวขึ้นแผ่นใหม่ (ไม่ตกขอบ/ไม่ถูกตัด)
     if (M.roofs.length) sh('แปลนโครงหลังคาเหล็ก', roofUniq().map(({ rf }) => `<div class="c">${roofPlanSvg(rf)}</div>`).join('') + roofSchedule() + `<div class="c">${steelTypical()}</div>`);
     if (window.REP_EXPORT && DES.groups.slab.length) {   // v128: เฉพาะตอนส่งออก AutoCAD — แผ่นรายละเอียดพื้นทุกเบอร์
@@ -7898,7 +7898,7 @@ function openReport0() {
       for (const z of zs) { const L = LV.find(l => Math.abs(+l.z - z) < 1e-3); sh(`แปลนพื้นและคาน ${L ? L.n : fmt(z, 2)} (ตำแหน่ง ${g.mark})`, framePlanSheet(z, `แปลนพื้นและคาน ${L ? L.n : fmt(z, 2)}`), '1:100'); } } }
     else if (kd === 'stair') { const st = M.stairs.find(x => String(x.id) === kv); if (st) sh('รายละเอียดบันได ' + (DES.stair[st.id] && DES.stair[st.id].mark || st.id), `<div class="c">${stairDetail(st, DES.stair[st.id])}</div>`); }
     else if ((kd === 'roof' || kd === 'purlin') && M.roofs.length) sh('แปลนโครงหลังคาเหล็ก', roofUniq().map(({ rf }) => `<div class="c">${roofPlanSvg(rf)}</div>`).join('') + roofSchedule() + `<div class="c">${steelTypical()}</div>`);
-    else if (kd === 'found' && fg[kv]) sh('รายละเอียดฐานรากและตอม่อ ' + kv, `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px">${FDC(kv)}</div>${FLEG}`); }
+    else if (kd === 'found' && fg[kv]) sh('รายละเอียดฐานรากและตอม่อ ' + kv, (typeof bcFootBlock === 'function' && bcFootBlock(kv)) || `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px">${FDC(kv)}</div>${FLEG}`); }
   }
   // v208: ไม่ใส่หน้าผลทดสอบความถูกต้องของโปรแกรม (Verification) ในรายการคำนวณ — ยังดูได้จากเมนูตรวจสอบโปรแกรม
   // v127: หน้าเปรียบเทียบตามแบบ ↔ ตามโปรแกรม ย้ายไปแสดงในโปรแกรม (REPORT › ตามแบบ ↔ โปรแกรม) — ไม่ออกในรายการคำนวณ
@@ -8039,14 +8039,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 296</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 297</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 296 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 297 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -8282,6 +8282,264 @@ function boqCSV() { const D = boqData(); if (!D) return ''; const K = D.keys, L 
   L.push([]); L.push(['ราคา', 'รายการ', 'ปริมาณสุทธิ', 'หน่วย', 'ปริมาณสั่ง (เผื่อ)', 'ค่าวัสดุ/หน่วย', 'ค่าวัสดุ (บาท)', 'ค่าแรง/หน่วย', 'ค่าแรง (บาท)', 'รวม (บาท)']); let tt = 0; for (const it of boqCostItems(D)) { const [pm, pl] = PRC(it.key), cm = it.q * it.wf * pm, cl = it.q * pl; tt += cm + cl; L.push([it.g, it.name, it.q.toFixed(2), it.u, (it.q * it.wf).toFixed(2), pm, cm.toFixed(0), pl, cl.toFixed(0), (cm + cl).toFixed(0)]); } L.push(['', 'รวมทั้งสิ้น', '', '', '', '', '', '', '', tt.toFixed(0)]);
   return '﻿' + L.map(r => r.map(c => /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\r\n'); }
 
+// KenCon Structure 3D – v297: แบบบาร์คัตเหล็ก (Bar Cutting Drawing) — แผ่น A3 ต่อเบอร์ชิ้นส่วน: แปลน/รูปตัด · ภาพ 3 มิติเหล็กเสริม · ตารางบาร์คัต (รูปเหล็ก + ยาวตัด + จำนวน + น้ำหนัก) · ปริมาณงาน
+//   ความยาวตัด/จำนวน = ข้อมูลชุดเดียวกับ 📏 ตารางตัดเหล็ก (bbsData) — ภาพ 3 มิติ/รูปตัด วาดจากชิ้นตัวแทน (ชิ้นที่ยาว/ใหญ่สุดของเบอร์นั้น)
+'use strict';
+const BC_COL = ['#7c3aed', '#ef4444', '#2563eb', '#059669', '#d97706', '#db2777', '#0891b2', '#65a30d', '#9333ea', '#dc2626', '#0284c7', '#ca8a04'];
+const BC_NUM = n => '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'[n - 1] || `(${n})`;
+const bcKg = d => 0.00617 * d * d;
+const bcF = (v, n = 0) => (+v).toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n });
+
+// ---------------------------------------------------------------- รูปเหล็ก (ภาพร่างในตาราง) — sh: {t:'line'|'L'|'U'|'ring'|'circle'|'Z', a,b,c (ซม.), hk}
+function bcShapeOf(x) {   // จากข้อมูลตารางตัดเหล็ก → ชนิดรูป + ขนาด (ซม.)
+  const s = String(x.shape || ''), L = x.len * 100, d12 = 12 * x.d / 10;
+  let m;
+  if ((m = s.match(/ปลอกปิด\s*([\d.]+)×([\d.]+).*?ขอ 135°\s*([\d.]+)/))) return { t: 'ring', a: +m[1], b: +m[2], hk: +m[3] };
+  if ((m = s.match(/วงกลม Ø([\d.]+)/))) return { t: 'circle', a: +m[1] };
+  if ((m = s.match(/งอ(?:ขึ้น|ลง)สองปลาย\s*([\d.]+)/))) { const hk = +m[1]; return { t: 'U', a: hk, b: Math.max(1, L - 2 * hk), c: hk, up: /ลง/.test(s) ? -1 : 1 }; }
+  if (/งอ 12d 2 ปลาย|งอ 12d สองปลาย/.test(s)) return { t: 'U', a: d12, b: Math.max(1, L - 2 * d12), c: d12, up: -1 };
+  if (/งอ 12d 1 ปลาย|งอ 12d หนึ่งปลาย|งอ 12d ที่ปลายบน|ฝังฐาน \+ งอ 12d/.test(s)) return { t: 'L', a: Math.max(1, L - d12), b: d12 };
+  if (/งอฉากลงคาน/.test(s)) return { t: 'L', a: Math.max(1, L - 15), b: 15 };
+  return { t: 'line', a: L };
+}
+function bcShapeSvg(sh, col, note) {   // ~ 150×44 px
+  const W = 150, H = 44, T = (x, y, t, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" style="font:8.5px sans-serif;fill:#111">${t}</text>`, r = v => bcF(v, 0);
+  const st = `fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`;
+  let g = '';
+  if (sh.t === 'line') g = `<line x1="20" y1="26" x2="130" y2="26" ${st}/>` + T(75, 18, r(sh.a));
+  else if (sh.t === 'L') g = `<polyline points="20,8 20,30 130,30" ${st}/>` + T(75, 41, r(sh.a)) + T(14, 22, r(sh.b), 'end');
+  else if (sh.t === 'U') { const y0 = sh.up < 0 ? 12 : 32, y1 = sh.up < 0 ? 32 : 12; g = `<polyline points="32,${y1} 32,${y0} 118,${y0} 118,${y1}" ${st}/>` + T(75, sh.up < 0 ? 9 : 42, r(sh.b)) + T(28, 25, r(sh.a), 'end') + T(122, 25, r(sh.c), 'start'); }
+  else if (sh.t === 'ring') { const k = Math.min(60 / Math.max(sh.a, 1), 26 / Math.max(sh.b, 1)), w = sh.a * k, h = sh.b * k, x = 75 - w / 2, y = 22 - h / 2;
+    g = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" ${st}/><polyline points="${x + 9},${y + 1} ${x + 2},${y + 8}" ${st}/><polyline points="${x + 1},${y + 9} ${x + 8},${y + 16}" ${st}/>` + T(75, y + h + 9, r(sh.a)) + T(x + w + 4, 25, r(sh.b), 'start') + T(x - 4, y + 4, `${r(sh.hk)} (135°)`, 'end'); }
+  else if (sh.t === 'circle') g = `<circle cx="75" cy="20" r="14" ${st}/>` + T(110, 24, 'Ø' + r(sh.a), 'start');
+  const nt = note && sh.t === 'line' && !/^ตรง/.test(note) ? `<text x="75" y="40" text-anchor="middle" style="font:7.5px sans-serif;fill:#555">${esc(String(note).slice(0, 38))}</text>` : '';
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}${nt}</svg>`;
+}
+
+// ---------------------------------------------------------------- ภาพ 3 มิติ (isometric) — boxes: [{p0,p1,fill,dash}] · bars: [{pts:[[x,y,z]..], col, w}]
+function bcIso(boxes, bars, W, H, o = {}) {
+  const ca = Math.cos(Math.PI / 6), sa = Math.sin(Math.PI / 6), pr = p => [(p[0] - p[1]) * ca, -(p[2]) - (p[0] + p[1]) * sa * (o.flat || 1)];
+  const all = []; for (const b of boxes) for (const x of [b.p0[0], b.p1[0]]) for (const y of [b.p0[1], b.p1[1]]) for (const z of [b.p0[2], b.p1[2]]) all.push(pr([x, y, z])); for (const b of bars) for (const p of b.pts) all.push(pr(p));
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), pad = 14, k = Math.min((W - 2 * pad) / Math.max(1e-6, x1 - x0), (H - 2 * pad) / Math.max(1e-6, y1 - y0));
+  const P = p => { const q = pr(p); return [(pad + (q[0] - x0) * k + (W - 2 * pad - (x1 - x0) * k) / 2).toFixed(1), (pad + (q[1] - y0) * k + (H - 2 * pad - (y1 - y0) * k) / 2).toFixed(1)]; };
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:${H}px">`;
+  const face = (b, pts, f) => `<polygon points="${pts.map(p => P(p).join(',')).join(' ')}" fill="${f}" stroke="none"/>`;
+  for (const b of boxes) { const [a0, b0, c0] = b.p0, [a1, b1, c1] = b.p1;   // ผิวด้านหน้า 3 ด้าน (บน/หน้า/ข้าง) โปร่ง
+    if (b.fill) s += face(b, [[a0, b0, c1], [a1, b0, c1], [a1, b1, c1], [a0, b1, c1]], b.fill) + face(b, [[a1, b0, c0], [a1, b1, c0], [a1, b1, c1], [a1, b0, c1]], b.fill) + face(b, [[a0, b1, c0], [a1, b1, c0], [a1, b1, c1], [a0, b1, c1]], b.fill); }
+  for (const b of bars) { const w = b.w || 2.4; s += `<polyline points="${b.pts.map(p => P(p).join(',')).join(' ')}" fill="none" stroke="${b.col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${b.op ? ` opacity="${b.op}"` : ''}/>`; }
+  for (const b of boxes) { const [a0, b0, c0] = b.p0, [a1, b1, c1] = b.p1, V = [[a0, b0, c0], [a1, b0, c0], [a1, b1, c0], [a0, b1, c0], [a0, b0, c1], [a1, b0, c1], [a1, b1, c1], [a0, b1, c1]];
+    const E = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]], hid = new Set(['0-1', '3-0', '0-4']);   // ขอบหลัง-ล่าง-ซ้าย = เส้นประ
+    for (const [i, j] of E) { const a = P(V[i]), c = P(V[j]); s += `<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="${b.line || '#222'}" stroke-width="${b.lw || 1.1}"${hid.has(i + '-' + j) || b.dash ? ' stroke-dasharray="4 3"' : ''}/>`; } }
+  return s + '</svg>'; }
+
+// ---------------------------------------------------------------- 2D helpers
+const bcDim = (x1, y1, x2, y2, t, off = 0) => { const hz = Math.abs(y2 - y1) < 1e-6, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#333" stroke-width=".6"/><line x1="${x1 - (hz ? 0 : 4)}" y1="${y1 - (hz ? 4 : 0)}" x2="${x1 + (hz ? 0 : 4)}" y2="${y1 + (hz ? 4 : 0)}" stroke="#333" stroke-width=".6" transform="rotate(45 ${x1} ${y1})"/><line x1="${x2 - (hz ? 0 : 4)}" y1="${y2 - (hz ? 4 : 0)}" x2="${x2 + (hz ? 0 : 4)}" y2="${y2 + (hz ? 4 : 0)}" stroke="#333" stroke-width=".6" transform="rotate(45 ${x2} ${y2})"/>` +
+    (hz ? `<text x="${mx}" y="${my - 3 + off}" text-anchor="middle" style="font:8.5px sans-serif">${t}</text>` : `<text x="${mx - 3}" y="${my}" text-anchor="middle" transform="rotate(-90 ${mx - 3} ${my})" style="font:8.5px sans-serif">${t}</text>`); };
+const bcTag = (x, y, tx, ty, txt, col) => `<polyline points="${x},${y} ${tx},${ty} ${tx + 10},${ty}" fill="none" stroke="#111" stroke-width=".6"/><circle cx="${x}" cy="${y}" r="1.6" fill="#111"/><text x="${tx + 13}" y="${ty + 3}" style="font:9px sans-serif;fill:${col || '#111'}">${txt}</text>`;
+function bcBarPos(b, h, n, c) {   // ตำแหน่งเหล็กยืนรอบหน้าตัด (ม.) จากมุมก่อน แล้วกระจายด้านยาว/สั้นสลับ
+  const x = b / 2 - c, y = h / 2 - c, P = [[-x, -y], [x, -y], [x, y], [-x, y]]; if (n <= 4) return P.slice(0, Math.max(n, 2));
+  let rest = n - 4, nx = 0, ny = 0; while (rest > 0) { if (b >= h ? nx <= ny : nx < ny) { nx++; rest -= 2; } else { ny++; rest -= 2; } }
+  for (let i = 1; i <= nx; i++) { const t = -x + 2 * x * i / (nx + 1); P.push([t, -y], [t, y]); } for (let i = 1; i <= ny; i++) { const t = -y + 2 * y * i / (ny + 1); P.push([-x, t], [x, t]); } return P.slice(0, n); }
+const bcBT = t => { const r = []; String(t || '').replace(/(\d+)\s*(DB|RB)\s*(\d+)/gi, (_, n, k, d) => { r.push({ n: +n, k: k.toUpperCase(), d: +d }); return _; }); return r; };
+const bcST = t => { const q = String(t || '').match(/(DB|RB)\s*(\d+)\s*@\s*([\d.]+)/i); if (!q) return null; let sp = +q[3]; if (sp >= 1) sp /= 100; return { k: q[1].toUpperCase(), d: +q[2], s: sp }; };
+
+// ---------------------------------------------------------------- รายการเหล็กของเบอร์ (จากตารางตัดเหล็ก) + เลขกำกับ/สี
+function bcRows(P, grp, mark) {
+  const R = P.filter(x => x.grp === grp && String(x.mark) === String(mark)); const key = x => x.what.replace(/\s*\(.*\)$/, '');
+  const order = []; for (const x of R) if (!order.includes(key(x))) order.push(key(x)); const no = k => order.indexOf(k) + 1;
+  return R.map(x => { const n = no(key(x)); return Object.assign({}, x, { no: n, col: BC_COL[(n - 1) % BC_COL.length], sh: bcShapeOf(x), kg: x.len * x.qty * bcKg(x.d) }); }).sort((a, b) => a.no - b.no || b.len - a.len); }
+function bcNoOf(rows, re) { const r = rows.find(x => re.test(x.what)); return r ? r : null; }
+function bcBarTable(title, sub, rows, all) {
+  const tot = (all || rows).reduce((t, x) => t + x.kg, 0), q = (all || rows).reduce((t, x) => t + x.qty, 0);
+  return `<table class="bct"><tr><th colspan="7" class="bth">Bar List ${esc(title)}<br><small>${esc(sub)}</small></th></tr><tr><th>Rebar No.</th><th>ชื่อ / ตำแหน่ง</th><th>Rebar</th><th>Bar Shape (cm)</th><th>Cut Length (cm)</th><th>Quantity Σ</th><th>Total Weight Σ (kg)</th></tr>
+  ${rows.map(x => `<tr><td class="c"><span class="bcn" style="color:${x.col};border-color:${x.col}">${x.no}</span></td><td class="l">${esc(x.what)}</td><td class="c">${x.bar}</td><td class="c">${bcShapeSvg(x.sh, x.col, x.shape)}</td><td>${bcF(x.len * 100)}</td><td>${bcF(x.qty)}</td><td>${bcF(x.kg, 1)}</td></tr>`).join('')}
+  <tr class="tot"><td colspan="5" class="l">รวมทั้งหมด (${(all || rows).length} รายการ)</td><td>${bcF(q)}</td><td>${bcF(tot, 1)}</td></tr></table>`; }
+function bcQtyTable(title, head, rows) { return `<table class="bct"><tr><th colspan="${head.length}" class="bth">Quantity ${esc(title)}</th></tr><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((v, i) => `<td class="${i ? '' : 'l'}">${v}</td>`).join('')}</tr>`).join('')}</table>`; }
+function bcLegend(rows) { const seen = {}; return `<div class="bcleg"><b><u>REBAR NO.</u></b>${rows.filter(x => !seen[x.no] && (seen[x.no] = 1)).map(x => `<div><i style="background:${x.col}"></i>${BC_NUM(x.no)} ${x.bar} ${esc(x.what)} · ยาวตัด ${bcF(x.len, 2)} ม.</div>`).join('')}</div>`; }
+
+// ---------------------------------------------------------------- ฐานราก
+function bcFooting(mark, P, cmp) {
+  const nodes = Object.keys(DES.found).filter(i => DES.found[i].mark === mark && !DES.found[i].slave); if (!nodes.length) return null;
+  const n0 = nodes.reduce((a, b) => DES.found[b].P > DES.found[a].P ? b : a), f = DES.found[n0], rows = bcRows(P, 'ฐานราก', mark); if (!rows.length) return null;
+  const Bx = f.Bx || f.B, By = f.By || f.B, h = f.h / 100, c0 = A.mem.find(e => e.kind === 'C' && (e.na === +n0 || e.nb === +n0)), cd = c0 ? DES.mem[c0.id] : null, cs = c0 ? KS.parseRC(c0.sec) || [20, 20] : [20, 20], cb = cs[0] / 100, ch = cs[1] / 100;
+  const cv = 0.075, cvt = 0.05, hk = Math.max(0.15, h - 0.125), lay = f.layout || [], D = f.pileD || 0.22;
+  const rX = bcNoOf(rows, /แนว X|ตามยาว/), rY = bcNoOf(rows, /แนว Y|ขวาง/), bx = f.bx || { n: 6, d: 12 }, by = f.by || bx;
+  const cb0 = bcBT(cd && cd.bars)[0] || { n: 4, d: 12 }, cst = bcST(cd && cd.stir) || { d: 6, s: 0.15 };
+  const NO = rows.length; const dw = { no: NO + 1, col: '#64748b', what: `เหล็กเสาเสียบ ${cb0.n}DB${cb0.d} (นับในตารางเสา)` };
+  // ---- 3D
+  const zb = cv, boxes = [{ p0: [-Bx / 2, -By / 2, 0], p1: [Bx / 2, By / 2, h], fill: 'rgba(226,232,240,.35)' }, { p0: [-cb / 2, -ch / 2, h], p1: [cb / 2, ch / 2, h + 0.45], fill: 'rgba(226,232,240,.35)' }, { p0: [-Bx / 2 - 0.05, -By / 2 - 0.05, -0.05], p1: [Bx / 2 + 0.05, By / 2 + 0.05, 0], fill: 'rgba(203,213,225,.6)', lw: .7 }];
+  for (const [x, y] of lay) boxes.push({ p0: [x - D / 2, y - D / 2, -0.75], p1: [x + D / 2, y + D / 2, -0.05], fill: 'rgba(241,245,249,.8)', lw: .8 });
+  const bars = [], nX = Math.min(bx.n, 24), nY = Math.min(by.n, 24), dX = bx.d / 1000, dY = by.d / 1000, top = zb + hk;
+  for (let i = 0; i < nX; i++) { const y = -By / 2 + cv + (By - 2 * cv) * (nX > 1 ? i / (nX - 1) : 0.5); bars.push({ pts: [[-Bx / 2 + cv, y, top], [-Bx / 2 + cv, y, zb], [Bx / 2 - cv, y, zb], [Bx / 2 - cv, y, top]], col: rX ? rX.col : BC_COL[0], w: 2.6 }); }
+  for (let i = 0; i < nY; i++) { const x = -Bx / 2 + cv + (Bx - 2 * cv) * (nY > 1 ? i / (nY - 1) : 0.5); bars.push({ pts: [[x, -By / 2 + cv, top + dX], [x, -By / 2 + cv, zb + dX], [x, By / 2 - cv, zb + dX], [x, By / 2 - cv, top + dX]], col: rY ? rY.col : BC_COL[1], w: 2.6 }); }
+  const rS = bcNoOf(rows, /รัดรอบ/); if (f.side) { const ns = Math.max(1, f.side.n || 2); for (let k = 0; k < ns; k++) { const z = h - cvt - k * (h - cvt - zb - 0.1) / Math.max(1, ns - 1) * (ns > 1 ? 1 : 0), o = cv - 0.012; bars.push({ pts: [[-Bx / 2 + o, -By / 2 + o, z], [Bx / 2 - o, -By / 2 + o, z], [Bx / 2 - o, By / 2 - o, z], [-Bx / 2 + o, By / 2 - o, z], [-Bx / 2 + o, -By / 2 + o, z]], col: rS ? rS.col : '#ef4444', w: 2 }); } }
+  for (const [x, y] of bcBarPos(cb, ch, cb0.n, 0.04)) { const sx = Math.sign(x) || 1, foot = Math.max(0.25, 12 * cb0.d / 1000); bars.push({ pts: [[x + sx * foot, y, zb + dX + dY], [x, y, zb + dX + dY], [x, y, h + 0.45]], col: dw.col, w: 2.2, op: .85 }); }
+  for (const z of [h - 0.1, zb + 0.25]) bars.push({ pts: [[-cb / 2 + 0.03, -ch / 2 + 0.03, z], [cb / 2 - 0.03, -ch / 2 + 0.03, z], [cb / 2 - 0.03, ch / 2 - 0.03, z], [-cb / 2 + 0.03, ch / 2 - 0.03, z], [-cb / 2 + 0.03, -ch / 2 + 0.03, z]], col: dw.col, w: 1.4, op: .8 });
+  const iso = bcIso(boxes, bars, 560, 560);
+  // ---- PLAN
+  const kp = Math.min(200 / Bx, 190 / By), PW = Bx * kp, PH = By * kp, ox = 40, oy = 30, cx = ox + PW / 2, cy = oy + PH / 2;
+  let pl = `<svg viewBox="0 0 ${PW + 80} ${PH + 76}" width="100%" style="max-height:330px"><rect x="${ox}" y="${oy}" width="${PW}" height="${PH}" fill="#fff" stroke="#111" stroke-width="1.3"/>`;
+  for (const [x, y] of lay) { const X = cx + x * kp, Y = cy - y * kp, r = D / 2 * kp; pl += `<rect x="${X - r}" y="${Y - r}" width="${2 * r}" height="${2 * r}" fill="none" stroke="#111" stroke-dasharray="3 2"/>`; }
+  pl += `<rect x="${cx - cb * kp / 2}" y="${cy - ch * kp / 2}" width="${cb * kp}" height="${ch * kp}" fill="url(#bchat)" stroke="#111"/><defs><pattern id="bchat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#555" stroke-width=".8"/></pattern></defs>`;
+  pl += `<line x1="${cx}" y1="${oy - 10}" x2="${cx}" y2="${oy + PH + 10}" stroke="#666" stroke-width=".5" stroke-dasharray="10 3 2 3"/><line x1="${ox - 10}" y1="${cy}" x2="${ox + PW + 10}" y2="${cy}" stroke="#666" stroke-width=".5" stroke-dasharray="10 3 2 3"/>`;
+  const xs = [...new Set(lay.map(p => +p[0].toFixed(3)))].sort((a, b) => a - b), ys = [...new Set(lay.map(p => +p[1].toFixed(3)))].sort((a, b) => a - b);
+  const chain = (v, L, hz) => { const pts = [-L / 2, ...v, L / 2]; let t = ''; for (let i = 0; i < pts.length - 1; i++) t += hz ? bcDim(cx + pts[i] * kp, oy - 12, cx + pts[i + 1] * kp, oy - 12, bcF(pts[i + 1] - pts[i], 2)) : bcDim(ox - 14, cy - pts[i] * kp, ox - 14, cy - pts[i + 1] * kp, bcF(pts[i + 1] - pts[i], 2)); return t; };
+  pl += (xs.length ? chain(xs, Bx, true) : '') + (ys.length ? chain(ys, By, false) : '') + bcDim(ox, oy + PH + 14, ox + PW, oy + PH + 14, bcF(Bx, 2)) + bcDim(ox + PW + 16, oy, ox + PW + 16, oy + PH, bcF(By, 2));
+  pl += `<text x="${cx}" y="${oy + PH + 42}" text-anchor="middle" style="font:700 11px sans-serif">PLAN</text></svg>`;
+  // ---- SECTION
+  const ks = Math.min(300 / Bx, 300 / (h + 0.55 + (lay.length ? 0.6 : 0.2))), SW = Bx * ks, sx = 46, yT = 22 + 0.5 * ks, yB = yT + h * ks, scx = sx + SW / 2, X = v => scx + v * ks, Z = z => yB - z * ks;
+  let se = `<svg viewBox="0 0 ${SW + (cmp ? 120 : 290)} ${yB + (lay.length ? 0.6 : 0.2) * ks + 40}" width="100%" style="max-height:400px">`;
+  se += `<rect x="${sx - 6}" y="${yB}" width="${SW + 12}" height="${0.05 * ks}" fill="#e5e7eb" stroke="#555" stroke-width=".6"/><rect x="${sx - 6}" y="${yB + 0.05 * ks}" width="${SW + 12}" height="${0.05 * ks}" fill="#fef3c7" stroke="#a16207" stroke-width=".6"/>`;
+  for (const x of xs) se += `<rect x="${X(x) - D / 2 * ks}" y="${yB}" width="${D * ks}" height="${0.55 * ks}" fill="#fff" stroke="#111" stroke-width=".9"/><path d="M${X(x) - D / 2 * ks - 4} ${yB + 0.5 * ks} l${D / 4 * ks + 2} -6 l${D / 4 * ks} 10 l${D / 4 * ks} -10 l${D / 4 * ks + 2} 6" fill="#fff" stroke="#111" stroke-width=".8"/>`;
+  se += `<rect x="${sx}" y="${yT}" width="${SW}" height="${h * ks}" fill="#fff" stroke="#111" stroke-width="1.5"/><rect x="${X(-cb / 2)}" y="${yT - 0.5 * ks}" width="${cb * ks}" height="${0.5 * ks}" fill="#fff" stroke="#111" stroke-width="1.3"/><rect x="${X(-cb / 2) + 1}" y="${yT - 1}" width="${cb * ks - 2}" height="3" fill="#fff"/>`;
+  se += `<path d="M${X(-cb / 2) - 6} ${yT - 0.5 * ks + 8} l6 -4 l${cb * ks / 2} 7 l${cb * ks / 2} -7 l6 4" fill="none" stroke="#111" stroke-width=".7"/>`;
+  const cX = rX ? rX.col : BC_COL[0], cY = rY ? rY.col : BC_COL[1];
+  se += `<polyline points="${X(-Bx / 2 + cv)},${Z(top)} ${X(-Bx / 2 + cv)},${Z(zb)} ${X(Bx / 2 - cv)},${Z(zb)} ${X(Bx / 2 - cv)},${Z(top)}" fill="none" stroke="${cX}" stroke-width="2.2"/>`;
+  for (let i = 0; i < Math.min(nY, 18); i++) { const x = -Bx / 2 + cv + (Bx - 2 * cv) * (nY > 1 ? i / (nY - 1) : 0.5); se += `<circle cx="${X(x)}" cy="${Z(zb + dX + dY / 2) - 1}" r="2.4" fill="${cY}"/>`; }
+  if (f.side) se += [h - cvt, zb + 0.1].slice(0, Math.max(1, f.side.n || 2)).map(z => `<line x1="${X(-Bx / 2 + cv - 0.012)}" y1="${Z(z)}" x2="${X(Bx / 2 - cv + 0.012)}" y2="${Z(z)}" stroke="${rS ? rS.col : '#ef4444'}" stroke-width="1.6" stroke-dasharray="7 4"/>`).join('');
+  for (const [x] of bcBarPos(cb, ch, Math.min(cb0.n, 4), 0.04).filter(p => p[1] < 0)) { const sx2 = Math.sign(x) || 1, foot = Math.max(0.25, 12 * cb0.d / 1000); se += `<polyline points="${X(x + sx2 * foot)},${Z(zb + dX + dY)} ${X(x)},${Z(zb + dX + dY)} ${X(x)},${yT - 0.5 * ks}" fill="none" stroke="${dw.col}" stroke-width="1.8" stroke-dasharray="6 3"/>`; }
+  se += bcDim(sx, yB + (lay.length ? 0.6 : 0.2) * ks + 14, sx + SW, yB + (lay.length ? 0.6 : 0.2) * ks + 14, bcF(Bx, 2)) + bcDim(sx - 22, yT, sx - 22, yB, bcF(h, 2)) + bcDim(sx - 10, Z(zb), sx - 10, yB, bcF(cv, 3));
+  const tx = sx + SW + 30; let ty = yT - 4;
+  for (const r of rows.filter((x, i, A2) => A2.findIndex(y => y.no === x.no) === i)) { const yy = r === rX ? Z(top - 0.05) : r === rY ? Z(zb + dX + dY / 2) : r === rS ? Z(h - cvt) : Z(zb); const xx = r === rX ? X(Bx / 2 - cv) : r === rY ? X(Bx / 2 - cv - 0.12) : X(Bx / 2 - cv - 0.03); se += bcTag(xx, yy, tx, ty, cmp ? `${BC_NUM(r.no)} ${r.qty / Math.max(1, nodes.length)}-${r.bar}` : `${BC_NUM(r.no)} ${r.qty / Math.max(1, nodes.length)}-${r.bar} ${esc(r.what)}`, r.col); ty += 16; }
+  se += bcTag(X(cb / 2 - 0.04), yT + 0.15 * ks, tx, ty, cmp ? `${BC_NUM(dw.no)} ${cb0.n}-DB${cb0.d}` : `${BC_NUM(dw.no)} ${esc(dw.what)}`, dw.col);
+  if (lay.length && !cmp) se += `<text x="${tx + 13}" y="${yB + 0.35 * ks}" style="font:9px sans-serif">${lay.length}× ${esc(KS.PILES[M.found.pileType] ? KS.PILES[M.found.pileType][0] : 'เสาเข็ม ' + (D * 100).toFixed(0) + ' ซม.')}</text>`;
+  se += `${cmp ? '' : `<text x="${tx + 13}" y="${yB + 0.07 * ks}" style="font:8px sans-serif">LEAN CONCRETE 5 ซม. / ทรายบดอัด 10 ซม.</text>`}<text x="${scx}" y="${yB + (lay.length ? 0.6 : 0.2) * ks + 34}" text-anchor="middle" style="font:700 11px sans-serif">SECTION</text></svg>`;
+  // ---- ปริมาณ (ต่อฐาน + รวม)
+  const n = nodes.length, vol = Bx * By * h, fw = 2 * (Bx + By) * h, lean = (Bx + 0.1) * (By + 0.1) * 0.05, sand = (Bx + 0.1) * (By + 0.1) * 0.1, np = f.np || 0;
+  const qty = bcQtyTable(`FOOTING "${mark} - ${bcF(Bx, 2)} x ${bcF(By, 2)} x ${bcF(h, 2)} m"`, ['Profile', 'Count Σ', 'Width (m)', 'Length (m)', 'Thickness (m)', 'Concrete Σ (m³)', 'Formwork Σ (m²)', 'Lean Σ (m³)', 'Sand Σ (m³)', 'Pile', 'Pile Count Σ'],
+    [[`${mark} - ${bcF(Bx, 2)} x ${bcF(By, 2)} x ${bcF(h, 2)} m`, n, bcF(Bx, 2), bcF(By, 2), bcF(h, 2), bcF(vol * n, 3), bcF(fw * n, 2), bcF(lean * n, 3), bcF(sand * n, 3), np ? esc(KS.PILES[M.found.pileType] ? KS.PILES[M.found.pileType][0] : 'เข็ม') : '-', np ? np * n : '-']]);
+  const ttl = `FOOTING "${mark} - ${bcF(Bx, 2)} x ${bcF(By, 2)} x ${bcF(h, 2)} m"`;
+  return { title: ttl, grp: 'ฐานราก', plan: pl, sec: se, iso, legend: bcLegend(rows).replace(/<\/div>$/, `<div><i style="background:${dw.col}"></i>${BC_NUM(dw.no)} DB${cb0.d} ${esc(dw.what)}</div></div>`), sub: `ใช้กับ ${n} ฐาน`, bars: bcBarTable(ttl, `ใช้กับ ${n} ฐาน`, rows), qty, rows, n, sc: '1:20' }; }
+
+// ---------------------------------------------------------------- เสา
+function bcColumn(g, P) {
+  const rows = bcRows(P, 'เสา', g.mark); if (!rows.length) return null; const ms = g.ids.map(id => A.mem.find(x => x.id === id)).filter(Boolean); if (!ms.length) return null;
+  const e = ms.reduce((a, b) => b.L > a.L ? b : a), d = DES.mem[e.id] || g.d, rc = KS.parseRC(e.sec) || [20, 20], b = rc[0] / 100, h = rc[1] / 100, Dc = KS.circD(e.sec) / 100, cov = (M.cover || 4) / 100, H = e.L;
+  const lb = bcBT(d.bars)[0] || { n: 4, d: 12 }, st = bcST(d.stir) || { d: 6, s: 0.15 }, rM = rows.find(r => /เหล็กยืน|เดือย/.test(r.what)) || rows[0], rT = rows.find(r => /ปลอก/.test(r.what));
+  const lapUp = Math.max(0.3, (rM.len - H)); const pos = Dc ? Array.from({ length: lb.n }, (_, i) => [(Dc / 2 - cov - 0.01) * Math.cos(2 * Math.PI * i / lb.n), (Dc / 2 - cov - 0.01) * Math.sin(2 * Math.PI * i / lb.n)]) : bcBarPos(b, h, lb.n, cov + st.d / 1000 + lb.d / 2000);
+  const Hi = Math.min(H, 1.4), foot = /ฝังฐาน|เดือย/.test(rM.shape || '') ? Math.max(0.25, 12 * lb.d / 1000) : 0, bars = []; for (const [x, y] of pos) { const sx = Math.sign(x) || 1; bars.push({ pts: [...(foot ? [[x + sx * foot, y, 0]] : []), [x, y, 0], [x, y, Hi]], col: rM.col, w: 2.6 }); }
+  const nS = Math.min(80, Math.floor((Hi - 0.05) / st.s) + 1); for (let k = 0; k < nS; k++) { const z = 0.05 + k * st.s, o = cov; if (Dc) { const r = Dc / 2 - o, P2 = []; for (let i = 0; i <= 16; i++) P2.push([r * Math.cos(i / 16 * 2 * Math.PI), r * Math.sin(i / 16 * 2 * Math.PI), z]); bars.push({ pts: P2, col: rT ? rT.col : BC_COL[1], w: 1.3 }); } else bars.push({ pts: [[-b / 2 + o, -h / 2 + o, z], [b / 2 - o, -h / 2 + o, z], [b / 2 - o, h / 2 - o, z], [-b / 2 + o, h / 2 - o, z], [-b / 2 + o, -h / 2 + o, z]], col: rT ? rT.col : BC_COL[1], w: 1.3 }); }
+  const bw = Dc || b, bh = Dc || h, iso = bcIso([{ p0: [-bw / 2, -bh / 2, 0], p1: [bw / 2, bh / 2, Hi], fill: 'rgba(226,232,240,.3)' }], bars, 460, 520, { flat: 1 });
+  // รูปตัด + รูปด้าน
+  const k = 150 / Math.max(bw, bh), W2 = bw * k, H2 = bh * k, ox = 50, oy = 28; let sc = `<svg viewBox="0 0 ${W2 + 300} ${H2 + 70}" width="100%" style="max-height:260px">${Dc ? `<circle cx="${ox + W2 / 2}" cy="${oy + H2 / 2}" r="${W2 / 2}" fill="#fff" stroke="#111" stroke-width="1.4"/>` : `<rect x="${ox}" y="${oy}" width="${W2}" height="${H2}" fill="#fff" stroke="#111" stroke-width="1.4"/><rect x="${ox + cov * k}" y="${oy + cov * k}" width="${W2 - 2 * cov * k}" height="${H2 - 2 * cov * k}" rx="3" fill="none" stroke="${rT ? rT.col : BC_COL[1]}" stroke-width="1.8"/>`}`;
+  for (const [x, y] of pos) sc += `<circle cx="${ox + W2 / 2 + x * k}" cy="${oy + H2 / 2 - y * k}" r="${Math.max(2.5, lb.d / 2000 * k)}" fill="${rM.col}"/>`;
+  sc += bcDim(ox, oy + H2 + 14, ox + W2, oy + H2 + 14, bcF(bw, 2)) + bcDim(ox - 16, oy, ox - 16, oy + H2, bcF(bh, 2));
+  let ty = oy; for (const r of rows.filter((x, i, A2) => A2.findIndex(y => y.no === x.no) === i)) { sc += bcTag(r === rT ? ox + cov * k : ox + W2 / 2 + pos[0][0] * k, r === rT ? oy + H2 / 2 : oy + H2 / 2 - pos[0][1] * k, ox + W2 + 30, ty, `${BC_NUM(r.no)} ${esc(r.what)} ${r.bar}${r === rT ? ` @${bcF(st.s, 2)}` : ` ${lb.n} เส้น`}`, r.col); ty += 16; }
+  sc += `<text x="${ox + W2 / 2}" y="${oy + H2 + 42}" text-anchor="middle" style="font:700 11px sans-serif">SECTION</text></svg>`;
+  { const kz = 420 / (H + lapUp + 0.3), kx = Math.min(kz * 1.4, 70 / bw), X0 = 90, Zt = 20 + (lapUp + 0.15) * kz, Z = z => Zt + (H - z) * kz, W3 = bw * kx;   // รูปด้าน: ช่วงเสา + ทาบต่อ + ปลอก
+    let ev = `<svg viewBox="0 0 330 ${Z(0) + 60}" width="100%" style="max-height:460px"><rect x="${X0}" y="${Z(H)}" width="${W3}" height="${H * kz}" fill="#fff" stroke="#111" stroke-width="1.3"/>`;
+    for (const x of [X0 + 0.04 * kx, X0 + W3 - 0.04 * kx]) ev += `<polyline points="${foot ? `${x + (x < X0 + W3 / 2 ? -1 : 1) * foot * kx},${Z(0) - 3} ` : ''}${x},${Z(0) - 3} ${x},${Z(H) - Math.min(lapUp, rM.len) * kz}" fill="none" stroke="${rM.col}" stroke-width="2.2"/>`;
+    for (let z = 0.05; z < H; z += st.s) ev += `<line x1="${X0 + 3}" y1="${Z(z)}" x2="${X0 + W3 - 3}" y2="${Z(z)}" stroke="${rT ? rT.col : BC_COL[1]}" stroke-width="1"/>`;
+    ev += bcDim(X0 + W3 + 18, Z(H), X0 + W3 + 18, Z(0), bcF(H, 2)) + (lapUp > 0.05 ? bcDim(X0 + W3 + 18, Z(H) - lapUp * kz, X0 + W3 + 18, Z(H), bcF(lapUp, 2)) + `<text x="${X0 + W3 + 30}" y="${Z(H) - lapUp * kz / 2}" style="font:8.5px sans-serif">ทาบต่อ</text>` : '') + bcDim(X0, Z(0) + 16, X0 + W3, Z(0) + 16, bcF(bw, 2));
+    ev += `<text x="${X0 + W3 / 2}" y="${Z(0) + 42}" text-anchor="middle" style="font:700 11px sans-serif">ELEVATION (ต้นสูงสุด ${bcF(H, 2)} ม.)</text></svg>`; var bcEv = ev; }
+  const n = ms.length, vol = (Dc ? Math.PI * Dc * Dc / 4 : b * h) * ms.reduce((t, x) => t + x.L, 0), fw = (Dc ? Math.PI * Dc : 2 * (b + h)) * ms.reduce((t, x) => t + x.L, 0);
+  const qty = bcQtyTable(`COLUMN "${g.mark}"`, ['Profile', 'Count Σ', 'Size (cm)', 'Height (m)', 'Main Bars', 'Ties', 'Concrete Σ (m³)', 'Formwork Σ (m²)'], [[`${g.mark} ${esc(e.sec.replace('RC ', ''))}`, n, esc(e.sec.replace('RC ', '')), `${bcF(Math.min(...ms.map(x => x.L)), 2)}–${bcF(H, 2)}`, esc(d.bars), esc(d.stir || '-'), bcF(vol, 3), bcF(fw, 2)]]);
+  const ttl = `COLUMN "${g.mark} - ${e.sec.replace('RC ', '')}"`;
+  return { title: ttl, grp: 'เสา', plan: sc, sec: `<div style="display:flex;justify-content:center">${bcEv}</div>`, iso, legend: bcLegend(rows), sub: `ใช้กับ ${n} ต้น`, bars: bcBarTable(ttl, `ใช้กับ ${n} ต้น`, rows), qty, rows, n, sc: '1:20' }; }
+
+// ---------------------------------------------------------------- คาน
+function bcBeam(g, P) {
+  const rows = bcRows(P, 'คาน', g.mark); if (!rows.length) return null; const U = beamUnits(g.ids); if (!U.length) return null;
+  const e = U.reduce((a, b) => b.L > a.L ? b : a), L0 = g.d, rc = KS.parseRC(e.sec) || [20, 40], b = rc[0] / 100, h = rc[1] / 100, cov = (M.cover || 4) / 100, L = e.L;
+  const top = KS.splitBars(L0.gTop || L0.top), bot = KS.splitBars(L0.gBot || L0.bot), tm = bcBT(top.main)[0] || { n: 2, d: 12 }, bm = bcBT(bot.main)[0] || { n: 2, d: 12 }, st = bcST(L0.gStir || L0.stir) || { d: 6, s: 0.15 };
+  const col = re => (rows.find(r => re.test(r.what)) || {}).col || '#111', cT = col(/บนยาวตลอด/), cB = col(/ล่างยาวตลอด/), cTx = col(/บนเสริม/), cBx = col(/ล่างเสริม/), cS = col(/ปลอก/), cSd = col(/ข้าง/);
+  const hc = 0.1, Ln = Math.max(0.3, L - 2 * hc), yy = n => Array.from({ length: n }, (_, i) => n > 1 ? -b / 2 + cov + 0.01 + (b - 2 * cov - 0.02) * i / (n - 1) : 0), zt = h - cov - st.d / 1000 - tm.d / 2000, zb = cov + st.d / 1000 + bm.d / 2000, d12 = 12 * tm.d / 1000;
+  const bars = [];
+  for (const y of yy(tm.n)) bars.push({ pts: [[0, y, zt - d12], [0, y, zt], [L, y, zt], [L, y, zt - d12]], col: cT, w: 2.6 });
+  for (const y of yy(bm.n)) bars.push({ pts: [[0, y, zb + d12], [0, y, zb], [L, y, zb], [L, y, zb + d12]], col: cB, w: 2.6 });
+  for (const x of top.extra || []) for (const y of yy(x.n).map(v => v * 0.7)) { const l = Ln * KS.BAR_CUT.top + hc; bars.push({ pts: [[0, y, zt - 0.03 - d12], [0, y, zt - 0.03], [l, y, zt - 0.03]], col: cTx, w: 2.3 }, { pts: [[L, y, zt - 0.03 - d12], [L, y, zt - 0.03], [L - l, y, zt - 0.03]], col: cTx, w: 2.3 }); }
+  for (const x of bot.extra || []) for (const y of yy(x.n).map(v => v * 0.7)) { const a = hc + Ln * KS.BAR_CUT.bot; bars.push({ pts: [[a, y, zb + 0.03], [L - a, y, zb + 0.03]], col: cBx, w: 2.3 }); }
+  const nS = Math.min(90, Math.floor((L - 0.1) / st.s) + 1), Li = Math.min(L, 1.6), clip = B => { const q = []; for (let i = 0; i < B.pts.length; i++) { const p = B.pts[i]; if (p[0] <= Li + 1e-6) q.push(p); else { const r2 = B.pts[i - 1]; if (r2 && r2[0] < Li) q.push([Li, p[1] + (r2[1] - p[1]) * 0, p[2]]); break; } } return q.length > 1 ? Object.assign({}, B, { pts: q }) : null; };
+  for (let k = 0; k < nS; k++) { const x = 0.05 + k * (L - 0.1) / Math.max(1, nS - 1), o = cov; if (x > Li) break; bars.push({ pts: [[x, -b / 2 + o, o], [x, b / 2 - o, o], [x, b / 2 - o, h - o], [x, -b / 2 + o, h - o], [x, -b / 2 + o, o]], col: cS, w: 1.2 }); }
+  const iso = bcIso([{ p0: [0, -b / 2, 0], p1: [Li, b / 2, h], fill: 'rgba(226,232,240,.3)' }, { p0: [-0.15, -Math.max(b, 0.2) / 2 - 0.02, -0.2], p1: [0, Math.max(b, 0.2) / 2 + 0.02, h + 0.2], fill: 'rgba(241,245,249,.5)', dash: 1, lw: .7 }], bars.map(clip).filter(Boolean), 470, 340);
+  // รูปด้านตามยาว
+  const kx = 560 / Math.max(L, 1), kz = Math.min(kx * 1.6, 110 / h), X = v => 30 + v * kx, Z = v => 30 + (h - v) * kz, HH = h * kz;
+  let el = `<svg viewBox="0 0 ${L * kx + 60} ${HH + 110}" width="100%" style="max-height:220px"><rect x="${X(0) - 0.15 * kx}" y="${Z(h) - 14}" width="${0.15 * kx}" height="${HH + 28}" fill="#f1f5f9" stroke="#666" stroke-dasharray="4 2"/><rect x="${X(L)}" y="${Z(h) - 14}" width="${0.15 * kx}" height="${HH + 28}" fill="#f1f5f9" stroke="#666" stroke-dasharray="4 2"/><rect x="${X(0)}" y="${Z(h)}" width="${L * kx}" height="${HH}" fill="#fff" stroke="#111" stroke-width="1.4"/>`;
+  el += `<polyline points="${X(0.02)},${Z(zt - d12)} ${X(0.02)},${Z(zt)} ${X(L - 0.02)},${Z(zt)} ${X(L - 0.02)},${Z(zt - d12)}" fill="none" stroke="${cT}" stroke-width="2.2"/><polyline points="${X(0.02)},${Z(zb + d12)} ${X(0.02)},${Z(zb)} ${X(L - 0.02)},${Z(zb)} ${X(L - 0.02)},${Z(zb + d12)}" fill="none" stroke="${cB}" stroke-width="2.2"/>`;
+  if ((top.extra || []).length) { const l = Ln * KS.BAR_CUT.top + hc; el += `<line x1="${X(0.03)}" y1="${Z(zt) + 5}" x2="${X(l)}" y2="${Z(zt) + 5}" stroke="${cTx}" stroke-width="2"/><line x1="${X(L - l)}" y1="${Z(zt) + 5}" x2="${X(L - 0.03)}" y2="${Z(zt) + 5}" stroke="${cTx}" stroke-width="2"/>` + bcDim(X(0), Z(h) - 22, X(l), Z(h) - 22, bcF(l, 2)) + bcDim(X(L - l), Z(h) - 22, X(L), Z(h) - 22, bcF(l, 2)); }
+  if ((bot.extra || []).length) { const a = hc + Ln * KS.BAR_CUT.bot; el += `<line x1="${X(a)}" y1="${Z(zb) - 5}" x2="${X(L - a)}" y2="${Z(zb) - 5}" stroke="${cBx}" stroke-width="2"/>`; }
+  for (let k = 0; k < nS; k++) { const x = 0.05 + k * (L - 0.1) / Math.max(1, nS - 1); el += `<line x1="${X(x)}" y1="${Z(h - cov)}" x2="${X(x)}" y2="${Z(cov)}" stroke="${cS}" stroke-width=".8"/>`; }
+  el += bcDim(X(0), Z(0) + 20, X(L), Z(0) + 20, bcF(L, 2)) + bcDim(X(0) - 14, Z(h), X(0) - 14, Z(0), bcF(h, 2));
+  el += `<text x="${X(L / 2)}" y="${Z(0) + 44}" text-anchor="middle" style="font:700 11px sans-serif">ELEVATION (ช่วงยาวสุด ${bcF(L, 2)} ม.)</text></svg>`;
+  // รูปตัด
+  const k = 120 / Math.max(b, h), W2 = b * k, H2 = h * k, ox = 40, oy = 20; let sc = `<svg viewBox="0 0 ${W2 + 220} ${H2 + 60}" width="100%" style="max-height:220px"><rect x="${ox}" y="${oy}" width="${W2}" height="${H2}" fill="#fff" stroke="#111" stroke-width="1.4"/><rect x="${ox + cov * k}" y="${oy + cov * k}" width="${W2 - 2 * cov * k}" height="${H2 - 2 * cov * k}" rx="3" fill="none" stroke="${cS}" stroke-width="1.8"/>`;
+  const dot = (y, z, c, r = 3.2) => `<circle cx="${ox + W2 / 2 + y * k}" cy="${oy + (h - z) * k}" r="${r}" fill="${c}"/>`;
+  for (const y of yy(tm.n)) sc += dot(y, zt, cT); for (const y of yy(bm.n)) sc += dot(y, zb, cB); for (const x of top.extra || []) for (const y of yy(x.n).map(v => v * 0.7)) sc += dot(y, zt - 0.03, cTx, 2.6); for (const x of bot.extra || []) for (const y of yy(x.n).map(v => v * 0.7)) sc += dot(y, zb + 0.03, cBx, 2.6);
+  sc += bcDim(ox, oy + H2 + 14, ox + W2, oy + H2 + 14, bcF(b, 2)) + bcDim(ox - 14, oy, ox - 14, oy + H2, bcF(h, 2));
+  let ty = oy; for (const r of rows.filter((x, i, A2) => A2.findIndex(y => y.no === x.no) === i)) { const z = /บน/.test(r.what) ? zt : /ล่าง/.test(r.what) ? zb : h / 2; sc += bcTag(/ปลอก/.test(r.what) ? ox + cov * k : ox + W2 / 2 + yy(2)[1] * k, oy + (h - z) * k, ox + W2 + 26, ty, `${BC_NUM(r.no)} ${esc(r.what)} ${r.bar}`, r.col); ty += 15; }
+  sc += `<text x="${ox + W2 / 2}" y="${oy + H2 + 40}" text-anchor="middle" style="font:700 11px sans-serif">SECTION</text></svg>`;
+  const n = U.length, Ls = U.reduce((t, x) => t + x.L, 0), qty = bcQtyTable(`BEAM "${g.mark}"`, ['Profile', 'Count Σ', 'Size (cm)', 'Length Σ (m)', 'Top', 'Bottom', 'Stirrup', 'Concrete Σ (m³)', 'Formwork Σ (m²)'], [[`${g.mark} ${esc(e.sec.replace('RC ', ''))}`, n, esc(e.sec.replace('RC ', '')), bcF(Ls, 2), esc(L0.gTop || L0.top), esc(L0.gBot || L0.bot), esc(L0.gStir || L0.stir || '-'), bcF(b * h * Ls, 3), bcF((b + 2 * h) * Ls, 2)]]);
+  const ttl = `BEAM "${g.mark} - ${e.sec.replace('RC ', '')}"`;
+  return { title: ttl, grp: 'คาน', plan: el, sec: sc, iso, legend: bcLegend(rows), sub: `ใช้กับ ${n} ช่วง`, bars: bcBarTable(ttl, `ใช้กับ ${n} ช่วง`, rows), qty, rows, n, sc: '1:25', wide: true }; }
+
+// ---------------------------------------------------------------- พื้น / บันได
+function bcSlab(mark, P) {
+  const rows = bcRows(P, 'พื้น', mark); if (!rows.length) return null; const Ss = M.slabs.filter(s => DES.slab[s.id] && (DES.slab[s.id].mark || 'S' + s.id) === mark); if (!Ss.length) return null;
+  const s = Ss.reduce((a, q) => Math.abs((q.x2 - q.x1) * (q.y2 - q.y1)) > Math.abs((a.x2 - a.x1) * (a.y2 - a.y1)) ? q : a), d = DES.slab[s.id], Lx = Math.abs(s.x2 - s.x1), Ly = Math.abs(s.y2 - s.y1), t = (d.t || s.t || 10) / 100, cov = 0.02;
+  const sS = bcST(d.barS), sL = bcST(d.barL), short = Lx <= Ly ? 'x' : 'y', col = re => (rows.find(r => re.test(r.what)) || {}).col || '#111', bars = [];
+  const mesh = (dir, sp, z, c) => { if (!sp) return; const along = dir === 'x' ? Lx : Ly, across = dir === 'x' ? Ly : Lx, n = Math.min(40, Math.floor(across / sp.s) + 1); for (let i = 0; i < n; i++) { const v = i * across / Math.max(1, n - 1); bars.push({ pts: dir === 'x' ? [[0, v, z], [along, v, z]] : [[v, 0, z], [v, along, z]], col: c, w: 1.6 }); } };
+  mesh(short, sS, cov, col(/สั้น|หลัก|ทางยื่น|ตะแกรงด้านสั้น/)); mesh(short === 'x' ? 'y' : 'x', sL, cov + 0.012, col(/ยาว|กระจาย/));
+  const cE = col(/ขอบ/); if (sS && !s.cant) { const l = Math.min(Lx, Ly) / 4, n = Math.min(40, Math.floor((short === 'x' ? Ly : Lx) / sS.s) + 1); for (let i = 0; i < n; i++) { const v = i * (short === 'x' ? Ly : Lx) / Math.max(1, n - 1); if (short === 'x') bars.push({ pts: [[0, v, t - cov - 0.05], [0, v, t - cov], [l, v, t - cov]], col: cE, w: 1.4 }, { pts: [[Lx, v, t - cov - 0.05], [Lx, v, t - cov], [Lx - l, v, t - cov]], col: cE, w: 1.4 }); else bars.push({ pts: [[v, 0, t - cov - 0.05], [v, 0, t - cov], [v, l, t - cov]], col: cE, w: 1.4 }, { pts: [[v, Ly, t - cov - 0.05], [v, Ly, t - cov], [v, Ly - l, t - cov]], col: cE, w: 1.4 }); } }
+  const iso = bcIso([{ p0: [0, 0, 0], p1: [Lx, Ly, t], fill: 'rgba(226,232,240,.3)' }], bars, 480, 330);
+  const kp = Math.min(300 / Lx, 220 / Ly), ox = 40, oy = 20; let pl = `<svg viewBox="0 0 ${Lx * kp + 90} ${Ly * kp + 70}" width="100%" style="max-height:280px"><rect x="${ox}" y="${oy}" width="${Lx * kp}" height="${Ly * kp}" fill="#fff" stroke="#111" stroke-width="1.4"/>`;
+  for (const B of bars) if (B.pts.length === 2) pl += `<line x1="${ox + B.pts[0][0] * kp}" y1="${oy + (Ly - B.pts[0][1]) * kp}" x2="${ox + B.pts[1][0] * kp}" y2="${oy + (Ly - B.pts[1][1]) * kp}" stroke="${B.col}" stroke-width=".8"/>`;
+  pl += bcDim(ox, oy + Ly * kp + 14, ox + Lx * kp, oy + Ly * kp + 14, bcF(Lx, 2)) + bcDim(ox + Lx * kp + 16, oy, ox + Lx * kp + 16, oy + Ly * kp, bcF(Ly, 2)) + `<text x="${ox + Lx * kp / 2}" y="${oy + Ly * kp + 40}" text-anchor="middle" style="font:700 11px sans-serif">PLAN (แผ่นใหญ่สุด)</text></svg>`;
+  const n = Ss.length, A2 = Ss.reduce((t2, q) => t2 + Math.abs((q.x2 - q.x1) * (q.y2 - q.y1)), 0), qty = bcQtyTable(`SLAB "${mark}"`, ['Profile', 'Count Σ', 'Thickness (m)', 'Area Σ (m²)', 'Short bars', 'Long bars', 'Concrete Σ (m³)', 'Formwork Σ (m²)'], [[mark, n, bcF(t, 2), bcF(A2, 2), esc(d.barS || '-'), esc(d.barL || '-'), bcF(A2 * t, 3), bcF(A2, 2)]]);
+  const ttl = `SLAB "${mark} - t = ${bcF(t * 100)} cm"`; return { title: ttl, grp: 'พื้น', plan: pl, sec: '', iso, legend: bcLegend(rows), sub: `ใช้กับ ${n} แผ่น`, bars: bcBarTable(ttl, `ใช้กับ ${n} แผ่น`, rows), qty, rows, n, sc: '1:50' }; }
+function bcStair(st, P) {
+  const d = DES.stair[st.id]; if (!d) return null; const mk = d.mark || 'ST' + st.id, rows = bcRows(P, 'บันได', mk); if (!rows.length) return null; let det = ''; try { det = stairDetail(st, d, true); } catch (e) { }
+  const ttl = `STAIR "${mk}"`; return { title: ttl, grp: 'บันได', plan: det, sec: '', iso: '', legend: bcLegend(rows), sub: 'บันได 1 ชุด', bars: bcBarTable(ttl, 'บันได 1 ชุด', rows), qty: '', rows, n: 1, sc: '1:30', wide: true }; }
+
+// ---------------------------------------------------------------- แผ่น A3 + หน้าต่างดู/พิมพ์
+const BC_CSS = `#bcut{position:fixed;inset:0;z-index:90;background:#7b8189;overflow:auto;font:12px/1.4 Sarabun,system-ui,sans-serif;color:#111}
+#bcut .bbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0f172a;color:#fff}#bcut .bbar .sp{flex:1}#bcut .bbar select{padding:3px 6px}
+.bcpg{width:420mm;height:297mm;margin:12px auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35);padding:8mm;box-sizing:border-box;display:flex;flex-direction:column;page-break-after:always;overflow:hidden}
+.bcbd{flex:1;display:grid;grid-template-columns:1.05fr 1.15fr 1.1fr;gap:6mm;border:1.5px solid #111;padding:5mm;min-height:0}.bcbd.wide{grid-template-columns:1.5fr 1.1fr}
+.bcbd .col{display:flex;flex-direction:column;gap:3mm;min-height:0;overflow:hidden}.bcbd h4{margin:0;font:700 13px sans-serif;border-bottom:1.5px solid #111;display:inline-block;padding-right:20px}
+.bct{width:100%;border-collapse:collapse;font:10px sans-serif}.bct th,.bct td{border:1px solid #333;padding:2px 4px;text-align:right}.bct th{background:#f1f5f9;text-align:center;font-weight:600}.bct th.bth{background:#fff;font:700 13px monospace;padding:5px}.bct th.bth small{font:400 10px sans-serif}.bct td.c{text-align:center}.bct td.l{text-align:left}.bct tr.tot td{background:#f8fafc;font-weight:700}
+.bcn{display:inline-block;width:20px;height:20px;line-height:18px;border:1.6px solid;border-radius:50%;font-weight:700;text-align:center}
+.bcleg{font:10px sans-serif;line-height:1.6}.bcleg div{display:flex;align-items:center;gap:6px}.bcleg i{display:inline-block;width:34px;height:3px}
+.bctb{display:grid;grid-template-columns:1.5fr 1.4fr 1.4fr 1.6fr 1fr;border:1.5px solid #111;border-top:0;font:10px sans-serif}.bctb>div{padding:3px 6px;border-right:1px solid #111}.bctb>div:last-child{border-right:0}.bctb b{font-size:12px}.bctb .lg{display:flex;align-items:center;gap:6px}.bctb .lg svg{width:30px;height:30px}
+@media print{body.bcp>*:not(#bcut){display:none!important}body.bcp #bcut{position:static;background:#fff;overflow:visible}body.bcp #bcut .bbar{display:none}body.bcp .bcpg{margin:0;box-shadow:none}@page{size:A3 landscape;margin:0}}`;
+function bcSheets(only) {
+  const P = bbsData(); if (!P) return []; const out = [];
+  if (!only || only === 'found') { const mk = [...new Set(Object.values(DES.found).filter(f => !f.slave && f.mark).map(f => f.mark))].sort((a, b) => String(a).localeCompare(String(b), 'en', { numeric: true })); for (const m of mk) { const s = bcFooting(m, P); if (s) out.push(s); } }
+  if (!only || only === 'col') for (const g of DES.groups.col) { const s = bcColumn(g, P); if (s) out.push(s); }
+  if (!only || only === 'beam') for (const g of DES.groups.beam) { const s = bcBeam(g, P); if (s) out.push(s); }
+  if (!only || only === 'slab') { const mk = [...new Set(M.slabs.filter(s => s.kind !== 'pc' && s.kind !== 'none' && !s.poly && DES.slab[s.id]).map(s => DES.slab[s.id].mark || 'S' + s.id))]; for (const m of mk) { const s = bcSlab(m, P); if (s) out.push(s); } }
+  if (!only || only === 'stair') for (const st of M.stairs) { const s = bcStair(st, P); if (s) out.push(s); }
+  return out; }
+const BC_ROWS1 = 13, BC_ROWS2 = 17;
+function bcSplit(S) {   // ตารางยาว → แผ่นต่อ (2 คอลัมน์)
+  const out = []; for (const s of S) { const R = s.rows; if (R.length <= BC_ROWS1) { out.push(s); continue; }
+    out.push(Object.assign({}, s, { bars: bcBarTable(s.title, s.sub + ` · แถว 1–${BC_ROWS1} จาก ${R.length} (ต่อแผ่นถัดไป)`, R.slice(0, BC_ROWS1), R) }));
+    for (let i = BC_ROWS1; i < R.length; i += 2 * BC_ROWS2) { const a = R.slice(i, i + BC_ROWS2), b = R.slice(i + BC_ROWS2, i + 2 * BC_ROWS2);
+      out.push(Object.assign({}, s, { cont: true, body2: [a, b].filter(x => x.length).map(x => bcBarTable(s.title + ' (ต่อ)', `แถว ${R.indexOf(x[0]) + 1}–${R.indexOf(x[x.length - 1]) + 1}`, x, R)) })); } }
+  return out; }
+function bcPage(s, no, tot) {
+  const Pj = M.project || {}, body = s.cont ? `<div class="bcbd wide" style="grid-template-columns:1fr 1fr">${s.body2.map(t => `<div class="col">${t}</div>`).join('')}</div>` : s.wide ? `<div class="bcbd wide"><div class="col"><h4>${s.grp === 'บันได' ? 'รายละเอียด' : 'ELEVATION'}</h4>${s.plan}${s.sec ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-items:start"><div>${s.sec}</div><div>${s.iso ? `<h4>ISOMETRIC</h4>${s.iso}` : ''}</div></div>` : ''}${s.legend}</div><div class="col">${s.bars}${s.qty}</div></div>`
+    : `<div class="bcbd"><div class="col">${s.plan}${s.sec}${s.legend}</div><div class="col" style="justify-content:center">${s.iso ? s.iso + '<div style="text-align:center;font:700 11px sans-serif">ISOMETRIC</div>' : ''}</div><div class="col">${s.bars}${s.qty}</div></div>`;
+  return `<div class="bcpg">${body}<div class="bctb"><div class="lg">${typeof LOGO_SVG !== 'undefined' ? LOGO_SVG : ''}<div><b>${esc(Pj.office || 'KenCon Structure 3D')}</b><br>${esc(Pj.officeSub || 'ปูนหล่อ เคนก็หล่อ')}</div></div><div>โครงการ<br><b>${esc(M.name || '')}</b></div><div>เจ้าของ ${esc(Pj.owner || '-')}<br>สถานที่ ${esc(Pj.loc || '-')}</div><div>BAR CUTTING DRAWING<br><b>${esc(s.title)}</b></div><div>มาตราส่วน ${s.sc} (โดยประมาณ)<br>แผ่นที่ <b>BC-${String(no).padStart(2, '0')}</b> / ${tot}<br>${esc(Pj.date || new Date().toLocaleDateString('th-TH'))}</div></div></div>`; }
+function openBarCut(only) {
+  if (!A) runFEM(); if (!DES) { toast('ต้อง Run ก่อน', 1); return; }
+  let S; try { S = bcSplit(bcSheets(only || '')); } catch (e) { console.error(e); toast('สร้างแบบบาร์คัตไม่สำเร็จ: ' + e.message, 1); return; } if (!S.length) { toast('ไม่มีชิ้นส่วนที่มีเหล็กเสริมให้แสดง', 1); return; }
+  let ov = document.getElementById('bcut'); if (!ov) { ov = document.createElement('div'); ov.id = 'bcut'; document.body.appendChild(ov); }
+  if (!document.getElementById('bcCss')) { const st = document.createElement('style'); st.id = 'bcCss'; st.textContent = BC_CSS; document.head.appendChild(st); }
+  const kg = S.filter(s => !s.cont).reduce((t, s) => t + s.rows.reduce((u, x) => u + x.kg, 0), 0);
+  ov.innerHTML = `<div class="bbar"><b>🧾 แบบบาร์คัตเหล็ก A3 (${S.length} แผ่น · เหล็กรวม ${bcF(kg)} กก.)</b><select id="bcOnly"><option value="">ทั้งหมด</option><option value="found">ฐานราก</option><option value="col">เสา</option><option value="beam">คาน</option><option value="slab">พื้น</option><option value="stair">บันได</option></select><span class="sp"></span><button class="btn pri" id="bcPrint">🖨 พิมพ์ / บันทึก PDF (A3 แนวนอน)</button><button class="btn" id="bcX">✕ ปิด</button></div>${S.map((s, i) => bcPage(s, i + 1, S.length)).join('')}`;
+  ov.querySelector('#bcOnly').value = only || ''; ov.querySelector('#bcOnly').onchange = ev => openBarCut(ev.target.value);
+  ov.querySelector('#bcX').onclick = () => { ov.remove(); document.body.classList.remove('bcp'); };
+  ov.querySelector('#bcPrint').onclick = () => { document.body.classList.add('bcp'); const ttl = document.title; document.title = `KenCon_v${typeof KC_VER !== 'undefined' ? KC_VER : ''}_บาร์คัตเหล็ก_${(M.name || 'project').replace(/[\\/:*?"<>|]/g, '_')}`; const back = () => { document.title = ttl; document.body.classList.remove('bcp'); window.removeEventListener('afterprint', back); }; window.addEventListener('afterprint', back); try { window.print(); } catch (e) { back(); } };
+}
+
+// v297: รายละเอียดฐานรากในแบบโครงสร้าง (A4) — แปลน · รูปตัด · 3 มิติ · ตารางเหล็ก แบบเดียวกับแบบบาร์คัต
+const BC_TCSS = '.bct{width:100%;border-collapse:collapse;font:10px sans-serif}.bct th,.bct td{border:1px solid #333;padding:2px 4px;text-align:right}.bct th{background:#f1f5f9;text-align:center;font-weight:600}.bct th.bth{background:#fff;font:700 12px monospace;padding:4px}.bct th.bth small{font:400 9.5px sans-serif}.bct td.c{text-align:center}.bct td.l{text-align:left}.bct tr.tot td{background:#f8fafc;font-weight:700}.bcn{display:inline-block;width:18px;height:18px;line-height:16px;border:1.6px solid;border-radius:50%;font-weight:700;text-align:center}.bcleg{font:10px sans-serif;line-height:1.6}.bcleg div{display:flex;align-items:center;gap:6px}.bcleg i{display:inline-block;width:30px;height:3px}';
+function bcFootBlock(mark) { let s = null; try { s = bcFooting(mark, bbsData(), true); } catch (e) { console.error(e); } if (!s) return null;
+  return `<style>${BC_TCSS}</style><div style="border:1px solid #94a3b8;border-radius:4px;padding:4px 6px;margin-bottom:6px;break-inside:avoid"><div style="font:700 12px sans-serif;margin-bottom:2px">${esc(s.title)} <small style="font-weight:400">· ${esc(s.sub)}</small></div>
+    <div style="display:grid;grid-template-columns:0.8fr 1.1fr 1.1fr;gap:6px;align-items:center"><div>${s.plan}</div><div>${s.sec}</div><div>${s.iso}</div></div>
+    <div style="display:grid;grid-template-columns:0.9fr 1.6fr;gap:6px;align-items:start;margin-top:2px">${s.legend}<div style="zoom:.82">${s.bars}</div></div></div>`; }
+
 // ================================================================== v128: ส่งออก AutoCAD (DXF 2D) และ SketchUp (COLLADA .dae)
 //   1) แปลนโครงสร้างทุกชั้น มาตราส่วนจริง 1:1 (หน่วย มม.) — กริด/ระยะ/คาน/เสา/พื้น/บันได/ฐานราก/หลังคา พร้อมเบอร์ แยกเลเยอร์
 //   2) แบบรายละเอียดทุกแผ่น (รูปตัดคาน เสา พื้น บันได ฐานราก หลังคา ตาราง) — แปลงจากแผ่นแบบในรายการคำนวณ ขนาดกระดาษจริง (มม.)
@@ -8330,7 +8588,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 296;
+const KC_VER = 297;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
