@@ -8039,14 +8039,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 298</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 299</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 298 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 299 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -8309,8 +8309,16 @@ function bcShapeSvg(sh, col, note) {   // ~ 150×44 px
   if (sh.t === 'line') g = `<line x1="20" y1="26" x2="130" y2="26" ${st}/>` + T(75, 18, r(sh.a));
   else if (sh.t === 'L') g = `<polyline points="20,8 20,30 130,30" ${st}/>` + T(75, 41, r(sh.a)) + T(14, 22, r(sh.b), 'end');
   else if (sh.t === 'U') { const y0 = sh.up < 0 ? 12 : 32, y1 = sh.up < 0 ? 32 : 12; g = `<polyline points="32,${y1} 32,${y0} 118,${y0} 118,${y1}" ${st}/>` + T(75, sh.up < 0 ? 9 : 42, r(sh.b)) + T(28, 25, r(sh.a), 'end') + T(122, 25, r(sh.c), 'start'); }
-  else if (sh.t === 'ring') { const k = Math.min(56 / Math.max(sh.a, 1), 24 / Math.max(sh.b, 1)), w = sh.a * k, h = sh.b * k, x = 80 - w / 2, y = 19 - h / 2, e = 2.5, L = Math.min(9, Math.min(w, h) * 0.45);   // ปลอกปิด ขอ 135° ที่มุมเดียวกัน ปลายขอชี้เข้าในแกนกลาง
-    g = `<polyline points="${x + e + L},${y + L} ${x + e},${y} ${x + w},${y} ${x + w},${y + h} ${x},${y + h} ${x},${y + e} ${x + L},${y + e + L}" ${st}/>` + T(80, y + h + 9, r(sh.a)) + T(x + w + 4, 22, r(sh.b), 'start') + T(x - 3, y + 6, `${r(sh.hk)} (135°)`, 'end'); }
+  else if (sh.t === 'ring') {   // v299: ปลอกปิด — ขยายใหญ่ สัดส่วนจริง มุมโค้ง ขอ 135° สองปลายที่มุมบนซ้าย ชี้เข้าแกนกลาง + เส้นบอกระยะ
+    const RW = 170, RH = 96, k = Math.min(70 / Math.max(sh.a, 1), 66 / Math.max(sh.b, 1)), w = Math.max(14, sh.a * k), h = sh.b * k, x = 66 - w / 2 + 14, y = 12, rr = Math.min(4, w / 5), e = 4, L = Math.min(16, Math.max(7, sh.hk * k * 0.9), Math.min(w, h) * 0.75), c45 = Math.SQRT1_2;
+    const A = [x + e + L * c45, y + L * c45], B = [x + L * c45, y + e + L * c45];
+    const d = `M${A[0]},${A[1]} L${x + e},${y} L${x + w - rr},${y} Q${x + w},${y} ${x + w},${y + rr} L${x + w},${y + h - rr} Q${x + w},${y + h} ${x + w - rr},${y + h} L${x + rr},${y + h} Q${x},${y + h} ${x},${y + h - rr} L${x},${y + e} L${B[0]},${B[1]}`;
+    const dm = 'stroke="#334155" stroke-width=".7"', tk = (px, py) => `<line x1="${px - 3}" y1="${py + 3}" x2="${px + 3}" y2="${py - 3}" ${dm}/>`;
+    g = `<path d="${d}" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<line x1="${x}" y1="${y + h + 8}" x2="${x + w}" y2="${y + h + 8}" ${dm}/>${tk(x, y + h + 8)}${tk(x + w, y + h + 8)}` + T(x + w / 2, y + h + 18, r(sh.a)) +
+      `<line x1="${x + w + 8}" y1="${y}" x2="${x + w + 8}" y2="${y + h}" ${dm}/>${tk(x + w + 8, y)}${tk(x + w + 8, y + h)}` + T(x + w + 12, y + h / 2 + 3, r(sh.b), 'start') +
+      `<polyline points="${(A[0] + B[0]) / 2},${(A[1] + B[1]) / 2} ${x - 10},${y + h * 0.55} ${x - 14},${y + h * 0.55}" fill="none" ${dm}/>` + T(x - 16, y + h * 0.55 + 3, `${r(sh.hk)}`, 'end') + T(x - 16, y + h * 0.55 + 13, '(135°)', 'end');
+    return `<svg viewBox="0 0 ${RW} ${RH}" width="${RW}" height="${RH}">${g}</svg>`; }
   else if (sh.t === 'circle') g = `<circle cx="75" cy="20" r="14" ${st}/>` + T(110, 24, 'Ø' + r(sh.a), 'start');
   const nt = note && sh.t === 'line' && !/^ตรง/.test(note) ? `<text x="75" y="40" text-anchor="middle" style="font:7.5px sans-serif;fill:#555">${esc(String(note).slice(0, 38))}</text>` : '';
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}${nt}</svg>`;
@@ -8612,7 +8620,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 298;
+const KC_VER = 299;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
