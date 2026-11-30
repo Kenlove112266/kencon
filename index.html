@@ -8039,14 +8039,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 303</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 304</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 303 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 304 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -8426,6 +8426,16 @@ const bcRingPts = (x0, y0, x1, y1, k, hkL, mk) => { const C = [[x0, y1], [x1, y1
     const off = (q, f) => [c[0] + (q[0] - c[0]) * f, c[1] + (q[1] - c[1]) * f], a0 = off(n1, 0.03), b0 = off(n3, 0.03); hkL = Math.min(hkL, 0.3 * Math.min(Math.abs(x1 - x0), Math.abs(y1 - y0)));   /* v302: ขาขอวาดสั้นลง (≤ 30% ของด้านแคบ) ไม่ยาวเกะกะ — ความยาวจริงบอกในป้าย */ return [[a0[0] + ux * hkL, a0[1] + uy * hkL], a0, c, n1, C[(k + 2) % 4], n3, c, b0, [b0[0] + ux * hkL, b0[1] + uy * hkL]].map(mk); };
 // ปลอกในรูปตัด 2D แบบเดียวกับรายการคำนวณ: สี่เหลี่ยมมุมมน + ขอ 135° สองขีดสั้นที่มุมบนขวา
 const bcTie2D = (x, y, w, h, col) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${col}" stroke-width="1.8"/><path d="M${x + w - 6} ${y} l-7 7 M${x + w} ${y + 6} l-7 7" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/>`;
+// v304: หน้าตัดเสาแบบเดียวกับรายการคำนวณ (มิติ มม. · ปลอกเทามุมมน ขอ 135° · เหล็กน้ำเงิน · คำอธิบายขวา · เบอร์ใต้รูป)
+function bcColStd(b, h, pos, lb, bars, stir, mark, sub) {
+  const k = 110 / Math.max(b, h), W = b * k, H = h * k, x0 = 34, y0 = 26, c = 3.5 * k, X = x => x0 + W / 2 + x * 100 * k, Y = y => y0 + H / 2 - y * 100 * k;
+  return `<svg viewBox="0 0 300 ${H + 70}" width="300" height="${H + 70}">${typeof R2CSS !== 'undefined' ? R2CSS : ''}<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#fff" stroke="#111" stroke-width="1.3"/>
+    <rect x="${x0 + c}" y="${y0 + c}" width="${W - 2 * c}" height="${H - 2 * c}" rx="3" fill="none" stroke="#6b7280" stroke-width="1.6"/><path d="M${x0 + W - c - 6} ${y0 + c} l-7 7 M${x0 + W - c} ${y0 + c + 6} l-7 7" stroke="#6b7280" stroke-width="1.3"/>
+    ${pos.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="${Math.max(2.4, lb.d / 20 * k * 0.9)}" fill="#1e40af"/>`).join('')}
+    <line class="dl" x1="${x0}" y1="${y0 - 10}" x2="${x0 + W}" y2="${y0 - 10}"/><line class="dl" x1="${x0}" y1="${y0 - 14}" x2="${x0}" y2="${y0 - 6}"/><line class="dl" x1="${x0 + W}" y1="${y0 - 14}" x2="${x0 + W}" y2="${y0 - 6}"/><text class="dt2" x="${x0 + W / 2}" y="${y0 - 13}">${Math.round(b * 10)}</text>
+    <line class="dl" x1="${x0 - 10}" y1="${y0}" x2="${x0 - 10}" y2="${y0 + H}"/><line class="dl" x1="${x0 - 14}" y1="${y0}" x2="${x0 - 6}" y2="${y0}"/><line class="dl" x1="${x0 - 14}" y1="${y0 + H}" x2="${x0 - 6}" y2="${y0 + H}"/><text class="dt2" x="${x0 - 14}" y="${y0 + H / 2}" transform="rotate(-90 ${x0 - 14} ${y0 + H / 2})">${Math.round(h * 10)}</text>
+    <text x="${x0 + W + 14}" y="${y0 + H / 2 - 4}" style="font:9px sans-serif">เหล็กยืน ${esc(bars)}</text>${String(stir).split(' / ').map((t, i) => `<text x="${x0 + W + 14}" y="${y0 + H / 2 + 9 + i * 13}" style="font:9px sans-serif">${i ? '' : 'ปลอก '}${esc(t)}</text>`).join('')}<text x="${x0 + W + 14}" y="${y0 + H / 2 + 9 + String(stir).split(' / ').length * 13}" style="font:9px sans-serif;fill:#666">ขอ 135° สลับมุม</text>
+    <text x="${x0 + W / 2}" y="${y0 + H + 22}" text-anchor="middle" style="font:700 12px sans-serif">${esc(mark)}</text><text x="${x0 + W / 2}" y="${y0 + H + 35}" text-anchor="middle" style="font:8.5px sans-serif;fill:#666">${esc(sub)}</text></svg>`; }
 function bcColumn(g, P) {
   const ringPts = bcRingPts;
   const rows = bcRows(P, 'เสา', g.mark); if (!rows.length) return null; const ms = g.ids.map(id => A.mem.find(x => x.id === id)).filter(Boolean); if (!ms.length) return null;
@@ -8451,6 +8461,7 @@ function bcColumn(g, P) {
   sc += bcDim(ox, oy + H2 + 14, ox + W2, oy + H2 + 14, bcF(bw, 2)) + bcDim(ox - 16, oy, ox - 16, oy + H2, bcF(bh, 2)) + (Dc ? '' : '');
   let ty = oy; for (const r of rows.filter((x, i, A2) => A2.findIndex(y => y.no === x.no) === i)) { sc += bcTag(r === rT ? SX(b / 2 - cov) : SX(pos[0][0]), r === rT ? SY(0) : SY(pos[0][1]), ox + W2 + 30, ty, `${BC_NUM(r.no)} ${esc(r.what)} ${r.bar}${r === rT ? (sz && sz.duct ? ` @${bcF(sz.sEnd / 100, 3)} ปลาย / @${bcF(sz.sMid / 100, 2)} กลาง` : ` @${bcF(st.s, 2)}`) + (Dc ? '' : ` · ขอ 135° ${bcF(hk * 100)} ซม.`) : ` ${lb.n} เส้น`}`, r.col); ty += 16; }
   sc += `<text x="${ox + W2 / 2}" y="${oy + H2 + 42}" text-anchor="middle" style="font:700 11px sans-serif">SECTION</text></svg>`;
+  if (!Dc) sc = `<div style="display:flex;justify-content:center">${bcColStd(rc[0], rc[1], pos, lb, d.bars, sz && sz.duct ? `${st.k}${st.d}@${bcF(sz.sEnd / 100, 3)} ปลาย / @${bcF(sz.sMid / 100, 2)} กลาง` : (d.stir || ''), g.mark, 'หน้าตัดเสา')}</div>`;   // v304: แบบเดียวกับรายการคำนวณ
   // รูปด้าน: เส้นคู่ (สั้น/ยาว) + ปลอกตามตำแหน่งจริง (ช่วงปลาย l_o = ปลอกถี่/เบิ้ลปลอก)
   { const upM = Math.max(...ups) + Math.max(0, ...pos.map((_, i) => shiftOf(i))), kz = 440 / (H + upM + 0.3), kx = Math.min(kz * 1.4, 70 / bw), X0 = 140, Zt = 22 + (upM + 0.1) * kz, Z = z => Zt + (H - z) * kz, W3 = bw * kx;
     let ev = `<svg viewBox="0 0 420 ${Z(0) + 62}" width="100%" style="max-height:480px"><rect x="${X0}" y="${Z(H)}" width="${W3}" height="${H * kz}" fill="#fff" stroke="#111" stroke-width="1.3"/>`;
@@ -8503,6 +8514,7 @@ function bcBeam(g, P) {
   sc += bcDim(ox, oy + H2 + 14, ox + W2, oy + H2 + 14, bcF(b, 2)) + bcDim(ox - 14, oy, ox - 14, oy + H2, bcF(h, 2));
   let ty = oy; for (const r of rows.filter((x, i, A2) => A2.findIndex(y => y.no === x.no) === i)) { const z = /บน/.test(r.what) ? zt : /ล่าง/.test(r.what) ? zb : h / 2; sc += bcTag(/ปลอก/.test(r.what) ? ox + cov * k : ox + W2 / 2 + yy(2)[1] * k, oy + (h - z) * k, ox + W2 + 26, ty, `${BC_NUM(r.no)} ${esc(r.what)} ${r.bar}`, r.col); ty += 15; }
   sc += `<text x="${ox + W2 / 2}" y="${oy + H2 + 40}" text-anchor="middle" style="font:700 11px sans-serif">SECTION</text></svg>`;
+  if (typeof secStd === 'function') { const T0 = L0.gTop || L0.top, B0 = L0.gBot || L0.bot, S0 = L0.gStir || L0.stir; sc = `<div style="display:flex;gap:6px;justify-content:center">${secStd(rc[0], rc[1], T0, KS.splitBars(B0).main, S0, g.mark, 'ปลายคาน')}${secStd(rc[0], rc[1], KS.splitBars(T0).main, B0, S0, g.mark, 'กลางช่วง')}</div>`; }   // v304: แบบเดียวกับรายการคำนวณ
   const n = U.length, Ls = U.reduce((t, x) => t + x.L, 0), qty = bcQtyTable(`BEAM "${g.mark}"`, ['Profile', 'Count Σ', 'Size (cm)', 'Length Σ (m)', 'Top', 'Bottom', 'Stirrup', 'Concrete Σ (m³)', 'Formwork Σ (m²)'], [[`${g.mark} ${esc(e.sec.replace('RC ', ''))}`, n, esc(e.sec.replace('RC ', '')), bcF(Ls, 2), esc(L0.gTop || L0.top), esc(L0.gBot || L0.bot), esc(L0.gStir || L0.stir || '-'), bcF(b * h * Ls, 3), bcF((b + 2 * h) * Ls, 2)]]);
   const ttl = `BEAM "${g.mark} - ${e.sec.replace('RC ', '')}"`;
   return { title: ttl, grp: 'คาน', plan: el, sec: sc, iso, legend: bcLegend(rows), sub: `ใช้กับ ${n} ช่วง`, bars: bcBarTable(ttl, `ใช้กับ ${n} ช่วง`, rows), qty, rows, n, sc: '1:25', wide: true }; }
@@ -8638,7 +8650,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 303;
+const KC_VER = 304;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
