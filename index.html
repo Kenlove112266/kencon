@@ -6053,7 +6053,7 @@ const TIA_CSS = `#tiaBtn{display:inline-flex;align-items:center;gap:6px;margin-r
 #tia .av{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fef3c7,#f59e0b);display:grid;place-items:center;font-size:18px;flex:none}
 #tia .smart{font-size:11px;border:1px solid #f59e0b;color:#f59e0b;border-radius:12px;padding:2px 8px;cursor:pointer;background:none}#tia .smart.on{background:#f59e0b;color:#111}
 #tia .ib{background:none;border:0;color:inherit;font-size:16px;cursor:pointer;opacity:.75;padding:2px 5px}
-#tia .log{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5}
+#tia.drop{outline:3px dashed #7c3aed;outline-offset:-3px}#tia .log{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5}
 #tia .m{max-width:88%;padding:7px 10px;border-radius:12px;white-space:pre-wrap;word-break:break-word}#tia .m.me{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:3px}#tia .m.ai{align-self:flex-start;background:var(--bg,#1f2937);border:1px solid var(--line,#334155);border-bottom-left-radius:3px}
 #tia .m .yn{display:flex;gap:6px;margin-top:6px}#tia .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;border-top:1px solid var(--line,#334155)}#tia .chips button{flex:none;font-size:11.5px;border:1px solid var(--line,#475569);background:none;color:inherit;border-radius:14px;padding:3px 9px;cursor:pointer;white-space:nowrap}
 #tia form{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line,#334155)}#tia form input{flex:1;min-width:0;background:var(--bg,#0b1220);border:1px solid var(--line,#334155);border-radius:10px;color:inherit;padding:8px 10px;font-size:13px}
@@ -6071,7 +6071,7 @@ function tiaToggle(on) { TIA.open = on == null ? !TIA.open : on; tiaRender(); if
 function tiaRender() {
   let el = document.getElementById('tia'); if (!TIA.open) { if (el) el.remove(); tiaVoiceStopAnim(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'tia'; document.body.appendChild(el); }
-  const chips = ['ทำอะไรได้บ้าง', 'สร้างเสา 20x20 ทุกชั้น', 'สร้างคาน 20x40', 'สร้างพื้นสำเร็จรูป', 'ทำหลังคาปั้นหยา 30 องศา', 'วิเคราะห์', 'แก้ให้ผ่าน', 'ไม่ผ่านกี่ตัว', 'วิเคราะห์การพังทลายต่อเนื่อง', 'ออกรายการคำนวณ'];
+  const chips = ['📎 อ่านแบบ → สร้างโมเดล', 'ทำอะไรได้บ้าง', 'สร้างเสา 20x20 ทุกชั้น', 'สร้างคาน 20x40', 'สร้างพื้นสำเร็จรูป', 'ทำหลังคาปั้นหยา 30 องศา', 'วิเคราะห์', 'แก้ให้ผ่าน', 'ไม่ผ่านกี่ตัว', 'วิเคราะห์การพังทลายต่อเนื่อง', 'ออกรายการคำนวณ'];
   el.innerHTML = `<header><span class="av">🙂</span><b>น้องเตี้ย<small>AI ผู้ช่วยสั่งงานภาษาไทย${tiaHasAI() ? '' : ' · โหมดออฟไลน์'}</small></b>
     ${!TIA.cap.sample ? `<button class="ib" id="tiaKy" title="ต่อ AI ด้วย Anthropic API key">🔑</button>` : ''}
     ${tiaHasAI() ? `<button class="smart ${TIA.smart ? 'on' : ''}" id="tiaSm" title="ใช้ Claude ช่วยตีความคำสั่ง">🧠 ฉลาดพิเศษ</button>` : ''}
@@ -6081,7 +6081,7 @@ function tiaRender() {
     ${TIA.voice ? `<div class="voice"><div class="vg" title="แตะเพื่อพูด"><canvas id="tiaCv"></canvas><div class="vs" id="tiaVs"></div></div><div class="vlog" id="tiaVl"></div><div class="vy" id="tiaVy"></div><button class="stop" id="tiaStop">■ หยุดคุยด้วยเสียง</button></div>` :
     `<div class="log" id="tiaLog">${TIA.log.map((m, i) => `<div class="m ${m.who}">${esc(m.text)}${m.ask && i === TIA.log.length - 1 && TIA.pending ? '<div class="yn"><button class="btn sm pri" data-yn="ใช่">ยืนยัน</button><button class="btn sm" data-yn="ไม่">ยกเลิก</button></div>' : ''}</div>`).join('')}${TIA.busy ? '<div class="m ai">กำลังคิด…</div>' : ''}</div>
     <div class="chips">${chips.map(c => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
-    <form id="tiaF"><input placeholder="พิมพ์คำสั่งภาษาไทย… (Enter)" autocomplete="off"><button type="button" class="mic" id="tiaMic" title="คุยด้วยเสียง">🎤</button><button class="snd" title="ส่ง">➤</button></form>`;
+    <form id="tiaF"><button type="button" class="mic" id="tiaAt" title="อ่านแบบ → สร้างโมเดล: แนบ PDF / รูป / DXF (หรือลากไฟล์มาวางในหน้าต่างนี้)">📎</button><input placeholder="พิมพ์คำสั่งภาษาไทย… หรือ 📎 แนบแบบ PDF/รูป/DXF" autocomplete="off"><button type="button" class="mic" id="tiaMic" title="คุยด้วยเสียง">🎤</button><button class="snd" title="ส่ง">➤</button></form>`;
   const lg = el.querySelector('#tiaLog'); if (lg) lg.scrollTop = lg.scrollHeight;
   el.querySelector('#tiaX').onclick = () => { tiaVoice(false); tiaToggle(false); };
   el.querySelector('#tiaRs').onclick = () => { TIA.log = []; TIA.pending = null; tiaInit(); tiaRender(); };
@@ -6092,9 +6092,13 @@ function tiaRender() {
   el.querySelector('#tiaSp').onclick = () => { TIA.speakAlways = !TIA.speakAlways; tiaRender(); };
   if (el.querySelector('#tiaSm')) el.querySelector('#tiaSm').onclick = () => { TIA.smart = !TIA.smart; tiaRender(); };
   el.querySelector('#tiaMic').onclick = () => tiaVoice(!TIA.voice);
+  el.querySelector('#tiaAt').onclick = () => drPick();   // v295: อ่านแบบ → สร้างโมเดล
+  el.ondragover = ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) { ev.preventDefault(); el.classList.add('drop'); } };
+  el.ondragleave = () => el.classList.remove('drop');
+  el.ondrop = ev => { ev.preventDefault(); el.classList.remove('drop'); if (ev.dataTransfer && ev.dataTransfer.files.length) drFiles(ev.dataTransfer.files); };
   if (el.querySelector('#tiaStop')) el.querySelector('#tiaStop').onclick = () => tiaVoice(false);
   el.querySelector('#tiaF').onsubmit = ev => { ev.preventDefault(); const i = ev.target.querySelector('input'); const t = i.value; i.value = ''; tiaSend(t); };
-  el.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => tiaSend(b.dataset.chip));
+  el.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => b.dataset.chip.startsWith('📎') ? drPick() : tiaSend(b.dataset.chip));
   el.querySelectorAll('[data-yn]').forEach(b => b.onclick = () => tiaSend(b.dataset.yn));
   el.addEventListener('keydown', ev => ev.stopPropagation());
   if (TIA.voice) { tiaRenderVoice(); tiaGalaxy(); const cv = el.querySelector('.voice .vg'); if (cv) cv.onclick = ev => { try { speechSynthesis.cancel(); TIA.cap.tts && TIA.cap.tts.stop(); } catch (e) { } TIA.st = 'listen'; tiaListen(); }; }
@@ -6126,6 +6130,292 @@ if (document.readyState !== 'loading') setTimeout(tiaInit, 0); else document.add
 // keep the chat usable while a dialog opened by น้องเตี้ย is on screen (non-modal like pro)
 function tiaModeless() { const d = document.getElementById('dlg'); if (!d || !d.open) return; const oc = d.onclose; d.onclose = null; d.close(); d.returnValue = ''; d.classList.add('mless'); d.show(); setTimeout(() => { d.onclose = ev => { d.classList.remove('mless'); oc && oc.call(d, ev); }; }, 0); }
 (function () { const st = document.createElement('style'); st.textContent = '#dlg.mless{position:fixed;inset:0 410px 0 16px;margin:auto;z-index:50;height:fit-content;max-width:calc(100vw - 440px)}@media (max-width:900px){#dlg.mless{inset:0;max-width:94vw;z-index:56}}'; document.head.appendChild(st); })();
+
+// KenCon Structure 3D – v295: อ่านแบบ → สร้างโมเดล (ผ่านหน้าต่างน้องเตี้ย)
+//   PDF / รูป  → ให้ Claude (API key ของผู้ใช้) อ่านแบบโครงสร้าง แล้วตอบเป็นข้อมูลโมเดล (JSON กลาง)
+//   DXF        → อ่านเส้น/ข้อความจาก Layer ในเครื่อง (ไม่ต้องใช้ AI · ไม่เสียค่า API)
+//   ทั้งสองทางผ่าน drBuild(): จัดพิกัดเข้ากริด/ระดับ ต่อเสาแต่ละชั้น ตัดชิ้นซ้ำ แล้วสร้างโมเดลให้เลย (ย้อนกลับได้ด้วย Undo) → ผู้ใช้ปรับส่วนที่ไม่ตรงเอง
+'use strict';
+const DR_MODEL = 'claude-opus-5-5';
+const DR_IMG = /\.(png|jpe?g|webp|gif)$/i, DR_PDF = /\.pdf$/i, DR_DXF = /\.dxf$/i;
+
+// ---------------------------------------------------------------- entry (จากน้องเตี้ย: ปุ่ม 📎 / ลากไฟล์วาง)
+function drPick() { let inp = document.getElementById('drFile'); if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.id = 'drFile'; inp.multiple = true; inp.accept = '.pdf,.png,.jpg,.jpeg,.webp,.dxf'; inp.hidden = true; document.body.appendChild(inp); }
+  inp.onchange = () => { const fs = [...inp.files]; inp.value = ''; if (fs.length) drFiles(fs); }; inp.click(); }
+async function drFiles(files) {
+  files = [...files].filter(f => DR_IMG.test(f.name) || DR_PDF.test(f.name) || DR_DXF.test(f.name));
+  if (!files.length) { tiaReply('น้องเตี้ยอ่านได้เฉพาะไฟล์ PDF, รูป (PNG/JPG/WEBP) และ DXF ค่ะ'); return; }
+  if (TIA.busy || TIA.running) { tiaReply('รอคำสั่งก่อนหน้าเสร็จก่อนนะคะ'); return; }
+  tiaPush('me', '📎 ' + files.map(f => f.name).join(', '));
+  const dxf = files.filter(f => DR_DXF.test(f.name)), ai = files.filter(f => !DR_DXF.test(f.name));
+  try {
+    if (dxf.length) { if (ai.length) tiaReply('มีทั้ง DXF และ PDF/รูป — น้องเตี้ยใช้ DXF ก่อนนะคะ (แม่นกว่า ไม่เสียค่า API)'); return await drDXF(dxf); }
+    return await drAI(ai);
+  } catch (e) { console.error(e); TIA.busy = false; tiaRender(); tiaReply('อ่านแบบไม่สำเร็จค่ะ: ' + (e && (e.message || e.code) || e)); }
+}
+const drB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(f); });
+
+// ---------------------------------------------------------------- AI (PDF / รูป)
+const DR_PROMPT = `You are a senior Thai structural engineer. The attached file(s) are construction drawings of a building (usually a Thai house, reinforced concrete frame).
+Read the STRUCTURAL sheets (foundation plan, column/beam/slab plans of every floor, roof-beam plan, roof framing plan, sections, column/beam schedules, stair details). Use architectural sheets only to locate brick walls and to confirm levels.
+Build the structural model the way an engineer would enter it into analysis software. Be careful and complete: every column, every beam span, every slab panel, the stair and the roof.
+
+Output ONE JSON object only (no markdown, no prose) with this schema. Units: metres for coordinates/levels, centimetres for section sizes, kg/m² for loads.
+{
+ "name": "project name from the title block",
+ "levels": [{"n":"หลังฐานราก","z":-0.8},{"n":"ชั้น 1","z":0.6},{"n":"ชั้น 2","z":3.75},{"n":"คานอะเส","z":6.65}],   // absolute z, ground ±0.00 = 0. Include footing top, every floor, roof beam level
+ "gridX": [0,3.5,6.5], "gridY": [0,1.5,5.5,7.7,10.7],   // grid line coordinates; first grid line = 0; X to the right, Y upward on the plan (bottom grid line A or 1 = 0)
+ "gridNamesX": ["1","2","3"], "gridNamesY": ["A","B","C","D","E"],
+ "columns": [{"x":0,"y":0,"z1":-0.8,"z2":0.6,"b":20,"h":20,"mark":"C1"}],   // ONE entry per storey (footing→floor1, floor1→floor2, ...). b = size along X, h = along Y
+ "beams": [{"x1":0,"y1":0,"x2":3.5,"y2":0,"z":0.6,"b":20,"h":40,"mark":"B2","wall":"b05"}],   // ONE entry per span between supports (column or crossing beam). wall = brick wall standing ON this beam (from architectural plan of the storey above): "b05" half-brick, "b10" full brick, "aac" lightweight block, "par" parapet/railing 1 m, omit if none
+ "slabs": [{"x1":0,"y1":7.7,"x2":3.5,"y2":10.7,"z":0.6,"kind":"pc","dir":"x","t":10,"ll":150}],   // kind "pc" = precast plank (dir = plank span direction), "rc" = cast in place (t cm). ll: rooms 150, balcony/stair 300, roof slab/canopy 100. Omit slabs-on-grade (S0 on soil)
+ "stairs": [{"x1":-1.1,"y1":5.5,"x2":2.25,"y2":7.7,"z1":0.6,"z2":3.75,"type":5,"dir":"x","landingAt":"x1"}],   // plan box. type 5 = two flights with half landing (U), 1 = single straight flight. dir = run direction. landingAt = which end of the box holds the landing ("x1","x2","y1","y2")
+ "roof": {"type":"shed","x1":0,"y1":0,"x2":6.5,"y2":10.7,"z":6.65,"pitch":6,"overhang":1.5,"rake":1.3,"ridge":"x","high":"y1","roofing":"metal","rafterSp":3.5,"purlinSp":1.5},   // type hip|gable|shed|butterfly; box = wall line (no overhang); z = roof-beam level; ridge = direction of the ridge line; shed: "high" = side that is high ("x1","x2","y1","y2"); roofing metal|tile|cpac|ceramic. null if concrete roof slab only
+ "foundation": {"type":"spread","qa":10,"Df":1.0},   // type spread (isolated footing) | pile
+ "notes": ["Thai sentences: anything uncertain, simplified or not modelled"]
+}
+Rules:
+- Coordinates must be consistent between all floors (same grid origin). Read dimension strings; do not estimate from scale unless no dimension exists (then say so in notes).
+- Columns that stop at a floor end there; columns that start on a beam (e.g. on a cantilever) start at that floor level.
+- Cantilever beams: list them as beams to their free end.
+- Keep every beam span separate (split at every column and every supporting beam).
+- If the column schedule and a section disagree on a level, use the section and mention it in notes.
+- Steel roof framing is generated by the program from "roof" — do not list rafters/purlins as beams.
+- Write notes in Thai, short.`;
+async function drAI(files) {
+  const key = tiaKey(), S = TIA.cap.sample;
+  if (!key && !S) { tiaReply('การอ่านแบบจาก PDF/รูป ต้องต่อ AI ก่อนค่ะ — กดปุ่ม 🔑 ใส่ Anthropic API key (เสียค่าใช้ API ตามจริง) · ถ้ามีไฟล์ DXF จาก CAD ส่ง DXF มาแทนได้เลย ไม่ต้องใช้ AI ค่ะ'); return; }
+  TIA.busy = true; tiaRender(); const t0 = Date.now(); const tick = setInterval(() => { TIA.diag = `กำลังอ่านแบบ ${files.length} ไฟล์ด้วย AI … ${Math.round((Date.now() - t0) / 1000)} วินาที (แบบหลายแผ่นอาจใช้ 1–3 นาที)`; tiaDiag(); }, 1000);
+  tiaReply(`รับแบบแล้วค่ะ กำลังให้ AI อ่านแบบโครงสร้าง ${files.length} ไฟล์ อาจใช้เวลา 1–3 นาทีนะคะ`);
+  let raw = '';
+  try {
+    if (key) {
+      const content = [];
+      const tot = files.reduce((a, f) => a + f.size, 0); if (tot * 1.37 > 30e6) throw new Error(`ไฟล์รวม ${(tot / 1e6).toFixed(1)} MB ใหญ่เกินที่ AI รับได้ (≈ 22 MB) — ส่งเฉพาะแผ่นแบบโครงสร้าง หรือแยกเป็นหลายไฟล์ค่ะ`);
+      for (const f of files) { const d = await drB64(f); if (DR_PDF.test(f.name)) content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: d } }); else content.push({ type: 'image', source: { type: 'base64', media_type: f.type || 'image/png', data: d } }); }
+      content.push({ type: 'text', text: DR_PROMPT });
+      const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: DR_MODEL, max_tokens: 16000, messages: [{ role: 'user', content }] }) });
+      if (!res.ok) { let m = res.status + ''; try { const j = await res.json(); m += ' ' + (j.error && j.error.message || ''); } catch (e) { } throw new Error('AI ตอบกลับผิดพลาด ' + m); }
+      const j = await res.json(); raw = (j.content || []).map(c => c.text || '').join(''); if (j.stop_reason === 'max_tokens') TIA.drTrunc = true;
+    } else {
+      if (files.some(f => DR_PDF.test(f.name))) throw new Error('ในหน้านี้ส่ง PDF ให้ AI ไม่ได้ — ส่งเป็นรูป (PNG/JPG) ทีละแผ่น หรือใส่ API key ค่ะ');
+      const lim = S.limits ? await S.limits() : null; if (!lim || !lim.images) throw new Error('ในหน้านี้ AI รับรูปไม่ได้ — ใส่ API key ในไฟล์ HTML แทนค่ะ');
+      const r = await S(DR_PROMPT, { images: files, modelTier: 'complex', cache: false }); raw = r && r.text || '';
+    }
+  } finally { clearInterval(tick); TIA.busy = false; TIA.diag = ''; tiaDiag(); tiaRender(); }
+  const J = drJSON(raw); if (!J) throw new Error('AI ไม่ได้ตอบเป็นข้อมูลโมเดล' + (TIA.drTrunc ? ' (คำตอบยาวเกิน — ลองส่งเฉพาะแผ่นแบบโครงสร้าง)' : ''));
+  if (TIA.drTrunc) { (J.notes = J.notes || []).push('คำตอบของ AI ถูกตัดเพราะยาวเกิน — บางชิ้นอาจหายไป ลองส่งเฉพาะแผ่นแบบโครงสร้าง'); TIA.drTrunc = false; }
+  drApply(J, 'AI อ่านจาก ' + files.map(f => f.name).join(', '));
+}
+function drJSON(raw) { let s = String(raw || '').replace(/```(json)?/g, ''); const a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a < 0 || b < a) return null; s = s.slice(a, b + 1);
+  try { return JSON.parse(s); } catch (e) { try { return JSON.parse(s.replace(/\/\/[^\n"]*$/gm, '').replace(/,\s*([}\]])/g, '$1')); } catch (e2) { return null; } } }
+
+// ---------------------------------------------------------------- JSON กลาง → โมเดล KenCon (จัดให้เอง)
+function drBuild(J) {
+  const notes = (J.notes || []).map(String).filter(Boolean), fix = [], num = v => (v === null || v === undefined || v === '' || !isFinite(+v)) ? null : +v, r3 = v => Math.round(v * 1000) / 1000;
+  const m = KS.emptyModel(); m.name = String(J.name || 'โมเดลจากแบบ').slice(0, 120); m.colAuto = true; m.seq = 1; const id = () => m.seq++;
+  // ---- ระดับ
+  let L = (J.levels || []).map(l => ({ n: String(l.n || ''), z: num(l.z) })).filter(l => l.z !== null).sort((a, b) => a.z - b.z); L = L.filter((l, i) => !i || l.z - L[i - 1].z > 0.02);
+  const zs = []; (J.beams || []).forEach(b => zs.push(num(b.z))); (J.slabs || []).forEach(s => zs.push(num(s.z)));
+  const addL = z => { if (z === null) return; if (L.some(l => Math.abs(l.z - z) <= 0.12)) return; L.push({ n: `ระดับ ${z >= 0 ? '+' : ''}${z.toFixed(2)}`, z: r3(z) }); L.sort((a, b) => a.z - b.z); fix.push(`เพิ่มระดับ ${z.toFixed(2)} ที่ไม่มีในรายการระดับ`); };
+  zs.forEach(addL); if (L.length < 2) throw new Error('ไม่พบระดับชั้นในแบบ');
+  const snapZ = z => { const l = L.reduce((p, q) => Math.abs(q.z - z) < Math.abs(p.z - z) ? q : p); return l.z; };
+  const snapZc = z => { const l = L.reduce((p, q) => Math.abs(q.z - z) < Math.abs(p.z - z) ? q : p); return Math.abs(l.z - z) <= 0.12 ? l.z : r3(z); };   // ปลายเสาที่ไม่ใช่ระดับชั้น (เช่น เสารับชานพัก) คงค่าเดิม
+  // ---- กริด
+  const uniq = a => [...new Set(a.filter(v => v !== null).map(r3))].sort((p, q) => p - q).filter((v, i, s) => !i || v - s[i - 1] > 0.05);
+  let gx = uniq((J.gridX || []).map(num)), gy = uniq((J.gridY || []).map(num));
+  if (!gx.length) gx = uniq((J.columns || []).map(c => num(c.x))); if (!gy.length) gy = uniq((J.columns || []).map(c => num(c.y)));
+  const snapG = (v, G) => { let b = null; for (const g of G) if (Math.abs(g - v) <= 0.12 && (b === null || Math.abs(g - v) < Math.abs(b - v))) b = g; return b !== null ? b : Math.round(v * 200) / 200; };
+  // พิกัดนอกกริด (คานซอย ขอบพื้น บันได) ที่ AI/แบบอ่านได้ต่างกันเล็กน้อย → รวมกลุ่มค่าใกล้กัน (≤ 8 ซม.) ใช้ค่าเดียว (กริด > เสา > ค่ากลาง)
+  const clus = (vals, G, pri) => { const v = vals.filter(q => q !== null).sort((a, b) => a - b), out = []; let cur = [];
+    const flush = () => { if (!cur.length) return; const g = G.find(q => q >= cur[0] - 0.08 && q <= cur[cur.length - 1] + 0.08), pc = cur.filter(q => pri.has(r3(q))); const rep = g !== undefined ? g : pc.length ? pc[pc.length >> 1] : Math.round(cur[cur.length >> 1] * 200) / 200; out.push([cur[0] - 0.001, cur[cur.length - 1] + 0.001, rep]); cur = []; };
+    for (const q of v) { if (cur.length && q - cur[cur.length - 1] > 0.08) flush(); cur.push(q); } flush(); return out; };
+  const allX = [], allY = []; for (const c of J.columns || []) { allX.push(num(c.x)); allY.push(num(c.y)); } for (const b of J.beams || []) { allX.push(num(b.x1), num(b.x2)); allY.push(num(b.y1), num(b.y2)); } for (const q of [...(J.slabs || []), ...(J.stairs || []), ...(J.roof ? [J.roof] : [])]) { allX.push(num(q.x1), num(q.x2)); allY.push(num(q.y1), num(q.y2)); }
+  const CX = clus(allX, gx, new Set((J.columns || []).map(c => r3(+c.x)))), CY = clus(allY, gy, new Set((J.columns || []).map(c => r3(+c.y))));
+  const pick = (v, C, G) => { for (const [a, b, r] of C) if (v >= a && v <= b) return r; return snapG(v, G); };
+  const X = v => pick(v, CX, gx), Y = v => pick(v, CY, gy);
+  m.grid = { x: gx, y: gy, z: L.map(l => ({ n: l.n || `ระดับ ${l.z}`, z: l.z })) };
+  const sec = (b, h, d) => { b = num(b); h = num(h); if (!b || !h) return d; const r5 = v => Math.max(10, Math.min(150, Math.round(v / 5) * 5)); return `RC ${r5(b)}x${r5(h)}`; };
+  const key = (a, b) => [a, b].map(p => p.map(v => v.toFixed(3)).join(',')).sort().join('|'), seen = new Set();
+  // ---- เสา (แยกทีละชั้น)
+  let nc = 0; for (const c of J.columns || []) { let x = num(c.x), y = num(c.y), z1 = num(c.z1), z2 = num(c.z2); if ([x, y, z1, z2].some(v => v === null)) continue; x = X(x); y = Y(y); z1 = snapZc(z1); z2 = snapZc(z2); if (z1 > z2) [z1, z2] = [z2, z1]; if (z2 - z1 < 0.05) continue;
+    const cuts = [z1, ...L.map(l => l.z).filter(z => z > z1 + 1e-6 && z < z2 - 1e-6), z2];
+    for (let i = 0; i < cuts.length - 1; i++) { const a = [x, y, cuts[i]], b = [x, y, cuts[i + 1]], k = key(a, b); if (seen.has(k)) continue; seen.add(k); m.members.push({ id: id(), kind: 'C', a, b, sec: sec(c.b, c.h, 'RC 20x20') }); nc++; } }
+  // ---- คาน
+  let nb = 0; for (const e of J.beams || []) { const v = [e.x1, e.y1, e.x2, e.y2, e.z].map(num); if (v.some(q => q === null)) continue; const z = snapZ(v[4]), a = [X(v[0]), Y(v[1]), z], b = [X(v[2]), Y(v[3]), z]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.1) continue; const k = key(a, b); if (seen.has(k)) continue; seen.add(k);
+    const o = { id: id(), kind: 'B', a, b, sec: sec(e.b, e.h, 'RC 20x40') }; if (e.wall && KS.WALLS[e.wall]) o.wall = { t: e.wall, h: 'auto', op: e.wall === 'par' ? 0 : 20 }; m.members.push(o); nb++; }
+  // ปลายคานที่ไม่มีอะไรรับ → ต่อเข้าปลายคาน/เสาที่ห่างไม่เกิน 30 ซม. (แบบวาดเยื้องเล็กน้อย)
+  const ends = () => { const P = []; for (const e of m.members) P.push(e.a, e.b); return P; };
+  const onAny = (p, self) => m.members.some(e => { if (e === self) return false; const d = e.b.map((v, i) => v - e.a[i]), L2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]; if (!L2) return false; const t = ((p[0] - e.a[0]) * d[0] + (p[1] - e.a[1]) * d[1] + (p[2] - e.a[2]) * d[2]) / L2; if (t < -1e-6 || t > 1 + 1e-6) return false; return Math.hypot(e.a[0] + t * d[0] - p[0], e.a[1] + t * d[1] - p[1], e.a[2] + t * d[2] - p[2]) < 0.01; });
+  let free = 0; for (const e of m.members.filter(q => q.kind === 'B')) for (const end of ['a', 'b']) { const p = e[end]; if (onAny(p, e)) continue; let best = null; for (const q of ends()) { if (q === p || Math.abs(q[2] - p[2]) > 0.01) continue; const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d > 1e-4 && d <= 0.3 && (!best || d < best.d)) best = { q, d }; }
+    if (best) { e[end] = best.q.slice(); fix.push(`ต่อปลายคาน ${e.sec.replace('RC ', '')} เข้าจุดใกล้ (${best.d.toFixed(2)} ม.)`); } else free++; }
+  if (free) fix.push(`ปลายคานไม่มีเสา/คานรับ ${free} จุด (คิดเป็นคานยื่น) — ตรวจว่าตรงแบบ`);
+  // ---- พื้น
+  let ns = 0; const SL = J.slabs && J.slabs.length ? J.slabs : (J.autoSlabs ? drAutoSlabs(m) : []);
+  for (const s of SL) { const v = [s.x1, s.y1, s.x2, s.y2, s.z].map(num); if (v.some(q => q === null)) continue; const x1 = X(Math.min(v[0], v[2])), x2 = X(Math.max(v[0], v[2])), y1 = Y(Math.min(v[1], v[3])), y2 = Y(Math.max(v[1], v[3])); if (x2 - x1 < 0.3 || y2 - y1 < 0.3) continue;
+    const pc = s.kind === 'pc', o = { id: id(), z: snapZ(v[4]), x1, y1, x2, y2, kind: pc ? 'pc' : 'rc', t: num(s.t) || (pc ? 10 : 10), sdl: num(s.sdl) || 100, ll: num(s.ll) || 150 };
+    if (pc) Object.assign(o, { top: 5, dir: s.dir === 'y' || s.dir === 'x' ? s.dir : (x2 - x1 <= y2 - y1 ? 'x' : 'y') }); else if (s.dir === 'x' || s.dir === 'y') o.dir = s.dir;
+    if (m.slabs.some(q => q.z === o.z && q.x1 < o.x2 - 0.05 && q.x2 > o.x1 + 0.05 && q.y1 < o.y2 - 0.05 && q.y2 > o.y1 + 0.05)) { fix.push(`ตัดพื้นซ้อนทับที่ระดับ ${o.z}`); continue; } m.slabs.push(o); ns++; }
+  // ---- บันได
+  for (const s of J.stairs || []) { const v = [s.x1, s.y1, s.x2, s.y2, s.z1, s.z2].map(num); if (v.some(q => q === null)) continue; const z1 = snapZ(Math.min(v[4], v[5])), z2 = snapZ(Math.max(v[4], v[5])); if (z2 - z1 < 0.5) continue;
+    const dir = s.dir === 'y' ? 'y' : 'x', two = +s.type !== 1, H = z2 - z1, nR = Math.max(2, Math.round(H / 0.175 / (two ? 2 : 1)) * (two ? 2 : 1));
+    const o = { id: id(), type: two ? 5 : 1, x1: X(Math.min(v[0], v[2])), x2: X(Math.max(v[0], v[2])), y1: Y(Math.min(v[1], v[3])), y2: Y(Math.max(v[1], v[3])), z1, z2, dir, riser: Math.round(H / nR * 1000) / 10, tread: 25, t: 15, sdl: 100, ll: 300, lb: 'RC 15x30' };
+    if (two && (s.landingAt === (dir === 'x' ? 'x1' : 'y1'))) o.ru = true; m.stairs.push(o); }
+  // ---- หลังคา
+  const R = J.roof; if (R && R.type) { const v = [R.x1, R.y1, R.x2, R.y2].map(num); if (v.every(q => q !== null)) { const top = L[L.length - 1].z, ty = ['hip', 'gable', 'shed', 'butterfly', 'dutch'].includes(R.type) ? R.type : 'hip';
+    const o = { id: id(), type: ty, x1: X(Math.min(v[0], v[2])), y1: Y(Math.min(v[1], v[3])), x2: X(Math.max(v[0], v[2])), y2: Y(Math.max(v[1], v[3])), z: num(R.z) !== null ? snapZ(num(R.z)) : top, pitch: num(R.pitch) || (ty === 'shed' || ty === 'butterfly' ? 6 : 30),
+      overhang: num(R.overhang) !== null ? num(R.overhang) : 1.0, rake: num(R.rake) || 0, rafterSp: num(R.rafterSp) || (ty === 'shed' ? 3.5 : 1.0), purlinSp: num(R.purlinSp) || (R.roofing === 'metal' ? 1.2 : 0.5), roofing: KS.ROOFING[R.roofing] ? R.roofing : 'cpac',
+      secRafter: ty === 'shed' || ty === 'butterfly' ? 'C-150x50x20x3.2' : 'C-100x50x20x3.2', secRidge: 'C-150x50x20x3.2', secHip: 'C-150x50x20x3.2', secPost: '□100x100x3.2', secPurlin: R.roofing === 'metal' ? 'C-100x50x20x3.2' : 'C-75x45x15x2.3', secFascia: 'C-150x50x20x3.2' };
+    if (R.ridge === 'x' || R.ridge === 'y') o.ridge = R.ridge; if (ty === 'shed') { const rx = o.ridge ? o.ridge === 'x' : (o.x2 - o.x1) >= (o.y2 - o.y1); o.ridge = rx ? 'x' : 'y'; o.flip = R.high === (rx ? 'y1' : 'x1'); }
+    m.roofs.push(o); } }
+  // ---- ฐานราก
+  const F = J.foundation; if (F) { if (F.type === 'spread' || F.type === 'pile') m.found.type = F.type; if (num(F.qa)) m.found.qa = num(F.qa); if (num(F.Df)) m.found.Df = num(F.Df); }
+  return { m, notes, fix, n: { col: nc, beam: nb, slab: ns, stair: m.stairs.length, roof: m.roofs.length, lv: L.length } };
+}
+// พื้นอัตโนมัติ (ใช้กับ DXF ที่ไม่มีข้อมูลพื้น): ช่องสี่เหลี่ยมที่มีคานล้อมครบ 4 ด้าน → พื้นสำเร็จรูป (ไม่ใส่ที่ระดับบนสุด)
+function drAutoSlabs(m) { const out = [], Zs = [...new Set(m.members.filter(e => e.kind === 'B').map(e => e.a[2]))].sort((a, b) => a - b), top = Math.max(...m.grid.z.map(l => l.z));
+  for (const z of Zs) { if (Math.abs(z - top) < 0.02 || z <= Math.min(...m.grid.z.map(l => l.z)) + 0.02) continue; const B = m.members.filter(e => e.kind === 'B' && Math.abs(e.a[2] - z) < 1e-3 && Math.abs(e.b[2] - z) < 1e-3);
+    const xs = [...new Set(B.flatMap(e => [e.a[0], e.b[0]]))].sort((a, b) => a - b), ys = [...new Set(B.flatMap(e => [e.a[1], e.b[1]]))].sort((a, b) => a - b);
+    const cov = (ax, c, lo, hi) => { const seg = B.filter(e => ax === 'x' ? Math.abs(e.a[1] - c) < 1e-3 && Math.abs(e.b[1] - c) < 1e-3 : Math.abs(e.a[0] - c) < 1e-3 && Math.abs(e.b[0] - c) < 1e-3).map(e => ax === 'x' ? [Math.min(e.a[0], e.b[0]), Math.max(e.a[0], e.b[0])] : [Math.min(e.a[1], e.b[1]), Math.max(e.a[1], e.b[1])]).sort((p, q) => p[0] - q[0]); let r = lo; for (const [a, b] of seg) { if (a > r + 1e-3) break; r = Math.max(r, b); } return r >= hi - 1e-3; };
+    // ช่องเล็กสุดที่มีคานล้อมครบ 4 ด้าน และไม่มีคานผ่ากลาง (คานแนวย่อย เช่น ข้างบันได ไม่ทำให้ช่องใหญ่หาย)
+    const inside = (x1, y1, x2, y2) => B.some(e => { const mx = (e.a[0] + e.b[0]) / 2, my = (e.a[1] + e.b[1]) / 2; return mx > x1 + 1e-3 && mx < x2 - 1e-3 && my > y1 + 1e-3 && my < y2 - 1e-3; });
+    const used = new Set(), cell = (i, j) => i + ',' + j;
+    for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) { if (used.has(cell(i, j))) continue; let best = null;
+      for (let k = i + 1; k < xs.length && !best; k++) for (let l = j + 1; l < ys.length; l++) { const x1 = xs[i], x2 = xs[k], y1 = ys[j], y2 = ys[l];
+        if (!(cov('x', y1, x1, x2) && cov('x', y2, x1, x2) && cov('y', x1, y1, y2) && cov('y', x2, y1, y2))) continue; if (inside(x1, y1, x2, y2)) break; best = { k, l, x1, y1, x2, y2 }; break; }
+      if (!best || best.x2 - best.x1 < 0.5 || best.y2 - best.y1 < 0.5) continue; let clash = false; for (let a = i; a < best.k; a++) for (let b = j; b < best.l; b++) if (used.has(cell(a, b))) clash = true; if (clash) continue;
+      for (let a = i; a < best.k; a++) for (let b = j; b < best.l; b++) used.add(cell(a, b)); out.push({ x1: best.x1, y1: best.y1, x2: best.x2, y2: best.y2, z, kind: 'pc', ll: 150 }); } }
+  return out; }
+// โหลดเข้าโปรแกรม + สรุปในแชต
+function drApply(J, src) {
+  const R = drBuild(J); if (!R.n.col && !R.n.beam) throw new Error('ไม่พบเสาหรือคานในแบบ');
+  snapshot(); try { kcNewGen(); } catch (e) { } M = R.m; sel = { t: null, ids: [] }; try { renderViewbar(); } catch (e) { } try { $('#pname').textContent = 'Project: ' + M.name; } catch (e) { } changed();
+  let run = ''; try { runFEM(); run = DES ? (countFails() ? `Run แล้ว: ยังไม่ผ่าน ${countFails()} รายการ (กด "แก้ให้ผ่าน" ได้)` : 'Run แล้ว: ผ่านทุกรายการ') : 'Run ไม่สำเร็จ — โมเดลอาจยังไม่เสถียร ตรวจเสา/คานที่ลอย'; } catch (e) { run = 'Run ไม่สำเร็จ: ' + e.message; }
+  try { V.view = '3d'; renderRibbon(); draw(); } catch (e) { }
+  const n = R.n, lines = [`สร้างโมเดลจากแบบแล้วค่ะ (${src})`, `• ระดับ ${n.lv} ระดับ · เสา ${n.col} ต้น · คาน ${n.beam} ช่วง · พื้น ${n.slab} แผ่น · บันได ${n.stair} · หลังคา ${n.roof}`, '• ' + run];
+  if (R.fix.length) lines.push('สิ่งที่โปรแกรมจัดให้: ' + R.fix.slice(0, 8).join(' · ') + (R.fix.length > 8 ? ` · …อีก ${R.fix.length - 8}` : ''));
+  if (R.notes.length) lines.push('⚠ ส่วนที่ควรตรวจ: ' + R.notes.slice(0, 10).join(' · ') + (R.notes.length > 10 ? ` · …อีก ${R.notes.length - 10}` : ''));
+  lines.push('ตรวจกับแบบแล้วแก้ส่วนที่ไม่ตรงได้เลยค่ะ ถ้าไม่ต้องการ กด Ctrl+Z เพื่อย้อนกลับเป็นโมเดลเดิม');
+  tiaReply(lines.join('\n')); return R;
+}
+
+// ---------------------------------------------------------------- DXF (อ่านในเครื่อง)
+function dxfParse(txt) {
+  const L = txt.split(/\r?\n/), P = []; for (let i = 0; i + 1 < L.length; i += 2) P.push([+L[i].trim(), L[i + 1].replace(/\s+$/, '')]);
+  const ent = [], blocks = {}; let units = 0, i = 0, sect = '', blk = null;
+  const rd = () => { const t = P[i][1].trim(), o = { t, layer: '0', pts: [] }; i++; let cx = null; const xs = [], ys = [], bul = [];
+    while (i < P.length && P[i][0] !== 0) { const [c, v] = P[i]; if (c === 8) o.layer = v.trim(); else if (c === 10) { cx = +v; xs.push(+v); } else if (c === 20) ys.push(+v); else if (c === 11) o.x2 = +v; else if (c === 21) o.y2 = +v;
+      else if (c === 1) o.text = (o.text || '') + v; else if (c === 3) o.text = (o.text || '') + v; else if (c === 40) o.r = +v; else if (c === 70) o.flag = +v; else if (c === 2) o.name = v.trim(); else if (c === 41) o.sx = +v; else if (c === 42) o.sy = +v; else if (c === 50) o.rot = +v; else if (c === 9 && t === 'SECTION') { } i++; }
+    for (let k = 0; k < Math.min(xs.length, ys.length); k++) o.pts.push([xs[k], ys[k]]); return o; };
+  while (i < P.length) { const [c, v] = P[i];
+    if (c === 0 && v === 'SECTION') { i++; sect = P[i] ? P[i][1].trim() : ''; i++; continue; }
+    if (c === 0 && v === 'ENDSEC') { sect = ''; i++; continue; }
+    if (sect === 'HEADER' && c === 9 && v.trim() === '$INSUNITS') { units = +P[i + 1][1]; i += 2; continue; }
+    if (c === 0 && (sect === 'ENTITIES' || sect === 'BLOCKS')) {
+      if (v === 'BLOCK') { const o = rd(); blk = { name: o.name, base: o.pts[0] || [0, 0], ent: [] }; blocks[blk.name] = blk; continue; }
+      if (v === 'ENDBLK') { blk = null; i++; while (i < P.length && P[i][0] !== 0) i++; continue; }
+      if (v === 'POLYLINE') { const o = rd(); o.t = 'LWPOLYLINE'; o.pts = []; while (i < P.length && P[i][1] === 'VERTEX') { const q = rd(); if (q.pts[0]) o.pts.push(q.pts[0]); } if (i < P.length && P[i][1] === 'SEQEND') rd(); (blk ? blk.ent : ent).push(o); continue; }
+      if (['LINE', 'LWPOLYLINE', 'TEXT', 'MTEXT', 'INSERT', 'CIRCLE', 'ATTRIB'].includes(v)) { const o = rd(); if (o.t === 'LINE' && o.pts[0]) o.pts.push([o.x2, o.y2]); (blk ? blk.ent : ent).push(o); continue; }
+    }
+    i++; }
+  // INSERT → แตกบล็อกเป็นชิ้นจริง (ย้าย/หมุน/สเกล) · บล็อกซ้อนได้ 4 ชั้น
+  const out = []; const exp = (e, T, layer, d) => { if (e.t === 'INSERT') { const b = blocks[e.name]; if (!b || d > 4) return; const sx = e.sx || 1, sy = e.sy || 1, a = (e.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), ip = e.pts[0] || [0, 0];
+      const T2 = p => { const x = (p[0] - b.base[0]) * sx, y = (p[1] - b.base[1]) * sy; return T([ip[0] + x * ca - y * sa, ip[1] + x * sa + y * ca]); }; for (const q of b.ent) exp(q, T2, e.layer === '0' ? layer : e.layer, d + 1); return; }
+    const o = Object.assign({}, e, { pts: e.pts.map(T), layer: e.layer === '0' && layer ? layer : e.layer }); if (e.t === 'CIRCLE' && e.r) { const c0 = T(e.pts[0]), c1 = T([e.pts[0][0] + e.r, e.pts[0][1]]); o.r = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]); } out.push(o); };
+  for (const e of ent) exp(e, p => p, null, 0);
+  return { ent: out, units }; }
+const DXF_LAYER = { grid: /grid|axis|^ax|center|cent|^cl$|[-_ ]cl\b|^cl[-_ ]|แกน|กริด/i, col: /colu|^col|[-_ ]col|เสา|pillar|^c$|^c[-_]/i, beam: /beam|คาน|girder|^b$|^b[-_]|^gb|^rb/i, dim: /dim|ระยะ/i };
+function dxfClass(layer) { if (DXF_LAYER.dim.test(layer)) return 'dim'; if (DXF_LAYER.grid.test(layer)) return 'grid'; if (DXF_LAYER.col.test(layer) && !/colou?r/i.test(layer)) return 'col'; if (DXF_LAYER.beam.test(layer)) return 'beam'; return ''; }
+function dxfClean(s) { return String(s || '').replace(/\\[A-Za-z][^;]*;/g, '').replace(/\\P/g, ' ').replace(/[{}]/g, '').replace(/%%c/gi, 'Ø').replace(/%%p/gi, '±').replace(/%%d/gi, '°').trim(); }
+async function drDXF(files) {
+  TIA.busy = true; tiaRender(); let D;
+  try { const txt = await files[0].text(); D = dxfParse(txt); } finally { TIA.busy = false; tiaRender(); }
+  if (files.length > 1) tiaReply('ใช้ไฟล์ DXF แรกค่ะ (' + files[0].name + ') — ถ้าแบบแต่ละชั้นแยกไฟล์ ให้รวมไว้ในไฟล์เดียว');
+  const J = dxfToJ(D); drApply(J, 'DXF ' + files[0].name);
+}
+function dxfToJ(D) {
+  const notes = [], E = D.ent;
+  // หน่วย → เมตร
+  let k = { 4: 0.001, 5: 0.01, 6: 1, 1: 0.0254, 2: 0.3048 }[D.units] || 0;
+  const rects = E.filter(e => dxfClass(e.layer) === 'col' && e.t === 'LWPOLYLINE' && e.pts.length >= 4).map(e => { const xs = e.pts.map(p => p[0]), ys = e.pts.map(p => p[1]); return Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); }).filter(v => v > 0).sort((a, b) => a - b);
+  if (!k) { const med = rects.length ? rects[rects.length >> 1] : 0; if (med) k = med >= 50 ? 0.001 : med >= 5 ? 0.01 : 1; else { const xs = E.flatMap(e => e.pts.map(p => p[0])), span = Math.max(...xs) - Math.min(...xs); k = span > 2000 ? 0.001 : span > 200 ? 0.01 : 1; } notes.push(`ไฟล์ไม่ระบุหน่วย — เดาเป็น ${k === 0.001 ? 'มม.' : k === 0.01 ? 'ซม.' : 'ม.'}`); }
+  const S = p => [p[0] * k, p[1] * k];
+  const G = [], C = [], B = [], T = [];
+  for (const e of E) { const cl = dxfClass(e.layer), pts = e.pts.map(S);
+    if (e.t === 'TEXT' || e.t === 'MTEXT' || e.t === 'ATTRIB') { if (pts[0] && e.text) T.push({ p: pts[0], s: dxfClean(e.text) }); continue; }
+    if (cl === 'grid' && (e.t === 'LINE' || e.t === 'LWPOLYLINE')) for (let q = 0; q + 1 < pts.length; q++) G.push([pts[q], pts[q + 1]]);
+    if (cl === 'col') { if (e.t === 'LWPOLYLINE' && pts.length >= 4) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), b = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys); if (b >= 0.1 && h >= 0.1 && b <= 1.5 && h <= 1.5) C.push({ x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2, b, h }); }
+      else if (e.t === 'CIRCLE' && e.r) { const r = e.r * 1; if (r >= 0.05 && r <= 0.75) C.push({ x: pts[0][0], y: pts[0][1], b: 2 * r, h: 2 * r }); } }
+    if (cl === 'beam' && (e.t === 'LINE' || e.t === 'LWPOLYLINE')) { const pp = pts.slice(); if (e.t === 'LWPOLYLINE' && (e.flag & 1) && pp.length > 2) pp.push(pp[0]); for (let q = 0; q + 1 < pp.length; q++) if (Math.hypot(pp[q + 1][0] - pp[q][0], pp[q + 1][1] - pp[q][1]) > 0.05) B.push([pp[q], pp[q + 1]]); } }
+  // เสาซ้ำ (ทั้งเส้นขอบและ hatch) → รวม
+  const C2 = []; for (const c of C) { const o = C2.find(q => Math.hypot(q.x - c.x, q.y - c.y) < 0.05); if (o) { o.b = Math.max(o.b, c.b); o.h = Math.max(o.h, c.h); } else C2.push(Object.assign({}, c)); }
+  if (!C2.length && !B.length) throw new Error('ไม่พบเส้นใน Layer ของเสาหรือคาน — ตั้งชื่อ Layer ให้มีคำว่า COL/เสา และ BEAM/คาน (และ GRID/แกน สำหรับเส้นกริด)');
+  // ---- แยกแปลนแต่ละชั้นที่วาดไว้ในไฟล์เดียว (กลุ่มชิ้นที่อยู่ห่างกัน > 3 ม.)
+  const items = [...C2.map(c => ({ k: 'c', o: c, bb: [c.x - c.b / 2, c.y - c.h / 2, c.x + c.b / 2, c.y + c.h / 2] })), ...B.map(l => ({ k: 'b', o: l, bb: [Math.min(l[0][0], l[1][0]), Math.min(l[0][1], l[1][1]), Math.max(l[0][0], l[1][0]), Math.max(l[0][1], l[1][1])] })), ...G.map(l => ({ k: 'g', o: l, bb: [Math.min(l[0][0], l[1][0]), Math.min(l[0][1], l[1][1]), Math.max(l[0][0], l[1][0]), Math.max(l[0][1], l[1][1])] }))];
+  const par = items.map((_, i) => i), f = i => par[i] === i ? i : (par[i] = f(par[i])), gap = 3;
+  const ov = (a, b) => a[0] - gap <= b[2] && b[0] - gap <= a[2] && a[1] - gap <= b[3] && b[1] - gap <= a[3];
+  const sm = items.filter(it => it.k !== 'g'); for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) { if (items[i].k === 'g' && items[j].k === 'g') continue; if (f(i) !== f(j) && ov(items[i].bb, items[j].bb)) par[f(i)] = f(j); }
+  const grp = {}; items.forEach((it, i) => { (grp[f(i)] = grp[f(i)] || []).push(it); });
+  let plans = Object.values(grp).filter(g => g.some(it => it.k !== 'g') && (g.filter(it => it.k === 'c').length >= 2 || g.filter(it => it.k === 'b').length >= 3)).map(g => { const bb = [1e9, 1e9, -1e9, -1e9]; for (const it of g) { bb[0] = Math.min(bb[0], it.bb[0]); bb[1] = Math.min(bb[1], it.bb[1]); bb[2] = Math.max(bb[2], it.bb[2]); bb[3] = Math.max(bb[3], it.bb[3]); } return { g, bb }; });
+  if (!plans.length) throw new Error('ไม่พบแปลนเสา/คานในไฟล์');
+  // ชื่อแปลน: ข้อความ "แปลน…/PLAN…" ที่อยู่ใต้หรือในกรอบแปลน
+  for (const p of plans) { const c = T.filter(t => /แปลน|plan|ชั้น|floor|ฐานราก|found|หลังคา|อะเส|roof/i.test(t.s) && t.p[0] >= p.bb[0] - 2 && t.p[0] <= p.bb[2] + 2 && t.p[1] >= p.bb[1] - 6 && t.p[1] <= p.bb[3] + 1).sort((a, b) => a.p[1] - b.p[1]); p.title = c.length ? c[0].s : ''; }
+  // ระดับของแต่ละแปลน
+  const lvOf = s => { const m = String(s).match(/([+\-±])\s*(\d+\.\d{2})/); if (m) return (m[1] === '-' ? -1 : 1) * +m[2]; return null; };
+  const rank = s => /ฐานราก|found|footing/i.test(s) ? 0 : /หลังคา|อะเส|roof/i.test(s) ? 99 : (() => { const m = String(s).match(/ชั้น\s*(\d+)|(\d+)\s*(st|nd|rd|th)?\s*floor|floor\s*(\d+)/i); return m ? +(m[1] || m[2] || m[4]) : 50; })();
+  plans.sort((a, b) => rank(a.title) - rank(b.title) || (lvOf(a.title) ?? 0) - (lvOf(b.title) ?? 0) || a.bb[0] - b.bb[0]);
+  let z = null; const hasF = plans.length > 1 && rank(plans[0].title) === 0; const levels = [];
+  plans.forEach((p, i) => { let zz = lvOf(p.title); if (zz === null) { zz = i === 0 ? (hasF ? -1.0 : 0) : (z !== null ? z + (hasF && i === 1 ? 1.0 : 3.0) : 0); notes.push(`แปลน "${p.title || 'ไม่มีชื่อ'}" ไม่ระบุระดับ — ตั้งเป็น ${zz.toFixed(2)} ม. (แก้ใน Grid/ระดับ)`); }
+    if (z !== null && zz <= z + 0.1) zz = z + 3.0; p.z = zz; z = zz; levels.push({ n: p.title ? p.title.replace(/^แปลน\s*/, '').slice(0, 40) : `ระดับ ${zz.toFixed(2)}`, z: zz }); });
+  if (!hasF) { const zf = plans[0].z - 1.2; levels.unshift({ n: 'หลังฐานราก', z: zf }); notes.push(`ไม่มีแปลนฐานราก — ตั้งหลังฐานรากที่ ${zf.toFixed(2)} ม. และให้เสาชั้นแรกลงถึงฐานราก`); }
+  // ---- แต่ละแปลน: จุดอ้างอิงกริด → พิกัด · คานเส้นคู่ → แกนคาน · ต่อปลายเข้าเสา
+  const Jc = [], Jb = []; let gxAll = null, gyAll = null;
+  plans.forEach((p, pi) => {
+    const gv = p.g.filter(it => it.k === 'g').map(it => it.o), vx = [], hy = [];
+    for (const l of gv) { const dx = l[1][0] - l[0][0], dy = l[1][1] - l[0][1], len = Math.hypot(dx, dy); if (len < 1) continue; if (Math.abs(dx) / len < 0.02) vx.push((l[0][0] + l[1][0]) / 2); else if (Math.abs(dy) / len < 0.02) hy.push((l[0][1] + l[1][1]) / 2); }
+    const cols = p.g.filter(it => it.k === 'c').map(it => it.o), u = a => [...a].sort((q, w) => q - w).filter((v, i, s) => !i || v - s[i - 1] > 0.05);
+    const ox = vx.length ? Math.min(...vx) : cols.length ? Math.min(...cols.map(c => c.x)) : p.bb[0], oy = hy.length ? Math.min(...hy) : cols.length ? Math.min(...cols.map(c => c.y)) : p.bb[1];
+    if (!vx.length || !hy.length) notes.push(`แปลน "${p.title || pi + 1}" ไม่พบเส้นกริด — ใช้เสาซ้าย-ล่างสุดเป็นจุดอ้างอิง (ตรวจว่าแต่ละชั้นตรงกัน)`);
+    const gx = u(vx.map(v => +(v - ox).toFixed(3))), gy = u(hy.map(v => +(v - oy).toFixed(3))); if (gx.length > (gxAll || []).length) gxAll = gx; if (gy.length > (gyAll || []).length) gyAll = gy;
+    const tr = q => [+(q[0] - ox).toFixed(3), +(q[1] - oy).toFixed(3)];
+    const zTop = p.z, zBot = pi ? plans[pi - 1].z : levels[0].z, isF = hasF && pi === 0;
+    const cc = cols.map(c => { const q = tr([c.x, c.y]); return { x: q[0], y: q[1], b: c.b, h: c.h }; });
+    if (!isF) for (const c of cc) Jc.push({ x: c.x, y: c.y, z1: zBot, z2: zTop, b: Math.round(c.b * 100), h: Math.round(c.h * 100) });
+    // คาน: จับคู่เส้นขนานห่าง 10–60 ซม. ที่ซ้อนกัน → แกนกลาง + ความกว้าง
+    const ls = p.g.filter(it => it.k === 'b').map(it => it.o.map(tr)), used = new Set(), cl = [];
+    const dirOf = l => { const dx = l[1][0] - l[0][0], dy = l[1][1] - l[0][1], n = Math.hypot(dx, dy); return [dx / n, dy / n, n]; };
+    for (let i = 0; i < ls.length; i++) { if (used.has(i)) continue; const a = ls[i], [ux, uy, la] = dirOf(a); let best = null;
+      for (let j = 0; j < ls.length; j++) { if (j === i || used.has(j)) continue; const b = ls[j], [vx2, vy2] = dirOf(b); if (Math.abs(ux * vy2 - uy * vx2) > 0.02) continue;
+        const d = Math.abs((b[0][0] - a[0][0]) * -uy + (b[0][1] - a[0][1]) * ux); if (d < 0.08 || d > 0.62) continue; const pr = q => (q[0] - a[0][0]) * ux + (q[1] - a[0][1]) * uy, s0 = Math.min(pr(b[0]), pr(b[1])), s1 = Math.max(pr(b[0]), pr(b[1])), o = Math.min(la, s1) - Math.max(0, s0);
+        if (o < 0.5 * Math.min(la, s1 - s0)) continue; if (!best || d < best.d) best = { j, d, s0, s1 }; }
+      if (best) { used.add(i); used.add(best.j); const b = ls[best.j], sg = Math.sign((b[0][0] - a[0][0]) * -uy + (b[0][1] - a[0][1]) * ux), h = best.d / 2 * sg, s0 = Math.min(0, best.s0), s1 = Math.max(la, best.s1);
+        cl.push({ a: [a[0][0] + ux * s0 - uy * h, a[0][1] + uy * s0 + ux * h], b: [a[0][0] + ux * s1 - uy * h, a[0][1] + uy * s1 + ux * h], w: Math.round(best.d * 20) * 5 }); }
+    }
+    for (let i = 0; i < ls.length; i++) if (!used.has(i) && dirOf(ls[i])[2] > 0.4) cl.push({ a: ls[i][0], b: ls[i][1], w: 0 });
+    // รวมแกนคานแนวเดียวกันที่ขาดช่วงที่เสา (≤ 0.6 ม.)
+    const seg = cl.map(s => Object.assign({}, s)); let merged = true;
+    while (merged) { merged = false; for (let i = 0; i < seg.length && !merged; i++) for (let j = i + 1; j < seg.length && !merged; j++) { const A = seg[i], Bq = seg[j], [ux, uy, la] = dirOf([A.a, A.b]), [vx2, vy2] = dirOf([Bq.a, Bq.b]); if (Math.abs(ux * vy2 - uy * vx2) > 0.02) continue;
+        if (Math.abs((Bq.a[0] - A.a[0]) * -uy + (Bq.a[1] - A.a[1]) * ux) > 0.06) continue; const pr = q => (q[0] - A.a[0]) * ux + (q[1] - A.a[1]) * uy, s0 = Math.min(pr(Bq.a), pr(Bq.b)), s1 = Math.max(pr(Bq.a), pr(Bq.b)); if (s0 > la + 0.6 || s1 < -0.6) continue;
+        const lo = Math.min(0, s0), hi = Math.max(la, s1); seg[i] = { a: [A.a[0] + ux * lo, A.a[1] + uy * lo], b: [A.a[0] + ux * hi, A.a[1] + uy * hi], w: Math.max(A.w, Bq.w) }; seg.splice(j, 1); merged = true; } }
+    // ยืดปลายเข้าเสา (ห่างไม่เกิน 0.45 ม. ตามแนวคาน) และตัดช่วงที่เสา/คานตัดกัน
+    const stops = (s, [ux, uy, la]) => { const st = [0, la]; for (const c of cc) { const t = (c.x - s.a[0]) * ux + (c.y - s.a[1]) * uy, off = Math.abs((c.x - s.a[0]) * -uy + (c.y - s.a[1]) * ux); if (off < Math.max(c.b, c.h) / 2 + 0.03 && t > -0.45 && t < la + 0.45) st.push(t); }
+      for (const o of seg) { if (o === s) continue; const [vx2, vy2] = dirOf([o.a, o.b]), den = ux * vy2 - uy * vx2; if (Math.abs(den) < 0.02) continue; const wx = o.a[0] - s.a[0], wy = o.a[1] - s.a[1], t = (wx * vy2 - wy * vx2) / den, r = (wx * uy - wy * ux) / den, lo2 = dirOf([o.a, o.b])[2]; if (r > -0.45 && r < lo2 + 0.45 && t > -0.45 && t < la + 0.45) st.push(t); }
+      return [...new Set(st.map(v => +v.toFixed(3)))].sort((p, q) => p - q).filter((v, i, a) => !i || v - a[i - 1] > 0.1); };
+    for (const s of seg) { const d = dirOf([s.a, s.b]), st = stops(s, d), [ux, uy] = d, pt = t => [+(s.a[0] + ux * t).toFixed(3), +(s.a[1] + uy * t).toFixed(3)], lo = st[0], hi = st[st.length - 1];
+      for (let q = 0; q + 1 < st.length; q++) { const a = pt(st[q]), b = pt(st[q + 1]); if (st[q + 1] - st[q] < 0.3 && (q === 0 || q === st.length - 2)) continue; Jb.push({ x1: a[0], y1: a[1], x2: b[0], y2: b[1], z: zTop, b: s.w || 20, h: 40, _p: pi }); } }
+    // ข้อความ B1 20x40 / C1 20x20 ใกล้ชิ้น → ขนาดและเบอร์
+    for (const t of T) { if (t.p[0] < p.bb[0] - 1 || t.p[0] > p.bb[2] + 1 || t.p[1] < p.bb[1] - 1 || t.p[1] > p.bb[3] + 1) continue; const q = tr(t.p), mk = t.s.match(/\b((?:[GR]?B|BX?|RB|GB)\d*[A-Z]?)\b/i), dm = t.s.match(/(\d{2,3})\s*[xX×]\s*(\d{2,3})/);
+      if (mk && /^b|^gb|^rb/i.test(mk[1])) { let best = null; for (const b of Jb) { if (b._p !== pi) continue; const dx = b.x2 - b.x1, dy = b.y2 - b.y1, L2 = dx * dx + dy * dy, tt = Math.max(0, Math.min(1, ((q[0] - b.x1) * dx + (q[1] - b.y1) * dy) / L2)), d = Math.hypot(b.x1 + tt * dx - q[0], b.y1 + tt * dy - q[1]); if (d < 0.9 && (!best || d < best.d)) best = { b, d }; }
+        if (best) { best.b.mark = mk[1].toUpperCase(); if (dm) { best.b.b = +dm[1]; best.b.h = +dm[2]; } } } }
+  });
+  // เบอร์คานที่มีขนาดในตาราง (ข้อความ "B1 20x40" ที่ใดก็ได้) → ทุกคานเบอร์นั้น
+  const SZ = {}; for (const t of T) { const mm = t.s.match(/^\s*((?:[GR]?B|BX?|RB|GB)\d*[A-Z]?)\s*[:=\-]?\s*(\d{2,3})\s*[xX×]\s*(\d{2,3})/i); if (mm) SZ[mm[1].toUpperCase()] = [+mm[2], +mm[3]]; }
+  for (const b of Jb) if (b.mark && SZ[b.mark]) { b.b = SZ[b.mark][0]; b.h = SZ[b.mark][1]; }
+  const noSz = Jb.filter(b => !b.mark || !SZ[b.mark]).length; if (noSz) notes.push(`คาน ${noSz} ช่วงไม่พบขนาดในแบบ — ใช้ความกว้างจากเส้นคู่ ลึก 40 ซม.`);
+  notes.push('ไฟล์ DXF ไม่มีข้อมูลพื้น/ผนัง/บันได/หลังคา — ใส่พื้นสำเร็จรูปให้ทุกช่องที่มีคานล้อมครบ (ยกเว้นระดับบนสุด) ส่วนผนัง บันได หลังคา ให้เพิ่มเอง');
+  return { name: 'โมเดลจาก DXF', levels, gridX: gxAll || [], gridY: gyAll || [], columns: Jc, beams: Jb.map(b => { const o = Object.assign({}, b); delete o._p; return o; }), autoSlabs: true, notes };
+}
 
 // KenCon Structure 3D – pro-style Design Summary, torsion & slender checks, viewport result bar, progressive collapse player
 'use strict';
@@ -7744,14 +8034,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 294</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 295</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 294 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 295 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -8035,7 +8325,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 294;
+const KC_VER = 295;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
