@@ -8039,14 +8039,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 299</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 300</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 299 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 300 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -8528,8 +8528,8 @@ const BC_CSS = `#bcut{position:fixed;inset:0;z-index:90;background:#7b8189;overf
 #bcut .bbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0f172a;color:#fff}#bcut .bbar .sp{flex:1}#bcut .bbar select{padding:3px 6px}
 .bcpg{width:420mm;height:297mm;margin:12px auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35);padding:8mm;box-sizing:border-box;display:flex;flex-direction:column;page-break-after:always;overflow:hidden}
 .bcbd{flex:1;display:grid;grid-template-columns:1.05fr 1.15fr 1.1fr;gap:6mm;border:1.5px solid #111;padding:5mm;min-height:0}.bcbd.wide{grid-template-columns:1.5fr 1.1fr}
-.bcbd .col{display:flex;flex-direction:column;gap:3mm;min-height:0;overflow:hidden}.bcbd h4{margin:0;font:700 13px sans-serif;border-bottom:1.5px solid #111;display:inline-block;padding-right:20px}
-.bct{width:100%;border-collapse:collapse;font:10px sans-serif}.bct th,.bct td{border:1px solid #333;padding:2px 4px;text-align:right}.bct th{background:#f1f5f9;text-align:center;font-weight:600}.bct th.bth{background:#fff;font:700 13px monospace;padding:5px}.bct th.bth small{font:400 10px sans-serif}.bct td.c{text-align:center}.bct td.l{text-align:left}.bct tr.tot td{background:#f8fafc;font-weight:700}
+.bcbd .col{display:flex;flex-direction:column;gap:3mm;min-height:0;overflow:hidden}.bcbd .col>*{flex-shrink:0}.bcbd h4{margin:0;font:700 13px sans-serif;border-bottom:1.5px solid #111;display:inline-block;padding-right:20px}
+.bct{width:100%;border-collapse:collapse;font:10px sans-serif}.bct th,.bct td{border:1px solid #333;padding:1px 4px;text-align:right}.bct th{background:#f1f5f9;text-align:center;font-weight:600}.bct th.bth{background:#fff;font:700 13px monospace;padding:5px}.bct th.bth small{font:400 10px sans-serif}.bct td.c{text-align:center}.bct td.l{text-align:left}.bct tr.tot td{background:#f8fafc;font-weight:700}
 .bcn{display:inline-block;width:20px;height:20px;line-height:18px;border:1.6px solid;border-radius:50%;font-weight:700;text-align:center}
 .bcleg{font:10px sans-serif;line-height:1.6}.bcleg div{display:flex;align-items:center;gap:6px}.bcleg i{display:inline-block;width:34px;height:3px}
 .bctb{display:grid;grid-template-columns:1.5fr 1.4fr 1.4fr 1.6fr 1fr;border:1.5px solid #111;border-top:0;font:10px sans-serif}.bctb>div{padding:3px 6px;border-right:1px solid #111}.bctb>div:last-child{border-right:0}.bctb b{font-size:12px}.bctb .lg{display:flex;align-items:center;gap:6px}.bctb .lg svg{width:30px;height:30px}
@@ -8549,15 +8549,31 @@ function bcSplit(S) {   // ตารางยาว → แผ่นต่อ (2
     for (let i = BC_ROWS1; i < R.length; i += 2 * BC_ROWS2) { const a = R.slice(i, i + BC_ROWS2), b = R.slice(i + BC_ROWS2, i + 2 * BC_ROWS2);
       out.push(Object.assign({}, s, { cont: true, body2: [a, b].filter(x => x.length).map(x => bcBarTable(s.title + ' (ต่อ)', `แถว ${R.indexOf(x[0]) + 1}–${R.indexOf(x[x.length - 1]) + 1}`, x, R)) })); } }
   return out; }
+// v300: แบ่งแผ่นตามความสูงจริง (วัดใน DOM) — ตารางล้นค่อยต่อแผ่นใหม่ ไม่ตัดที่จำนวนแถวตายตัว
+function bcSplitDom(S, host) {
+  const pr = document.createElement('div'); pr.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden'; host.appendChild(pr);
+  const over = s => { pr.innerHTML = bcPage(s, 1, 1); const b = pr.querySelector('.bcbd'); return b.scrollHeight > b.clientHeight + 2 || [...b.querySelectorAll('.col')].some(c => c.scrollHeight > c.clientHeight + 2); };
+  const head = (s, n, R) => Object.assign({}, s, { bars: bcBarTable(s.title, n < R.length ? s.sub + ` · แถว 1–${n} จาก ${R.length} (ต่อแผ่นถัดไป)` : s.sub, R.slice(0, n), R) });
+  const cont = (s, parts, R) => Object.assign({}, s, { cont: true, body2: parts.map(x => bcBarTable(s.title + ' (ต่อ)', `แถว ${R.indexOf(x[0]) + 1}–${R.indexOf(x[x.length - 1]) + 1}`, x, R)) });
+  const out = [];
+  try { for (const s of S) { const R = s.rows; if (!over(s)) { out.push(s); continue; }
+      let n = R.length - 1; while (n > 1 && over(head(s, n, R))) n--;
+      const withL = m => Object.assign(head(s, n, R), { barsL: bcBarTable(s.title + ' (ต่อ)', `แถว ${n + 1}–${n + m}` + (n + m < R.length ? ' (ต่อแผ่นถัดไป)' : ''), R.slice(n, n + m), R) });   // ใช้ที่ว่างใต้รูปในแผ่นเดียวกันก่อน
+      let mL = R.length - n; while (mL > 0 && over(withL(mL))) mL--; const H0 = mL > 0 ? withL(mL) : head(s, n, R); if (mL > 0) H0.bars = bcBarTable(s.title, s.sub + (n + mL < R.length ? ` · แถว 1–${n} (ต่อใต้รูปและแผ่นถัดไป)` : ` · แถว 1–${n} (ต่อตารางด้านซ้าย)`), R.slice(0, n), R); out.push(H0);
+      let i = n + Math.max(0, mL); while (i < R.length) { let m = Math.min(40, R.length - i); const fit = k => !over(cont(s, [R.slice(i, i + k)], R)); while (m > 1 && !fit(m)) m--;
+        const a = R.slice(i, i + m), j = i + m; let m2 = Math.min(40, R.length - j); while (m2 > 0 && over(cont(s, [a, R.slice(j, j + m2)], R))) m2--;
+        out.push(cont(s, m2 > 0 ? [a, R.slice(j, j + m2)] : [a], R)); i = j + Math.max(0, m2); } } }
+  finally { pr.remove(); }
+  return out; }
 function bcPage(s, no, tot) {
-  const Pj = M.project || {}, body = s.cont ? `<div class="bcbd wide" style="grid-template-columns:1fr 1fr">${s.body2.map(t => `<div class="col">${t}</div>`).join('')}</div>` : s.wide ? `<div class="bcbd wide"><div class="col"><h4>${s.grp === 'บันได' ? 'รายละเอียด' : 'ELEVATION'}</h4>${s.plan}${s.sec ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-items:start"><div>${s.sec}</div><div>${s.iso ? `<h4>ISOMETRIC</h4>${s.iso}` : ''}</div></div>` : ''}${s.legend}</div><div class="col">${s.bars}${s.qty}</div></div>`
-    : `<div class="bcbd"><div class="col">${s.plan}${s.sec}${s.legend}</div><div class="col" style="justify-content:center">${s.iso ? s.iso + '<div style="text-align:center;font:700 11px sans-serif">ISOMETRIC</div>' : ''}</div><div class="col">${s.bars}${s.qty}</div></div>`;
+  const Pj = M.project || {}, body = s.cont ? `<div class="bcbd wide" style="grid-template-columns:1fr 1fr">${s.body2.map(t => `<div class="col">${t}</div>`).join('')}</div>` : s.wide ? `<div class="bcbd wide"><div class="col"><h4>${s.grp === 'บันได' ? 'รายละเอียด' : 'ELEVATION'}</h4>${s.plan}${s.sec ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-items:start"><div>${s.sec}</div><div>${s.iso ? `<h4>ISOMETRIC</h4>${s.iso}` : ''}</div></div>` : ''}${s.legend}${s.barsL || ''}</div><div class="col">${s.bars}${s.qty}</div></div>`
+    : `<div class="bcbd"><div class="col">${s.plan}${s.sec}${s.legend}${s.barsL || ''}</div><div class="col" style="justify-content:center">${s.iso ? s.iso + '<div style="text-align:center;font:700 11px sans-serif">ISOMETRIC</div>' : ''}</div><div class="col">${s.bars}${s.qty}</div></div>`;
   return `<div class="bcpg">${body}<div class="bctb"><div class="lg">${typeof LOGO_SVG !== 'undefined' ? LOGO_SVG : ''}<div><b>${esc(Pj.office || 'KenCon Structure 3D')}</b><br>${esc(Pj.officeSub || 'ปูนหล่อ เคนก็หล่อ')}</div></div><div>โครงการ<br><b>${esc(M.name || '')}</b></div><div>เจ้าของ ${esc(Pj.owner || '-')}<br>สถานที่ ${esc(Pj.loc || '-')}</div><div>BAR CUTTING DRAWING<br><b>${esc(s.title)}</b></div><div>มาตราส่วน ${s.sc} (โดยประมาณ)<br>แผ่นที่ <b>BC-${String(no).padStart(2, '0')}</b> / ${tot}<br>${esc(Pj.date || new Date().toLocaleDateString('th-TH'))}</div></div></div>`; }
 function openBarCut(only) {
   if (!A) runFEM(); if (!DES) { toast('ต้อง Run ก่อน', 1); return; }
-  let S; try { S = bcSplit(bcSheets(only || '')); } catch (e) { console.error(e); toast('สร้างแบบบาร์คัตไม่สำเร็จ: ' + e.message, 1); return; } if (!S.length) { toast('ไม่มีชิ้นส่วนที่มีเหล็กเสริมให้แสดง', 1); return; }
   let ov = document.getElementById('bcut'); if (!ov) { ov = document.createElement('div'); ov.id = 'bcut'; document.body.appendChild(ov); }
   if (!document.getElementById('bcCss')) { const st = document.createElement('style'); st.id = 'bcCss'; st.textContent = BC_CSS; document.head.appendChild(st); }
+  let S; try { S = bcSplitDom(bcSheets(only || ''), ov); } catch (e) { console.error(e); ov.remove(); toast('สร้างแบบบาร์คัตไม่สำเร็จ: ' + e.message, 1); return; } if (!S.length) { ov.remove(); toast('ไม่มีชิ้นส่วนที่มีเหล็กเสริมให้แสดง', 1); return; }
   const kg = S.filter(s => !s.cont).reduce((t, s) => t + s.rows.reduce((u, x) => u + x.kg, 0), 0);
   ov.innerHTML = `<div class="bbar"><b>🧾 แบบบาร์คัตเหล็ก A3 (${S.length} แผ่น · เหล็กรวม ${bcF(kg)} กก.)</b><select id="bcOnly"><option value="">ทั้งหมด</option><option value="found">ฐานราก</option><option value="col">เสา</option><option value="beam">คาน</option><option value="slab">พื้น</option><option value="stair">บันได</option></select><span class="sp"></span><button class="btn pri" id="bcPrint">🖨 พิมพ์ / บันทึก PDF (A3 แนวนอน)</button><button class="btn" id="bcX">✕ ปิด</button></div>${S.map((s, i) => bcPage(s, i + 1, S.length)).join('')}`;
   ov.querySelector('#bcOnly').value = only || ''; ov.querySelector('#bcOnly').onchange = ev => openBarCut(ev.target.value);
@@ -8620,7 +8636,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 299;
+const KC_VER = 300;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
