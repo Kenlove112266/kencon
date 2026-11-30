@@ -2129,7 +2129,7 @@ const RIB = {
   ANALYSIS: [['unlock', '🔓', 'Unlock Model'], ['run', '▶', 'Run FEM Solver'], ['pdelta', 'PΔ', 'P-Delta'], ['modal', '≋', 'Modal Analysis'], ['r:plateMx', '▦', 'Slab FEM'], ['combos', '∑', 'Load Combos'], ['r:react', '⇡', 'Reactions'], ['collapse', '💥', 'การพังทลาย (Collapse)'], ['opts', '⚙', 'Analysis Options']],
   DESIGN: [['dsum', '✔', 'Design Summary'], ['fails', '❌', 'ชิ้นที่ไม่ผ่าน'], ['autofix', '🛠', 'Auto Fix'], ['csug', '💡', 'ข้อเสนอประหยัด'], ['marks', '🔢', 'จำนวนเบอร์'], ['float', '⚠', 'ชิ้นส่วนลอย'], ['torch', '⟳', 'แรงบิด (เลือก/ยกเลิก)'], ['cmp', '📊', 'เปรียบเทียบ'], ['seis', '⛓', 'ปลอกถี่/ทาบสลับ'], ['d:rebar', '⫴', 'Rebar View'], ['d:glabel', 'B1', 'Group Label'], ['found', '⬓', 'Foundation'], ['fcomb', '⧉', 'ฐานรากร่วม'], ['t:fsel', '⬚', 'Select Footing'], ['t:fadd', '⊞', 'Add Footing'], ['fopts', '⚙', 'ตั้งค่าฐานราก']],
   RESULTS: [['r:model', '◇', 'Model'], ['r:M', 'M', 'Moment M3'], ['r:V', 'V', 'Shear V2'], ['r:P', 'P', 'Axial P'], ['r:def', '〜', 'Deflection'], ['r:contour', '🌈', 'Disp. XYZ'], ['r:dispZ', '↧', 'Disp. Z'], ['r:stress', '▥', 'Stress'], ['r:react', '⇡', 'Reactions'], ['r:ratio', '%', 'Design Ratio'], ['r:plateMx', 'Mx', 'Slab Mx (Plate)'], ['r:plateMy', 'My', 'Slab My (Plate)'], ['anim', '▶', 'Animation']],
-  REPORT: [['report', '📄', 'รายการคำนวณ A4'], ['boq', '🧮', 'สรุป BOQ'], ['barcut', '🧾', 'แบบบาร์คัตเหล็ก'], ['repone', '🧾', 'แยกรายการคำนวณ'], ['asdrawn', '📐', 'ตามแบบ ↔ โปรแกรม'], ['cadx', '🗂', 'ส่งออก AutoCAD / SketchUp'], ['proj', '📝', 'ข้อมูลโครงการ / ผู้จัดทำ'], ['cmp', '📊', 'เปรียบเทียบการออกแบบ']],
+  REPORT: [['report', '📄', 'รายการคำนวณ A4'], ['boq', '🧮', 'สรุป BOQ'], ['barcut', '🧾', 'แบบบาร์คัตเหล็ก'], ['ckl', '✅', 'Checklist ก่อนเท'], ['pour', '🚚', 'แผนเทคอนกรีต / ไม้แบบ'], ['permit', '🏛', 'ชุดยื่นขออนุญาต'], ['repone', '🧾', 'แยกรายการคำนวณ'], ['asdrawn', '📐', 'ตามแบบ ↔ โปรแกรม'], ['cadx', '🗂', 'ส่งออก AutoCAD / SketchUp / IFC'], ['proj', '📝', 'ข้อมูลโครงการ / ผู้จัดทำ'], ['cmp', '📊', 'เปรียบเทียบการออกแบบ']],
   DISPLAY: [['vm:wire', '⬚', 'Wireframe'], ['d:solid', '◼', 'Solid'], ['d:xray', '◌', 'X-Ray'], ['d:rebar', '⫴', 'Rebar View'], ['d:glabel', 'B1', 'Group Label'], ['d:walls', '▭', 'แนวผนัง (แปลน)'], ['d:loads', '⇣', 'แสดงน้ำหนัก'], ['d:labels', 'Aa', 'ค่าตัวเลข'], ['d:slabs', '▰', 'แสดงพื้น'], ['d:purlins', '≡', 'แสดงแป'], ['d:legend', '▤', 'สีหน้าตัด'], ['d:found', '⬓', 'แสดงฐานราก'], ['theme', '◐', 'ธีมมืด/สว่าง'], ['qual', '◈', 'คุณภาพภาพ']],
 };
 let TAB = 'HOME';
@@ -2178,7 +2178,7 @@ function cmd(k) {
     rndcol: () => { V.colSeed = 1 + Math.floor(Math.random() * 1e9); if (V.colorBy === 'ratio') V.colorBy = 'sec'; if (['ratio', 'stress', 'P', ...DEFSHOW].includes(V.show)) V.show = 'model'; if (V.iso) isoClear(); V.solid = true; applyColSeed(); saveView(); renderRibbon(); renderLegend(); draw(); /* v147: ปิดโหมดที่ทับสี (Design Ratio / Stress / Axial / การเสียรูป / แสดงเฉพาะ) ให้เห็นสีใหม่ทันที */ toast('สุ่มสีโครงสร้างใหม่แล้ว — กดซ้ำได้เรื่อยๆ · ↺ สีเดิม = กลับสีเดิม'); },
     rstcol: () => { V.colSeed = 0; applyColSeed(); saveView(); renderRibbon(); renderLegend(); draw(); toast('กลับสีเดิมแล้ว'); },
     boq: () => dlgBOQ(),
-    bbs: () => dlgBBS(), barcut: () => openBarCut(),
+    bbs: () => dlgBBS(), barcut: () => openBarCut(), ckl: () => kdChecklist(), pour: () => kdPour(), permit: () => openPermit(),
     join: () => dlgJoin(),
     merge: () => dlgMerge(),
     about: () => { if (typeof kcAbout === 'function') kcAbout(); },
@@ -6855,7 +6855,7 @@ function sheetFrame(title, no, body, scale) {
   const P = M.project || {};
   const L = '..............', nm = (n, k) => n ? esc(n) + (k ? ' <small>กว.' + esc(k) + '</small>' : '') : L, calc = P.calc || P.eng, calk = P.calc ? P.calcLic : P.lic;
   return `<div class="sheet"><div class="shbd">${body}</div><table class="tblk"><tr><td rowspan="2" class="tb-logo">${LOGO_SVG}<b>${esc(P.office || 'KenCon Structure 3D')}</b><br><small>${esc(P.officeSub || 'ปูนหล่อ เคนก็หล่อ')}</small></td><td><small>โครงการ${P.jobNo ? ' · ' + esc(P.jobNo) : ''}</small><br><b>${esc(M.name)}</b></td><td><small>เจ้าของ</small><br>${esc(P.owner || '-')}</td><td><small>สถานที่</small><br>${esc(P.loc || '-')}</td><td rowspan="2" class="tb-no"><small>แผ่นที่</small><br><b>${no}</b>${P.rev ? `<br><small>Rev. ${esc(P.rev)}</small>` : ''}</td></tr>
-    <tr><td><small>ชื่อแบบ</small><br><b>${esc(title)}</b></td><td style="line-height:1.35"><small>ออกแบบ</small> ${nm(P.eng, P.lic)}<br><small>คำนวณ</small> ${nm(calc, calk)}<br><small>เขียนแบบ</small> ${nm(P.draw)}</td><td style="line-height:1.35"><small>ตรวจสอบ</small> ${nm(P.chk, P.chkLic)}${P.appr ? `<br><small>อนุมัติ</small> ${nm(P.appr, P.apprLic)}` : ''}<br><small>มาตราส่วน / วันที่</small><br>${scale || 'ไม่ได้มาตราส่วน'} · ${esc(P.date || new Date().toLocaleDateString('th-TH'))}</td></tr></table></div>`;
+    <tr><td><small>ชื่อแบบ</small><br><b>${esc(title)}</b></td><td style="line-height:1.35"><small>ออกแบบ</small> ${nm(P.eng, P.lic)}<br><small>คำนวณ</small> ${nm(calc, calk)}<br><small>เขียนแบบ</small> ${nm(P.draw)}</td><td style="line-height:1.35"><small>ตรวจสอบ</small> ${nm(P.chk, P.chkLic)}${P.appr ? `<br><small>อนุมัติ</small> ${nm(P.appr, P.apprLic)}` : ''}${typeof REP_PERMIT !== 'undefined' && REP_PERMIT ? '<br><small>ลงนามวิศวกร</small> ..................' : ''}<br><small>มาตราส่วน / วันที่</small><br>${scale || 'ไม่ได้มาตราส่วน'} · ${esc(P.date || new Date().toLocaleDateString('th-TH'))}</td></tr></table></div>`;
 }
 function framePlanSheet(z, lvName) {
   const W = 700, H = 800, T = planFit(W, H, 75, 0, planBounds(z), 160); let s = `<svg viewBox="0 0 ${W} ${H}" width="100%">${R2CSS}${gridSvg(T, W, H, true)}`;   // กันซ้าย 160px ให้ตารางชิ้นส่วน ไม่ทับแปลน
@@ -7622,7 +7622,7 @@ function openReportOnly(key) { REP_ONLY = key; openReport(); }
 function openReport() {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="rbar"><b>📄 กำลังสร้างรายการคำนวณ…</b></div><div style="padding:40px;text-align:center;color:#334155;font-size:15px">⏳ กำลังคำนวณและจัดหน้า กรุณารอสักครู่</div>'; document.body.classList.add('rep');
-  setTimeout(() => { REP_JOBS = SNAP_LAZY = []; try { openReport0(); } catch (e) { REP_ONLY = null; console.error(e); toast('สร้างรายการคำนวณไม่สำเร็จ: ' + e.message, 1); ov.remove(); document.body.classList.remove('rep'); } finally { SNAP_LAZY = null; } }, 30);
+  setTimeout(() => { REP_JOBS = SNAP_LAZY = []; try { openReport0(); } catch (e) { REP_ONLY = null; REP_PERMIT = false; console.error(e); toast('สร้างรายการคำนวณไม่สำเร็จ: ' + e.message, 1); ov.remove(); document.body.classList.remove('rep'); } finally { SNAP_LAZY = null; } }, 30);
 }
 function openReport0() {
   if (!A) runFEM(); if (!A || !DES) { toast('ต้องวิเคราะห์โมเดลก่อน', 1); return; }
@@ -7916,10 +7916,12 @@ function openReport0() {
     L.sort((a, b) => a.c - b.c || a.sc - b.sc || a.i - b.i);
     let sn = 0; pages.length = 0; for (const o of L) { let h = o.h, t = o.t, t2 = t; for (const [re, to] of REN) if (re.test(t2)) { t2 = t2.replace(re, to); break; } if (/^แบบโครงสร้าง S-\d+/.test(t2)) { const S = 'S-' + String(++sn).padStart(2, '0'); t2 = t2.replace(/S-\d+/, S); h = h.replace(/(<td class="tb-no"[^>]*>[\s\S]*?<b>)S-\d+(<\/b>)/, `$1${S}$2`); }
       if (t2 !== t) h = h.replace(`<div class="rt"><b>${t}</b>`, `<div class="rt"><b>${t2}</b>`); h = h.replace('<section class="pg', `<section data-cat="${o.c}-${o.sc}" class="pg`); pages.push(h); } }
+  if (REP_PERMIT && !ONLY) pages.splice(pages[0] && /class="pg cover/.test(pages[0]) ? 1 : 0, 0, ...permitPages(std));   // v309: ชุดยื่นขออนุญาต
   const lab1 = o1 => { const [t, v] = [o1.split(':')[0], o1.slice(o1.indexOf(':') + 1)]; return t === 'stair' ? 'บันได ' + v : t === 'purlin' ? 'แป R' + v : t === 'found' ? 'ฐานราก ' + v : t === 'roof' ? v.split('|').pop() : v.split(' (')[0]; }, LAB = ONLY ? ONLY.map(lab1).join(', ') : null;
   const html = `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายการคำนวณ${ONLY ? ' ' + esc(LAB) : ''} – ${esc(M.name)}</title><style>${(document.getElementById('kcfont') || {}).textContent || ''}</style><style>${css}</style></head><body>${pages.join('')}<script>${FIT_JS};(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){fitPages(document)})<\/script></body></html>`;
   if (ONLY && pages.length <= 1) { toast(`ไม่พบรายการคำนวณของ ${LAB} — ลอง Run วิเคราะห์ใหม่`, 1); const ov = $('#report'); if (ov) ov.remove(); document.body.classList.remove('rep'); return; }
-  REP_LABEL = LAB; showReport(html, pages, css);
+  const wasP = REP_PERMIT && !ONLY; REP_PERMIT = false; REP_LABEL = LAB; showReport(html, pages, css);
+  if (wasP) { const b = document.querySelector('#report .rbar b'); if (b) b.textContent = b.textContent.replace('📄 รายการคำนวณ', '🏛 ชุดยื่นขออนุญาต — รายการคำนวณ + แบบโครงสร้าง'); }
 }
 const FIT_JS = `function fitPages(r){var H=297*96/25.4,P=[].slice.call(r.querySelectorAll('.pg')).map(function(pg){return [pg,pg.querySelector('.rb2')];}).filter(function(x){return x[1];});P.forEach(function(x){var b=x[1];b.style.zoom='';b.style.width='';b.style.flex='';});var M=P.map(function(x){return [x[1].clientWidth,x[0].scrollHeight-H,x[1].scrollHeight];});P.forEach(function(x,i){var m=M[i];if(m[1]>1){var s=Math.max(0.5,(m[2]-m[1]-6)/m[2]);x[1].style.zoom=s;x[1].style.width=(m[0]/s)+'px';x[1].style.flex='none';}});}`;
 eval(FIT_JS);
@@ -8043,14 +8045,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 308</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 309</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
-  REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
+  REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 308 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 309 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -8597,12 +8599,13 @@ function openBarCut(only) {
   if (!document.getElementById('bcCss')) { const st = document.createElement('style'); st.id = 'bcCss'; st.textContent = BC_CSS; document.head.appendChild(st); }
   let S; try { S = bcSplitDom(bcSheets(only || ''), ov); } catch (e) { console.error(e); ov.remove(); toast('สร้างแบบบาร์คัตไม่สำเร็จ: ' + e.message, 1); return; } if (!S.length) { ov.remove(); toast('ไม่มีชิ้นส่วนที่มีเหล็กเสริมให้แสดง', 1); return; }
   const kg = S.filter(s => !s.cont).reduce((t, s) => t + s.rows.reduce((u, x) => u + x.kg, 0), 0);
-  ov.innerHTML = `<div class="bbar"><b>🧾 แบบบาร์คัตเหล็ก A3 (${S.length} แผ่น · เหล็กรวม ${bcF(kg)} กก.)</b><select id="bcOnly"><option value="">ทั้งหมด</option><option value="found">ฐานราก</option><option value="col">เสา</option><option value="beam">คาน</option><option value="slab">พื้น</option><option value="stair">บันได</option></select><span class="sp"></span><label>เหล็กเส้นยาว <select id="bcStk"><option value="10">10 ม.</option><option value="12">12 ม.</option></select></label><button class="btn" id="bcCutB">✂ จัดตัดเหล็กเส้น</button><button class="btn" id="bcCsv">⬇ CSV (Excel)</button><button class="btn pri" id="bcPrint">🖨 พิมพ์ / บันทึก PDF (A3 แนวนอน)</button><button class="btn" id="bcX">✕ ปิด</button></div>${S.map((s, i) => bcPage(s, i + 1, S.length)).join('')}`;
+  ov.innerHTML = `<div class="bbar"><b>🧾 แบบบาร์คัตเหล็ก A3 (${S.length} แผ่น · เหล็กรวม ${bcF(kg)} กก.)</b><select id="bcOnly"><option value="">ทั้งหมด</option><option value="found">ฐานราก</option><option value="col">เสา</option><option value="beam">คาน</option><option value="slab">พื้น</option><option value="stair">บันได</option></select><span class="sp"></span><label>เหล็กเส้นยาว <select id="bcStk"><option value="10">10 ม.</option><option value="12">12 ม.</option></select></label><button class="btn" id="bcCutB">✂ จัดตัดเหล็กเส้น</button><button class="btn" id="bcCsv">⬇ CSV (Excel)</button><button class="btn" id="bcTag">🏷 ป้ายมัดเหล็ก</button><button class="btn pri" id="bcPrint">🖨 พิมพ์ / บันทึก PDF (A3 แนวนอน)</button><button class="btn" id="bcX">✕ ปิด</button></div>${S.map((s, i) => bcPage(s, i + 1, S.length)).join('')}`;
   const stk = ov.querySelector('#bcStk'); stk.value = String(M.bbsStock || 10);   // v308: จัดตัด + CSV (ย้ายมาจากปุ่มตารางตัดเหล็กเดิม)
   const drawCut = () => { const c = ov.querySelector('#bcCutP'); if (c) c.innerHTML = `<style>${BOQ_CSS}</style><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">✂ การจัดตัดเหล็กเส้น (ซื้อยาว ${+stk.value} ม.)</h3><button class="btn" id="bcCutX">✕ ซ่อน</button></div>${bbsCmp()}${bbsHTML(+stk.value, true)[0].h}`; const x = ov.querySelector('#bcCutX'); if (x) x.onclick = () => ov.querySelector('#bcCutP').remove(); };
   stk.onchange = () => { M.bbsStock = +stk.value; save(); drawCut(); };
   ov.querySelector('#bcCutB').onclick = () => { let c = ov.querySelector('#bcCutP'); if (!c) { c = document.createElement('div'); c.id = 'bcCutP'; c.className = 'bcpg bccut'; ov.querySelector('.bbar').after(c); } drawCut(); c.scrollIntoView({ behavior: 'smooth' }); };
   ov.querySelector('#bcCsv').onclick = () => bbsCsvDl(+stk.value);
+  ov.querySelector('#bcTag').onclick = () => kdTags(S);
   ov.querySelector('#bcOnly').value = only || ''; ov.querySelector('#bcOnly').onchange = ev => openBarCut(ev.target.value);
   ov.querySelector('#bcX').onclick = () => { ov.remove(); document.body.classList.remove('bcp'); };
   ov.querySelector('#bcPrint').onclick = () => { document.body.classList.add('bcp'); const ttl = document.title; document.title = `KenCon_v${typeof KC_VER !== 'undefined' ? KC_VER : ''}_บาร์คัตเหล็ก_${(M.name || 'project').replace(/[\\/:*?"<>|]/g, '_')}`; const back = () => { document.title = ttl; document.body.classList.remove('bcp'); window.removeEventListener('afterprint', back); }; window.addEventListener('afterprint', back); try { window.print(); } catch (e) { back(); } };
@@ -8663,7 +8666,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 308;
+const KC_VER = 309;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
@@ -8807,7 +8810,7 @@ async function sheetsDXF(onProg) {
 }
 
 // ---------------------------------------------------------------- 3) โมเดล 3 มิติ → COLLADA (.dae) สำหรับ SketchUp
-function modelDAE() {
+function modelDAE(geomOnly) {
   ensureDesign();
   const MAT = { concrete: ['คอนกรีต', [0.72, 0.72, 0.70]], beam: ['คาน', [0.62, 0.70, 0.80]], column: ['เสา', [0.80, 0.62, 0.55]], slab: ['พื้น', [0.80, 0.80, 0.78]], stair: ['บันได', [0.75, 0.68, 0.82]],
     footing: ['ฐานราก', [0.60, 0.75, 0.60]], pile: ['เสาเข็ม', [0.55, 0.55, 0.55]], steel: ['เหล็กรูปพรรณ', [0.85, 0.55, 0.20]], purlin: ['แป', [0.55, 0.60, 0.65]], roof: ['หลังคา', [0.65, 0.30, 0.25]], wall: ['ผนัง', [0.93, 0.80, 0.68]] };
@@ -8857,6 +8860,7 @@ function modelDAE() {
   for (const r of M.roofs) { for (const [a, b] of KS.purlins(r)) add('แป', 'แป ' + (KS.purlinSec ? KS.purlinSec(M, r) : ''), 'purlin', memBox(a, b, 0.045, 0.075, false));
     const T = []; for (const f of KS.roofFaces(r)) for (let i = 1; i + 1 < f.length; i++) { const lift = 0.12; T.push([[f[0][0], f[0][1], f[0][2] + lift], [f[i][0], f[i][1], f[i][2] + lift], [f[i + 1][0], f[i + 1][1], f[i + 1][2] + lift]]); }
     add('หลังคา', 'ผืนหลังคา ' + (KS.ROOFING && KS.ROOFING[r.roofing] ? KS.ROOFING[r.roofing][0] || r.roofing : r.roofing || ''), 'roof', T); }
+  if (geomOnly) return G;   // v309: ใช้เรขาคณิตเดียวกันส่งออก IFC
   // เขียน COLLADA 1.4.1
   const xe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), f = v => (Math.round(v * 100000) / 100000).toString();
   let geo = '', nodes = '', lib = '', gid = 0, cid = 0;   // v149: ทุกชิ้นเป็นคอมโพเนนต์ของตัวเอง (library_nodes + instance_node) → หมวด → ชั้น/ชนิด → ชิ้น · Explode แล้วยังแยกชิ้นอยู่
@@ -8882,18 +8886,219 @@ function modelDAE() {
 
 // ---------------------------------------------------------------- UI
 function dlgExportCAD() {
-  dlg('📐 ส่งออก AutoCAD / SketchUp', `<p class="note">ไฟล์ที่ได้ตั้งชื่อตามเวอร์ชันและชื่อโครงการ · ข้อความภาษาไทยใช้ฟอนต์ Tahoma</p>
+  dlg('📐 ส่งออก AutoCAD / SketchUp / BIM', `<p class="note">ไฟล์ที่ได้ตั้งชื่อตามเวอร์ชันและชื่อโครงการ · ข้อความภาษาไทยใช้ฟอนต์ Tahoma</p>
     <div class="row" style="display:grid;gap:10px">
       <button type="button" class="btn" id="xPlan" style="text-align:left;padding:10px"><b>🗺 แปลนโครงสร้างทุกชั้น (AutoCAD .dxf)</b><br><small>มาตราส่วนจริง 1:1 หน่วย มม. — กริด ระยะ คาน เสา พื้น บันได ฐานราก หลังคา พร้อมเบอร์ · แยกเลเยอร์ KC-*</small></button>
       <button type="button" class="btn" id="xSheet" style="text-align:left;padding:10px"><b>📑 แบบรายละเอียดทุกแผ่น (AutoCAD .dxf)</b><br><small>รูปตัดคาน เสา พื้น บันได ฐานราก หลังคา ตารางเหล็ก และแปลน — ตามแผ่นแบบในรายการคำนวณ ขนาดกระดาษจริง (มม.)</small></button>
+      <button type="button" class="btn" id="xIfc" style="text-align:left;padding:10px"><b>🏗 โมเดล BIM (IFC 2x3 .ifc)</b><br><small>เปิดใน Revit / ArchiCAD / Tekla / BIMvision — เสา คาน พื้น บันได ฐานราก เสาเข็ม โครงหลังคา แยกตามชั้น พร้อมเบอร์ชิ้นส่วน หน่วยเมตร</small></button>
       <button type="button" class="btn" id="xDae" style="text-align:left;padding:10px"><b>🧊 โมเดล 3 มิติ (SketchUp .dae)</b><br><small>เปิดใน SketchUp: File › Import › COLLADA (*.dae) — หน่วยเมตร แยกกลุ่มตามชนิดและเบอร์ (เสา คาน พื้น บันได ฐานราก เข็ม โครงหลังคา แป ผืนหลังคา)</small></button>
     </div><p id="xMsg" class="note"></p>`, null, 'ปิด');
   const msg = t => { const m = $('#xMsg'); if (m) m.textContent = t; };
   $('#xPlan').onclick = () => { try { download(new Blob([plansDXF()], { type: 'application/dxf' }), expName('แปลนโครงสร้าง', 'dxf')); msg('ส่งออกแปลนแล้ว'); } catch (e) { console.error(e); toast('ส่งออกไม่สำเร็จ: ' + e.message, 1); } };
+  $('#xIfc').onclick = () => { try { const r = modelIFC(); download(new Blob([r.txt], { type: 'application/x-step' }), expName('โมเดลBIM', 'ifc')); msg(`ส่งออก IFC แล้ว (${r.n} ชิ้น)`); } catch (e) { console.error(e); toast('ส่งออกไม่สำเร็จ: ' + e.message, 1); } };
   $('#xDae').onclick = () => { try { download(new Blob([modelDAE()], { type: 'model/vnd.collada+xml' }), expName('โมเดล3D', 'dae')); msg('ส่งออกโมเดล 3 มิติแล้ว'); } catch (e) { console.error(e); toast('ส่งออกไม่สำเร็จ: ' + e.message, 1); } };
   $('#xSheet').onclick = async () => { const d = $('#dlg'); d.close(); toast('กำลังสร้างแผ่นแบบ…', 0, 60000);
     try { const r = await sheetsDXF((i, n) => toast(`กำลังแปลงแผ่นแบบ ${i}/${n}…`, 0, 60000)); download(new Blob([r.txt], { type: 'application/dxf' }), expName('แบบรายละเอียด', 'dxf')); toast(`ส่งออกแบบรายละเอียด ${r.n} แผ่นแล้ว`); } catch (e) { console.error(e); toast('ส่งออกไม่สำเร็จ: ' + e.message, 1); } setTimeout(dlgExportCAD, 300); };
 }
+
+// v309: เอกสารหน้างานและส่งต่อ — ป้ายมัดเหล็ก · Checklist ตรวจงานก่อนเท · แผนเทคอนกรีต + ไม้แบบ · ส่งออก IFC · ชุดยื่นขออนุญาต
+const KD_CSS = `#kcdoc{position:fixed;inset:0;z-index:95;background:#7b8189;overflow:auto;font:12px/1.45 Sarabun,system-ui,sans-serif;color:#111}
+#kcdoc .bbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0f172a;color:#fff;font-size:13px}#kcdoc .bbar .sp{flex:1}#kcdoc .bbar input{width:60px;padding:2px 4px}
+#kcdoc .kdpg{width:210mm;min-height:297mm;margin:12px auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35);padding:10mm;box-sizing:border-box}
+#kcdoc .kdpg.tags{height:297mm;min-height:0;overflow:hidden}
+.kdh{display:flex;align-items:center;gap:8px;border-bottom:2px solid #0b4f7a;padding-bottom:4px;margin-bottom:6px}.kdh svg{width:34px;height:34px}.kdh h2{margin:0;font-size:17px;line-height:1.2}.kdh small{color:#475569}.kdh .r{margin-left:auto;text-align:right;font-size:11px}
+.kdt{width:100%;border-collapse:collapse;font-size:11px;margin:4px 0 8px}.kdt th,.kdt td{border:1px solid #64748b;padding:2px 5px;vertical-align:top}.kdt th{background:#e2e8f0}.kdt td.n{text-align:right}.kdt td.c{text-align:center}.kdt tr.tot td{background:#f1f5f9;font-weight:700}
+.kdbox{break-inside:avoid;page-break-inside:avoid;border:1px solid #94a3b8;border-radius:4px;padding:4px 7px;margin:0 0 6px}
+.kdbox h4{margin:0 0 2px;font-size:13px;color:#0b4f7a;display:flex;gap:8px}.kdbox h4 small{margin-left:auto;font-weight:400;color:#334155;font-size:10.5px}
+.kdck{width:100%;border-collapse:collapse;font-size:11px}.kdck td{padding:1px 4px;border-bottom:1px dotted #cbd5e1;vertical-align:top}.kdck td.b{width:14px}.kdck td.b i{display:inline-block;width:10px;height:10px;border:1.3px solid #111;margin-top:3px}.kdck td.v{color:#0b4f7a;font-weight:700}.kdck td.ok{width:70px;color:#94a3b8;font-size:9.5px;white-space:nowrap}
+.kdsig{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;font-size:11px;text-align:center;break-inside:avoid}.kdsig div{border-top:1px dotted #111;padding-top:3px;margin-top:30px}
+.kdtag{border:1px dashed #64748b;box-sizing:border-box;padding:2.5mm 3mm;display:flex;flex-direction:column;overflow:hidden;font-size:10.5px;line-height:1.3}
+.kdtag .t1{display:flex;justify-content:space-between;font-size:9px;color:#475569}.kdtag .t2{display:flex;align-items:center;gap:6px;margin:1mm 0}.kdtag .t2 b{font-size:14px;line-height:1.2}.kdtag .bar{font:700 22px sans-serif;margin-left:auto}
+.kdtag .t3{display:grid;grid-template-columns:1fr 1fr;font-size:12px}.kdtag .t3 b{font-size:15px}.kdtag .what{font-size:10px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kdtag svg{display:block;margin:0 auto;height:15mm;width:auto}
+@media print{body.kdprint>*:not(#kcdoc){display:none!important}body.kdprint #kcdoc{position:static;background:#fff;overflow:visible}body.kdprint #kcdoc .bbar{display:none}body.kdprint #kcdoc .kdpg{margin:0;box-shadow:none;width:auto;min-height:0;padding:0;}body.kdprint #kcdoc .kdpg.tags{height:277mm}#kcdoc .kdpg+.kdpg{break-before:page}}`;
+function kdOpen(title, body, fname, extra) {
+  let ov = document.getElementById('kcdoc'); if (!ov) { ov = document.createElement('div'); ov.id = 'kcdoc'; document.body.appendChild(ov); }
+  if (!document.getElementById('kdCss')) { const st = document.createElement('style'); st.id = 'kdCss'; st.textContent = KD_CSS + (typeof BC_TCSS !== 'undefined' ? BC_TCSS : ''); document.head.appendChild(st); }
+  ov.innerHTML = `<div class="bbar"><b>${esc(title)}</b>${extra || ''}<span class="sp"></span><button class="btn pri" id="kdPr">🖨 พิมพ์ / บันทึก PDF (A4)</button><button class="btn" id="kdX">✕ ปิด</button></div><div id="kdBody">${body}</div>`;
+  ov.querySelector('#kdX').onclick = () => { ov.remove(); kdPrintOff(); };
+  ov.querySelector('#kdPr').onclick = () => { kdPrintOn(); const t0 = document.title; document.title = `KenCon_v${typeof KC_VER !== 'undefined' ? KC_VER : ''}_${fname}_${(M.name || 'project').replace(/[\\/:*?"<>|]/g, '_')}`; const back = () => { document.title = t0; kdPrintOff(); window.removeEventListener('afterprint', back); }; window.addEventListener('afterprint', back); try { window.print(); } catch (e) { back(); } };
+  return ov; }
+function kdPrintOn() { document.body.classList.add('kdprint'); let st = document.getElementById('kdPage'); if (!st) { st = document.createElement('style'); st.id = 'kdPage'; st.textContent = '@media print{@page{size:A4 portrait;margin:10mm}}'; } document.head.appendChild(st); }   // ใส่ท้ายสุด ชนะ @page A3 ของแบบบาร์คัต
+function kdPrintOff() { document.body.classList.remove('kdprint'); const st = document.getElementById('kdPage'); if (st) st.remove(); }
+function kdHead(t, sub) { const P = M.project || {};
+  return `<div class="kdh">${typeof LOGO_SVG !== 'undefined' ? LOGO_SVG : ''}<div><h2>${esc(t)}</h2><small>${esc(M.name || '')}${P.jobNo ? ' · ' + esc(P.jobNo) : ''}${sub ? ' · ' + sub : ''}</small></div><div class="r">${esc(P.office || 'ปูนหล่อ เคนก็หล่อ')}<br>${esc(P.date || new Date().toLocaleDateString('th-TH'))}${P.rev ? ' · Rev.' + esc(P.rev) : ''}</div></div>`; }
+const kdF = (v, d = 2) => fmt(v, d);
+const kdLv = z => { const L = (M.grid.z || []).slice().sort((a, b) => a.z - b.z); let best = L[0], bd = Infinity; for (const l of L) { const dd = Math.abs(+l.z - z); if (dd < bd) { bd = dd; best = l; } } return best; };
+const kdLvName = l => l ? String(l.n).replace(/\s*\([^)]*\)\s*$/, '') + ` (${(+l.z >= 0 ? '+' : '') + (+l.z).toFixed(2)})` : '';
+
+// ---------------------------------------------------------------- 4) ป้ายมัดเหล็ก (จากแบบบาร์คัต)
+function kdTags(S) {
+  const P = M.project || {}, L = []; S.forEach((s, i) => { if (s.cont) return; for (const x of s.rows) L.push({ x, s, no: 'BC-' + String(i + 1).padStart(2, '0') }); });
+  if (!L.length) { toast('ไม่มีรายการเหล็ก', 1); return; }
+  const tag = o => { const x = o.x; return `<div class="kdtag"><div class="t1"><span>${esc(M.name || '')}${P.jobNo ? ' · ' + esc(P.jobNo) : ''}</span><span>แผ่น ${o.no}</span></div>
+    <div class="t2"><span class="bcn" style="color:${x.col};border-color:${x.col};width:24px;height:24px;line-height:21px;font-size:14px">${x.no}</span><b>${esc(o.s.title)}</b><span class="bar">${esc(x.bar)}</span></div>
+    <div class="what">${esc(x.what)}</div>${bcShapeSvg(x.sh, x.col, x.shape)}
+    <div class="t3"><div>ยาวตัด <b>${bcF(x.len * 100)}</b> ซม.</div><div style="text-align:right">จำนวน <b>${bcF(x.qty)}</b> เส้น</div><div style="font-size:10px;color:#475569">${bcF(x.kg, 1)} กก.</div><div style="text-align:right;font-size:10px;color:#475569">ตัดแล้ว ☐ · มัดแล้ว ☐</div></div></div>`; };
+  const per = 12, pg = []; for (let i = 0; i < L.length; i += per) pg.push(`<div class="kdpg tags"><div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,1fr);height:100%;gap:0">${L.slice(i, i + per).map(tag).join('')}</div></div>`);
+  kdOpen(`🏷 ป้ายมัดเหล็ก (${L.length} ป้าย · ${pg.length} แผ่น A4)`, pg.join(''), 'ป้ายมัดเหล็ก', '<small style="opacity:.75;margin-left:8px">แผ่นละ 12 ป้าย — ตัดตามเส้นประ ติดที่มัดเหล็ก</small>'); }
+
+// ---------------------------------------------------------------- 5) Checklist ตรวจงานก่อนเทคอนกรีต
+function kdChecklist() {
+  if (!A) runFEM(); if (!DES) { toast('ต้อง Run ก่อน', 1); return; }
+  const cov = M.cover || 4, ck = it => `<table class="kdck">${it.map(([a, v]) => `<tr><td class="b"><i></i></td><td>${a}</td><td class="v">${v || ''}</td><td class="ok">ผ่าน ☐ แก้ ☐</td></tr>`).join('')}</table>`;
+  const box = (t, sub, it) => `<div class="kdbox"><h4>${esc(t)}<small>${sub || ''}</small></h4><div style="font-size:10px;color:#475569;margin-bottom:2px">ตำแหน่ง / กริด ......................................... ชั้น ................ วันที่ตรวจ ................</div>${ck(it)}</div>`;
+  const m1 = v => kdF(v, 2) + ' ม.', B = [];
+  // ทั่วไป
+  B.push(`<h3 style="margin:4px 0">ก. รายการทั่วไป (ทุกครั้งก่อนเท)</h3>` + box('ทั่วไป', '', [
+    ['ไม้แบบแข็งแรง ได้ดิ่ง ได้ระดับ รอยต่อแน่นไม่รั่ว ค้ำยันพอและยันบนพื้นแข็ง', ''], ['ขนาดภายในไม้แบบตรงตามแบบ (กว้าง × ลึก)', ''], ['ระยะหุ้มคอนกรีตด้วยลูกปูน', `คาน/เสา ${cov} ซม. · พื้น 2 ซม. · ฐานราก 7.5 ซม.`],
+    ['ผูกเหล็กแน่น ระยะเรียงสม่ำเสมอ ไม่มีสนิมขุมหรือน้ำมันเปื้อน', ''], ['ขอปลอก 135° ยาวไม่น้อยกว่า 6d และไม่น้อยกว่า 7.5 ซม. สลับมุม', ''], ['ระยะต่อทาบ / ตำแหน่งต่อทาบตามแบบ (ไม่ต่อทาบเหล็กทุกเส้นที่ตำแหน่งเดียว)', ''],
+    ['ท่อร้อยสาย ท่อประปา Sleeve เหล็กเดือยรอต่อ ฝังครบก่อนเท', ''], ['ทำความสะอาดในแบบ ไม่มีเศษไม้/ขยะ ราดน้ำไม้แบบให้ชุ่ม', ''], ['คอนกรีตตามใบส่ง: กำลัง / ค่ายุบตัว (Slump)', `f'c ${M.fc} ksc`],
+    ['เก็บแท่งตัวอย่างคอนกรีต · มีเครื่องจี้ (Vibrator) พร้อม', ''], ['ระดับหลังพื้น / ระดับหลังคาน ทำเครื่องหมายไว้แล้ว', '']]));
+  // ฐานราก
+  const FM = {}; for (const i in DES.found) { const f = DES.found[i]; if (f.slave || !f.mark) continue; (FM[f.mark] = FM[f.mark] || { f, n: 0 }).n++; }
+  const fk = Object.keys(FM).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  if (fk.length) { B.push('<h3 style="margin:8px 0 4px">ข. ฐานราก</h3>'); for (const k of fk) { const { f, n } = FM[k];
+    B.push(box(`ฐานราก ${k}`, `${n} ฐาน · ${esc(f.label || '')}`, [['ขนาดฐาน (กว้าง × ยาว × หนา)', `${kdF(f.Bx || f.B, 2)} × ${kdF(f.By || f.B, 2)} × ${kdF((f.h || 50) / 100, 2)} ม.`],
+      ...(f.layout ? [['เสาเข็ม: จำนวน / ชนิด / ตำแหน่งตามผัง · ตัดหัวเข็มได้ระดับ · เข็มไม่แตก', `${f.layout.length} ต้น ${esc(f.pileType || '')}`]] : [['ดินก้นหลุมแน่น ได้ระดับ ไม่มีน้ำขัง', '']]),
+      ['ทรายรองพื้น + คอนกรีตหยาบ', 'หนา 5 ซม.'], ['เหล็กล่าง', esc(f.bars || '')], ...(f.top ? [['เหล็กบน', `${f.top.n}DB${f.top.d}`]] : []), ['ระยะหุ้มเหล็กล่าง (ลูกปูน)', '7.5 ซม.'],
+      ['เหล็กเดือยเสา: จำนวน/ขนาดเท่าเหล็กยืนเสา งอฉากวางบนตะแกรง ได้ศูนย์และดิ่ง', ''], ['ปลอกเสาในฐานราก ≥ 2 ปลอก', '']])); } }
+  // เสา
+  const cols = DES.groups.col || []; if (cols.length) { B.push('<h3 style="margin:8px 0 4px">ค. เสา</h3>'); for (const g of cols) { const d = g.d || {}, z = d.seis; if (!d.bars && !d.stir) continue;
+    B.push(box(`เสา ${g.mark}`, `${g.ids ? g.ids.length : ''} ต้น · ${esc(String(g.sec || '').replace('RC ', ''))} ซม.`, [['หน้าตัดเสา ได้ดิ่ง ได้แนวศูนย์', d.circ ? `Ø${d.D || d.b} ซม.` : `${d.b} × ${d.h} ซม.`], ['เหล็กยืน', esc(d.bars || '')],
+      ['เหล็กปลอก', esc(z && z.duct ? `${String(d.stir || '').replace(/@.*$/, '')} @${kdF(z.sEnd / 100, 3)} ม. ช่วงปลาย l<sub>o</sub> = ${kdF(z.lo, 2)} ม. บน-ล่าง · @${kdF(z.sMid / 100, 2)} ม. ช่วงกลาง` : d.stir || '').replace(/&lt;(\/?)sub&gt;/g, '<$1sub>')],
+      ...(z && z.duct ? [['ปลอกต่อเนื่องผ่านจุดต่อคาน-เสา (ใส่ก่อนวางเหล็กคาน)', '']] : []), ['ขอปลอก 135° สลับมุมทุกปลอก', ''],
+      ['ต่อทาบเหล็กยืน', z ? esc(`ยาว ${m1(z.ls)}${z.stagger ? ' · สลับสั้น-ยาว' : ''}`) : ''], ...(z && (z.lapTxt || z.lapWhy) ? [['ตำแหน่งต่อทาบ', `<span style="font-weight:400">${esc(z.lapTxt || z.lapWhy)}</span>`]] : []),
+      ['ระยะหุ้ม (ลูกปูน)', `${cov} ซม.`], ['หยุดเทที่ใต้ท้องคาน / เหล็กโผล่รอต่อยาวพอ', '']])); } }
+  // คาน
+  const bms = DES.groups.beam || []; if (bms.length) { B.push('<h3 style="margin:8px 0 4px">ง. คาน</h3>'); for (const g of bms) { const d = g.d || {}, z = d.seis; if (!d.top && !d.bot) continue;
+    B.push(box(`คาน ${g.mark}`, `${g.ids ? g.ids.length : ''} ช่วง · ${esc(String(g.sec || '').replace('RC ', ''))} ซม.`, [['ขนาดคาน (กว้าง × ลึก) · ระดับท้องคาน', `${d.b} × ${d.h} ซม.`], ['เหล็กบน', esc(d.gTop || d.top || '')], ['เหล็กล่าง', esc(d.gBot || d.bot || '')],
+      ['เหล็กปลอก', esc(z && z.txt ? z.txt : d.gStir || d.stir || '')], ...(z && z.first ? [['ปลอกตัวแรกห่างผิวเสา', `${z.first} ซม.`]] : []),
+      ...(z && z.topLap ? [['ต่อทาบเหล็กบน', esc(`${z.topLap} · ยาว ${m1(z.ls)}`)]] : []), ...(z && z.botLap ? [['ต่อทาบเหล็กล่าง', esc(`${z.botLap} · ยาว ${m1(z.ls)}`)]] : []),
+      ['เหล็กเสริมพิเศษ (เหล็กบนเหนือที่รองรับ) ยาวตามแบบ', ''], ['ระยะห่างระหว่างชั้นเหล็ก ≥ 2.5 ซม. (ใช้เหล็กรองชั้น)', ''], ['ระยะหุ้ม (ลูกปูน)', `${cov} ซม.`]])); } }
+  // พื้น
+  const SM = {}; for (const sl of M.slabs) { if (sl.kind === 'none' || sl.poly) continue; const d = DES.slab[sl.id]; if (!d) continue; const mk = d.mark || 'S' + sl.id; (SM[mk] = SM[mk] || { sl, d, n: 0 }).n++; }
+  const sk = Object.keys(SM).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })); if (sk.length) { B.push('<h3 style="margin:8px 0 4px">จ. พื้น</h3>'); for (const k of sk) { const { sl, d, n } = SM[k];
+    const it = sl.kind === 'pc' ? [['แผ่นพื้นสำเร็จ: ชนิด/ความยาว · วางบนคาน ≥ 5 ซม. · ค้ำยันกลางช่วง', esc(d.sec || '')], ['เหล็กตะแกรง / Wire mesh บน Topping', esc(d.barL || '')], ['ความหนา Topping', `${sl.top || 5} ซม.`], ['ทำความสะอาดผิวแผ่นพื้น ราดน้ำก่อนเท', '']]
+      : sl.kind === 'gs' ? [['ดินถม/ทรายบดอัดแน่น · ปูพลาสติกกันความชื้น', ''], ['ความหนาพื้น', `${sl.t || 10} ซม.`], ['เหล็กตะแกรง', esc(`${d.barS || ''}${d.barL && d.barL !== d.barS ? ' / ' + d.barL : ''}`)], ['ระยะหุ้ม (ลูกปูน)', '2–3 ซม.']]
+      : [['ความหนาพื้น · ระดับหลังพื้น', `${sl.t || 10} ซม.`], ['เหล็กด้านสั้น (เหล็กหลัก วางล่าง)', esc(d.barS || '')], ['เหล็กด้านยาว', esc(d.barL || '')],
+        sl.cant ? ['เหล็กบนทางยื่น ยึดเข้าพื้น/คานด้านในพอ · ยกเหล็กบนด้วยขาม้า', ''] : ['เหล็กบนเสริมที่ขอบ ยาว Ls/4 · ยกด้วยขาม้า', ''], ['ระยะหุ้ม (ลูกปูน)', '2 ซม.']];
+    B.push(box(`พื้น ${k}`, `${n} แผ่น · ${esc(d.type || '')}`, it)); } }
+  // บันได
+  if ((M.stairs || []).length) { B.push('<h3 style="margin:8px 0 4px">ฉ. บันได</h3>'); for (const st of M.stairs) { const d = DES.stair[st.id]; if (!d) continue; const g = d.g || {};
+    B.push(box(`บันได ${d.mark || 'ST' + st.id}`, esc(d.sec || ''), [['ลูกตั้ง × ลูกนอน × จำนวนขั้น', g.R ? `${kdF(g.R * 100, 1)} × ${kdF(g.T * 100, 1)} ซม. × ${g.nR} ขั้น` : ''], ['ความหนาท้องบันได', `${st.t || 13} ซม.`], ['เหล็กหลัก (ตามความลาด)', esc(d.bar || '')], ['เหล็กกระจาย', esc(d.dist || '')], ...(d.stepBar ? [['เหล็กลูกขั้น', esc(d.stepBar)]] : []), ['เหล็กฝังเข้าคาน/พื้นรองรับ ยาวพอ', ''], ['ระยะหุ้ม (ลูกปูน)', '2 ซม.']])); } }
+  B.push(`<div class="kdsig"><div>ผู้รับเหมา / หัวหน้าช่าง<br>วันที่ ............</div><div>ผู้ควบคุมงาน<br>วันที่ ............</div><div>วิศวกร ${esc((M.project || {}).eng || '')}<br>วันที่ ............</div></div><p style="font-size:10px;color:#475569;margin-top:6px">ค่าในตารางมาจากผลการออกแบบในโปรแกรม KenCon (เวอร์ชัน ${typeof KC_VER !== 'undefined' ? KC_VER : ''}) — ตรวจกับแบบก่อสร้างฉบับล่าสุดทุกครั้ง · พบจุดแก้ ให้แก้และตรวจซ้ำก่อนอนุญาตให้เท</p>`);
+  kdOpen('✅ Checklist ตรวจงานก่อนเทคอนกรีต', `<div class="kdpg">${kdHead('Checklist ตรวจงานก่อนเทคอนกรีต', 'แยกตามชิ้นส่วน')}${B.join('')}</div>`, 'Checklist_ก่อนเท'); }
+
+// ---------------------------------------------------------------- 6) แผนเทคอนกรีต + ไม้แบบ
+function kdPourData() {
+  const LV = (M.grid.z || []).slice().sort((a, b) => a.z - b.z), iOf = z => LV.indexOf(kdLv(z)), S = LV.map(l => ({ l, col: { v: 0, f: 0, n: 0 }, bm: { v: 0, f: 0, n: 0 }, sl: { v: 0, f: 0, n: 0, a: 0 }, st: { v: 0, f: 0, n: 0 }, hb: 0, ts: 0, xs: [] }));
+  const ar = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; };
+  for (const sl of M.slabs) { if (sl.kind === 'none') continue; const k = iOf(sl.z); if (k < 0) continue; const poly = sl.poly || [[sl.x1, sl.y1], [sl.x2, sl.y1], [sl.x2, sl.y2], [sl.x1, sl.y2]], a = ar(poly), t = (sl.kind === 'pc' ? (+sl.top || 5) : sl.t || 10) / 100, o = S[k].sl;
+    o.v += a * t; o.n++; o.a += a; if (sl.kind !== 'pc' && sl.kind !== 'gs') { o.f += a; S[k].ts = Math.max(S[k].ts, t); } const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cy = poly.reduce((s, p) => s + p[1], 0) / poly.length; S[k].xs.push({ x: cx, y: cy, v: a * t }); }
+  for (const e of A.mem) { if (e.kind !== 'B') continue; const rc = KS.parseRC(e.sec); if (!rc) continue; const k = iOf(Math.max(e.a[2], e.b[2])); if (k >= 0) S[k].hb = Math.max(S[k].hb, rc[1] / 100); }
+  for (const e of A.mem) { const rc = KS.parseRC(e.sec), Dc = KS.circD(e.sec); if (!rc && !Dc) continue; const L = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1], e.b[2] - e.a[2]);
+    if (e.kind === 'C') { const k = iOf(Math.max(e.a[2], e.b[2])); if (k < 0) continue; const H = Math.max(0, L - S[k].hb), Ac = Dc ? Math.PI * (Dc / 200) ** 2 : rc[0] * rc[1] / 1e4, pr = Dc ? Math.PI * Dc / 100 : 2 * (rc[0] + rc[1]) / 100; const o = S[k].col; o.v += Ac * H; o.f += pr * H; o.n++; continue; }
+    if (e.kind === 'B' && rc) { const k = iOf(Math.max(e.a[2], e.b[2])); if (k < 0) continue; const b = rc[0] / 100, h = rc[1] / 100, t = S[k].ts, o = S[k].bm; o.v += b * (h - t) * L; o.f += (b + 2 * (h - t)) * L; o.n++; S[k].xs.push({ x: (e.a[0] + e.b[0]) / 2, y: (e.a[1] + e.b[1]) / 2, v: b * (h - t) * L }); } }
+  let bq = null; try { bq = boqData(); } catch (e) { }
+  for (const st of M.stairs || []) { const d = DES.stair[st.id], k = iOf(Math.max(+st.z1 || 0, +st.z2 || 0)); if (k < 0) continue; const r = bq && (bq.stair || []).find(x => d && x.mark === d.mark), o = S[k].st; o.n++; if (r) { o.v += r.conc / (r.n || 1); o.f += r.form / (r.n || 1); } }
+  const F = { v: 0, f: 0, lean: 0, n: 0, piles: 0 }; for (const i in DES.found) { const f = DES.found[i]; if (f.slave) continue; const p = KS.footPoly(f), a = ar(p), h = (f.h || 50) / 100; let pr = 0; for (let j = 0; j < p.length; j++) { const q = p[(j + 1) % p.length]; pr += Math.hypot(q[0] - p[j][0], q[1] - p[j][1]); } F.v += a * h; F.f += pr * h; F.lean += a * 0.05; F.n++; F.piles += f.layout ? f.layout.length : 0; }
+  return { LV, S, F }; }
+function kdPour(vmax) {
+  if (!A) runFEM(); if (!DES) { toast('ต้อง Run ก่อน', 1); return; }
+  vmax = vmax || +(M.pourMax || 30); const { S, F } = kdPourData(), W = 1.05, TR = 5, rows = [], X = M.grid.x, Y = M.grid.y; let no = 0, TV = 0, TF = 0;
+  const truck = v => v <= 0 ? '' : v * W < 1.5 ? 'ผสมเอง / รถเล็ก' : `${Math.ceil(v * W / TR)} คัน`;
+  const joint = (o, v) => { if (v <= vmax || !o.xs.length) return ''; const n = Math.ceil(v / vmax), xs = o.xs.map(p => p.x), ys = o.xs.map(p => p.y), useX = (Math.max(...xs) - Math.min(...xs)) >= (Math.max(...ys) - Math.min(...ys)), G = useX ? X : Y, key = useX ? 'x' : 'y';
+    const P = o.xs.slice().sort((a, b) => a[key] - b[key]), tot = P.reduce((s, p) => s + p.v, 0), out = []; for (let j = 1; j < n; j++) { let acc = 0, pos = P[P.length - 1][key]; for (const p of P) { acc += p.v; if (acc >= tot * j / n) { pos = p[key]; break; } }
+      let i = G.findIndex((g, q) => q < G.length - 1 && pos >= g - 1e-6 && pos <= G[q + 1] + 1e-6); if (i < 0) i = Math.max(0, Math.min(G.length - 2, G.findIndex(g => g > pos) - 1)); const nm = q => useX ? String(q + 1) : String.fromCharCode(65 + q), mid = (G[i] + G[i + 1]) / 2;
+      out.push(`กึ่งกลางช่วงกริด ${nm(i)}–${nm(i + 1)} (${key.toUpperCase()} ≈ ${kdF(mid, 2)} ม.)`); }
+    return `<br><span style="color:#b45309">⚠ เกิน ${vmax} ลบ.ม./ครั้ง → แบ่ง ${n} ครั้ง หยุดเทที่ ${[...new Set(out)].join(' และ ')} ตั้งฉากกับแนวคาน</span>`; };
+  const add = (stage, what, v, f, note) => { if (!(v > 0) && !(f > 0)) return; TV += v; TF += f; rows.push(`<tr><td class="c">${++no}</td><td><b>${stage}</b><br><span style="font-size:10px;color:#475569">${what}</span>${note || ''}</td><td class="n">${kdF(v, 2)}</td><td class="n">${kdF(v * W, 2)}</td><td class="c">${truck(v)}</td><td class="n">${kdF(f, 1)}</td></tr>`); };
+  if (F.n) { add('คอนกรีตหยาบรองฐาน (Lean)', `${F.n} ฐาน · หนา 5 ซม.`, F.lean, 0); add('ฐานราก', `${F.n} ฐาน${F.piles ? ` · เสาเข็ม ${F.piles} ต้น` : ''} · เทต่อเนื่องจนเสร็จแต่ละฐาน ไม่หยุดกลางฐาน`, F.v, F.f); }
+  S.forEach((o, k) => { const nm = kdLvName(o.l);
+    if (o.col.n) add(`เสา ใต้ระดับ ${nm}`, `${o.col.n} ต้น · เทถึงใต้ท้องคาน${o.hb ? ` (คานลึกสุด ${kdF(o.hb * 100, 0)} ซม.)` : ''}`, o.col.v, o.col.f);
+    const v = o.bm.v + o.sl.v + o.st.v, f = o.bm.f + o.sl.f + o.st.f; if (v > 0) add(`คาน${o.sl.n ? ' + พื้น' : ''}${o.st.n ? ' + บันได' : ''} ระดับ ${nm}`, `คาน ${o.bm.n} ช่วง (${kdF(o.bm.v, 2)} ลบ.ม.) ${o.sl.n ? ` · พื้น ${o.sl.n} แผ่น ${kdF(o.sl.a, 1)} ตร.ม. (${kdF(o.sl.v, 2)} ลบ.ม.)` : ''}${o.st.n ? ` · บันได ${o.st.n} ชุด (${kdF(o.st.v, 2)} ลบ.ม.)` : ''}`, v, f, joint(o, v)); });
+  const body = `<div class="kdpg">${kdHead('แผนเทคอนกรีตและปริมาณไม้แบบ', `f'c ${M.fc} ksc`)}
+  <table class="kdt"><tr><th>ครั้งที่</th><th>รายการเท</th><th>คอนกรีต (ลบ.ม.)</th><th>สั่ง +5% (ลบ.ม.)</th><th>รถโม่ ~${TR} ลบ.ม.</th><th>ไม้แบบ (ตร.ม.)</th></tr>${rows.join('')}
+  <tr class="tot"><td></td><td>รวม</td><td class="n">${kdF(TV, 2)}</td><td class="n">${kdF(TV * W, 2)}</td><td class="c">${truck(TV)}</td><td class="n">${kdF(TF, 1)}</td></tr></table>
+  <p style="font-size:10px;color:#475569;margin:-4px 0 8px">ปริมาณประมาณจากโมเดล: เสาคิดถึงใต้ท้องคาน · คานหักส่วนที่ซ้อนกับพื้นหล่อในที่ · พื้นสำเร็จคิดเฉพาะ Topping · ไม้แบบ = ข้างฐานราก + รอบเสา + ข้างและท้องคาน + ท้องพื้นหล่อในที่ + บันได (ไม่รวมพื้นบนดิน/พื้นสำเร็จ) · รวมเทียบ BOQ อาจต่างเล็กน้อยตามการหักซ้อน</p>
+  <h3 style="margin:6px 0 2px">รอยต่อการก่อสร้าง (Construction Joint)</h3><table class="kdt"><tr><th style="width:22%">ชิ้นส่วน</th><th>ตำแหน่งหยุดเทที่ยอมให้</th></tr>
+  <tr><td>ฐานราก</td><td>เทต่อเนื่องให้เสร็จทีละฐาน ห้ามหยุดกลางฐาน</td></tr><tr><td>เสา</td><td>หยุดเทที่ระดับใต้ท้องคานที่ลึกที่สุด · เทต่อพร้อมคานและพื้น</td></tr>
+  <tr><td>คาน / พื้น</td><td>หยุดเทในช่วงกลาง (L/3 กลางช่วง) แนวตั้งฉากกับคาน/พื้น · ห้ามหยุดใกล้เสาหรือที่รองรับ · คานที่รับคานอื่น ให้หยุดห่างจากจุดรับไม่น้อยกว่า 2 เท่าของความกว้างคานที่มารับ</td></tr>
+  <tr><td>บันได</td><td>เทพร้อมพื้นชั้นบน หรือหยุดที่ระยะ 1/3 จากชานพักตามแนวท้องบันได</td></tr>
+  <tr><td>ก่อนเทต่อ</td><td>สกัดผิวหน้าให้หยาบ ล้างฝุ่นและเศษปูน ราดน้ำให้ชุ่ม (ไม่ให้มีน้ำขัง) ทาน้ำปูนข้นก่อนเทใหม่</td></tr></table>
+  <h3 style="margin:6px 0 2px">ระยะเวลาถอดแบบ (ค่าแนะนำทั่วไป ปูนซีเมนต์ประเภท 1 — ตรวจกับรายการประกอบแบบ)</h3><table class="kdt"><tr><th>ไม้แบบ</th><th>ไม่น้อยกว่า</th></tr>
+  <tr><td>ข้างคาน ข้างเสา ข้างฐานราก</td><td>2 วัน</td></tr><tr><td>ท้องพื้น (คงค้ำยันไว้)</td><td>14 วัน</td></tr><tr><td>ท้องคาน / ค้ำยันคาน</td><td>21 วัน</td></tr><tr><td>พื้นยื่น / คานยื่น</td><td>28 วัน หรือเมื่อคอนกรีตได้กำลังตามแบบ</td></tr></table>
+  <p style="font-size:10px;color:#475569">บ่มคอนกรีตให้ชื้นต่อเนื่องอย่างน้อย 7 วัน · ห้ามวางวัสดุหนักบนพื้นก่อนครบกำหนด</p></div>`;
+  const ov = kdOpen('🚚 แผนเทคอนกรีตและไม้แบบ', body, 'แผนเทคอนกรีต', `<label style="margin-left:12px;font-size:12px">เทได้สูงสุด/ครั้ง <input id="kdVmax" type="number" min="3" step="1" value="${vmax}"> ลบ.ม.</label>`);
+  ov.querySelector('#kdVmax').onchange = ev => { const v = Math.max(3, +ev.target.value || 30); M.pourMax = v; try { save(); } catch (e) { } kdPour(v); }; }
+
+// ---------------------------------------------------------------- 9) ส่งออก IFC 2x3 (เปิดได้ใน Revit / ArchiCAD / Tekla / BIMvision)
+function modelIFC() {
+  const G = modelDAE(true), LV = (M.grid.z || []).slice().sort((a, b) => a.z - b.z);
+  const out = [], P = s => { out.push(s); return '#' + out.length; };
+  const B64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$', gid = () => { let s = B64[Math.floor(Math.random() * 4)]; for (let i = 0; i < 21; i++) s += B64[Math.floor(Math.random() * 64)]; return s; };
+  const S = t => "'" + String(t == null ? '' : t).replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/[^\x20-\x7e]+/g, m => '\\X2\\' + [...m].map(c => { const h = c.codePointAt(0); return h > 0xffff ? '003F' : h.toString(16).toUpperCase().padStart(4, '0'); }).join('') + '\\X0\\') + "'";
+  const R = v => { const r = Math.round(v * 1e5) / 1e5; return Number.isInteger(r) ? r + '.' : String(r); };
+  const per = P("IFCPERSON($,$,'',$,$,$,$,$)"), org = P(`IFCORGANIZATION($,${S('KenCon Structure 3D')},$,$,$)`), po = P(`IFCPERSONANDORGANIZATION(${per},${org},$)`), app = P(`IFCAPPLICATION(${org},'${typeof KC_VER !== 'undefined' ? KC_VER : 0}',${S('KenCon Structure 3D')},'KenCon')`);
+  const OH = P(`IFCOWNERHISTORY(${po},${app},$,.ADDED.,$,${po},${app},${Math.floor(Date.now() / 1000)})`);
+  const o0 = P('IFCCARTESIANPOINT((0.,0.,0.))'), dz = P('IFCDIRECTION((0.,0.,1.))'), dx = P('IFCDIRECTION((1.,0.,0.))'), ax = P(`IFCAXIS2PLACEMENT3D(${o0},${dz},${dx})`);
+  const ctx = P(`IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,${ax},$)`);
+  const un = [P('IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)'), P('IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)'), P('IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)'), P('IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)')], UA = P(`IFCUNITASSIGNMENT((${un.join(',')}))`);
+  const PJ = P(`IFCPROJECT('${gid()}',${OH},${S(M.name || 'KenCon')},$,$,$,$,(${ctx}),${UA})`), lp0 = P(`IFCLOCALPLACEMENT($,${ax})`);
+  const SI = P(`IFCSITE('${gid()}',${OH},${S((M.project || {}).loc || 'Site')},$,$,${lp0},$,$,.ELEMENT.,$,$,$,$,$)`), BD = P(`IFCBUILDING('${gid()}',${OH},${S(M.name || 'Building')},$,$,${lp0},$,$,.ELEMENT.,$,$,$)`);
+  P(`IFCRELAGGREGATES('${gid()}',${OH},$,$,${PJ},(${SI}))`); P(`IFCRELAGGREGATES('${gid()}',${OH},$,$,${SI},(${BD}))`);
+  const ST = LV.map(l => ({ l, id: P(`IFCBUILDINGSTOREY('${gid()}',${OH},${S(l.n)},$,$,${lp0},$,$,.ELEMENT.,${R(+l.z)})`), el: [] }));
+  if (!ST.length) ST.push({ l: { z: 0 }, id: P(`IFCBUILDINGSTOREY('${gid()}',${OH},'Level 0',$,$,${lp0},$,$,.ELEMENT.,0.)`), el: [] });
+  P(`IFCRELAGGREGATES('${gid()}',${OH},$,$,${BD},(${ST.map(s => s.id).join(',')}))`);
+  const stOf = z => { let s = ST[0]; for (const t of ST) if (+t.l.z <= z + 0.02) s = t; return s; };
+  const MAT = {}, matOf = k => MAT[k] = MAT[k] || { id: P(`IFCMATERIAL(${S(k)})`), el: [] };
+  const TY = { 'เสา': ['IFCCOLUMN', 'bot'], 'คาน': ['IFCBEAM', 'top'], 'พื้น': ['IFCSLAB', 'top', '.FLOOR.'], 'บันได': ['IFCSTAIRFLIGHT', 'bot'], 'ฐานราก': ['IFCFOOTING', 'low', '.PAD_FOOTING.'], 'เสาเข็ม': ['IFCPILE', 'low', '.DRIVEN.,$'], 'โครงหลังคาเหล็ก': ['IFCMEMBER', 'bot'], 'เหล็กรูปพรรณ': ['IFCMEMBER', 'bot'], 'แป': ['IFCMEMBER', 'bot'], 'หลังคา': ['IFCCOVERING', 'bot', '.ROOFING.'] };
+  let n = 0;
+  for (const cat of Object.keys(G)) { const ty = TY[cat] || ['IFCBUILDINGELEMENTPROXY', 'bot', '$'], mat = /เหล็ก|แป/.test(cat) ? 'Steel' : cat === 'หลังคา' ? 'Roofing' : `Concrete fc'=${M.fc} ksc`;
+    for (const o of G[cat]) { const pts = {}, pid = p => { const k = p.map(v => R(v)).join(','); return pts[k] || (pts[k] = P(`IFCCARTESIANPOINT((${k}))`)); };
+      const faces = o.tris.filter(t => { const u = [0, 1, 2].map(i => t[1][i] - t[0][i]), w = [0, 1, 2].map(i => t[2][i] - t[0][i]); return Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) > 1e-10; }).map(t => P(`IFCFACE((${P(`IFCFACEOUTERBOUND(${P(`IFCPOLYLOOP((${t.map(pid).join(',')}))`)},.T.)`)}))`));
+      if (!faces.length) continue;
+      const open = cat === 'หลังคา', shell = P(`${open ? 'IFCOPENSHELL' : 'IFCCLOSEDSHELL'}((${faces.join(',')}))`), geo = open ? P(`IFCSHELLBASEDSURFACEMODEL((${shell}))`) : P(`IFCFACETEDBREP(${shell})`);
+      const rep = P(`IFCSHAPEREPRESENTATION(${ctx},'Body','${open ? 'SurfaceModel' : 'Brep'}',(${geo}))`), pds = P(`IFCPRODUCTDEFINITIONSHAPE($,$,(${rep}))`);
+      const zs = o.tris.flat().map(p => p[2]), zt = ty[1] === 'top' ? Math.max(...zs) - 0.01 : ty[1] === 'low' ? -1e9 : Math.min(...zs) + 0.01;
+      const tag = String(o.name).split(' ')[0], extra = ty[0] === 'IFCSTAIRFLIGHT' ? ',$,$,$,$' : ty[2] ? ',' + ty[2] : '';
+      const el = P(`${ty[0]}('${gid()}',${OH},${S(o.name)},$,${S(cat)},${P(`IFCLOCALPLACEMENT(${lp0},${ax})`)},${pds},${S(tag)}${extra})`);
+      (ty[1] === 'low' ? ST[0] : stOf(zt)).el.push(el); matOf(mat).el.push(el); n++;
+      const pv = [P(`IFCPROPERTYSINGLEVALUE('Mark',$,IFCLABEL(${S(tag)}),$)`), P(`IFCPROPERTYSINGLEVALUE('Description',$,IFCLABEL(${S(o.name)}),$)`), P(`IFCPROPERTYSINGLEVALUE('Category',$,IFCLABEL(${S(cat)}),$)`)];
+      P(`IFCRELDEFINESBYPROPERTIES('${gid()}',${OH},$,$,(${el}),${P(`IFCPROPERTYSET('${gid()}',${OH},'KenCon',$,(${pv.join(',')}))`)})`); } }
+  for (const s of ST) if (s.el.length) P(`IFCRELCONTAINEDINSPATIALSTRUCTURE('${gid()}',${OH},$,$,(${s.el.join(',')}),${s.id})`);
+  for (const k in MAT) P(`IFCRELASSOCIATESMATERIAL('${gid()}',${OH},$,$,(${MAT[k].el.join(',')}),${MAT[k].id})`);
+  const now = new Date().toISOString().slice(0, 19);
+  return { n, txt: `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [CoordinationView]'),'2;1');\nFILE_NAME(${S((M.name || 'KenCon') + '.ifc')},'${now}',(''),(${S('KenCon Structure 3D')}),'KenCon v${typeof KC_VER !== 'undefined' ? KC_VER : ''}','KenCon Structure 3D','');\nFILE_SCHEMA(('IFC2X3'));\nENDSEC;\nDATA;\n${out.map((s, i) => `#${i + 1}=${s};`).join('\n')}\nENDSEC;\nEND-ISO-10303-21;\n` }; }
+
+// ---------------------------------------------------------------- 3) ชุดเอกสารยื่นขออนุญาตก่อสร้าง
+let REP_PERMIT = false;
+function openPermit() {
+  const P = M.project || {}; if (!P.eng || !P.lic) { toast('กรอกชื่อวิศวกรผู้ออกแบบและเลข กว. ก่อน', 1); dlgProject(() => { const Q = M.project || {}; if (Q.eng && Q.lic) openPermit(); }); return; }
+  REP_PERMIT = true; openReport(); }
+function permitPages(std) {
+  const P = M.project || {}, CALC = P.calc || P.eng, CALK = P.calc ? P.calcLic : P.lic, nLv = (M.grid.z || []).filter(l => +l.z > 0.05).length;
+  const sig = (role, nm, lic) => nm ? `<div style="text-align:center;font-size:12.5px;line-height:1.7"><div style="height:46px"></div>(ลงชื่อ) ..............................................<br>( ${esc(nm)} )<br>${role}${lic ? `<br>ใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม เลขทะเบียน ${esc(lic)}` : ''}<br>วันที่ ........./........./.........</div>` : '';
+  const sigs = [sig('วิศวกรผู้ออกแบบ', P.eng, P.lic), P.calc && P.calc !== P.eng ? sig('วิศวกรผู้คำนวณ', P.calc, P.calcLic) : '', sig('ผู้ตรวจสอบ', P.chk, P.chkLic), sig('ผู้อนุมัติ', P.appr, P.apprLic)].filter(Boolean);
+  const cert = `<section class="pg cover kdcert" style="padding:22mm 20mm;font-size:14px;line-height:1.75"><div class="rb2">
+    <div style="text-align:center;margin-bottom:10px">${LOGO_SVG}<h1 style="margin:6px 0 0;font-size:24px">หนังสือรับรองการออกแบบและคำนวณโครงสร้าง</h1><div style="font-size:13px;color:#475569">ประกอบการยื่นขออนุญาตก่อสร้างอาคาร</div></div>
+    <p style="text-indent:2.5em;text-align:justify">ข้าพเจ้า <b>${esc(P.eng)}</b> ผู้ได้รับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม สาขาวิศวกรรมโยธา เลขทะเบียน <b>${esc(P.lic)}</b>${P.office ? ` สังกัด ${esc(P.office)}` : ''} ขอรับรองว่า ข้าพเจ้าเป็นผู้ออกแบบและคำนวณโครงสร้างอาคาร <b>${esc(M.name || '')}</b>${P.owner ? ` ของ <b>${esc(P.owner)}</b>` : ''}${P.loc ? ` ก่อสร้างที่ <b>${esc(P.loc)}</b>` : ''} ตามรายการคำนวณและแบบโครงสร้างที่แนบมานี้ รวมจำนวน <b class="kdcnt">…</b> แผ่น</p>
+    <p style="text-indent:2.5em;text-align:justify">การออกแบบเป็นไปตามกฎกระทรวงว่าด้วยการรับน้ำหนัก ความต้านทาน ความคงทนของอาคาร และพื้นดินที่รองรับอาคาร และมาตรฐาน ${esc(std)}${M.wind && M.wind.on ? ' · แรงลม มยผ. 1311-50' : ''}${M.eq && M.eq.on ? ' · แผ่นดินไหว มยผ. 1301/1302-61' : ''}</p>
+    <table class="t kdct" style="margin:8px 0 12px;font-size:12.5px"><style>.kdct td{text-align:left!important}.kdct th{width:38%}</style>${typeof BLDG !== 'undefined' && M.bldType ? `<tr><th style="width:38%">ชนิดอาคาร</th><td>${esc(BLDG[M.bldType])}</td></tr>` : ''}<tr><th>กำลังอัดคอนกรีต f'c (ทรงกระบอก)</th><td>${M.fc} ksc</td></tr><tr><th>เหล็กเสริม</th><td>SD40 f<sub>y</sub> = ${M.fy} ksc · SR24 f<sub>y</sub> = ${M.fys} ksc</td></tr>
+      ${P.jobNo ? `<tr><th>เลขที่โครงการ</th><td>${esc(P.jobNo)}${P.rev ? ' · Rev.' + esc(P.rev) : ''}</td></tr>` : ''}<tr><th>วันที่</th><td>${esc(P.date || new Date().toLocaleDateString('th-TH'))}</td></tr></table>
+    <div style="display:grid;grid-template-columns:${sigs.length > 1 ? '1fr 1fr' : '1fr'};gap:10px 20px">${sigs.join('')}</div>
+    <div style="margin-top:16px;border:1.5px dashed #94a3b8;border-radius:6px;padding:10px;text-align:center;color:#64748b;font-size:12px">แนบสำเนาใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม (ลงนามรับรองสำเนาถูกต้อง)</div></div></section>`;
+  const toc = `<section class="pg cover kdtoc" style="padding:16mm 16mm"><div class="rb2"><h2 style="margin:0 0 2px;font-size:20px">สารบัญ</h2><div style="font-size:12px;color:#475569;margin-bottom:8px">${esc(M.name || '')}${P.jobNo ? ' · ' + esc(P.jobNo) : ''} — รายการคำนวณและแบบโครงสร้าง</div><div class="kdtocb" style="columns:2;column-gap:10mm;font-size:11.5px"></div>
+    <p style="font-size:11px;margin-top:10px">ผู้คำนวณ ${esc(CALC || '')} ${CALK ? 'กว. ' + esc(CALK) : ''} ลงนามทุกแผ่น ........................................</p></div></section>`;
+  return [cert, toc]; }
+function permitTocFill(ov) {
+  const box = ov.querySelector('.kdtocb'); if (!box) return; const C = [], D = [], seen = new Set(); let n = 0;
+  for (const g of ov.querySelectorAll('.pg')) { const rp = g.querySelector('.rp b'); if (!rp) continue; n++; const pg = rp.textContent, t = (g.querySelector('.rt b') || {}).textContent || '', sh = g.querySelector('.rb2 > .sheet');
+    const parts = []; { let dep = 0, cur = ''; for (let i = 0; i < t.length; i++) { const c = t[i]; if (c === '(') dep++; if (c === ')') dep = Math.max(0, dep - 1); if (!dep && t.startsWith(' / ', i)) { parts.push(cur); cur = ''; i += 2; continue; } cur += c; } parts.push(cur); }
+    for (const part of parts) { const b = part.replace(/\s*\(ต่อ\)/g, '').trim(); if (!b || seen.has(b)) continue; seen.add(b); (sh ? D : C).push([b.replace(/^แบบโครงสร้าง /, ''), pg]); } }
+  const li = ([t, p]) => `<div style="display:flex;gap:4px;break-inside:avoid"><span style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(t)}</span><span style="flex:0 0 auto">${p}</span></div>`;
+  box.innerHTML = `<b>รายการคำนวณ</b>${C.map(li).join('')}${D.length ? `<b style="display:block;margin-top:6px">แบบโครงสร้าง</b>${D.map(li).join('')}` : ''}`;
+  ov.querySelectorAll('.kdcnt').forEach(e => e.textContent = n); }
 
 // ================================================================== v247: ระบบสิทธิ์ใช้งาน (License) + ข้อตกลงการใช้งาน
 // ลิขสิทธิ์ © 2569 อาทิตย์ รัตนะ (Atid Rattana) — สงวนลิขสิทธิ์
