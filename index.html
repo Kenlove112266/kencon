@@ -8101,14 +8101,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 316</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 317</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 316 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 317 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -8223,23 +8223,26 @@ function stairPieces(st, d) { const g = KS.stairGeom(st); if (!d || g.Lshape || 
   const SP = t => { const q = String(t || '').match(/(DB|RB)\s*(\d+)\s*@\s*([\d.]+)/i); if (!q) return null; let v = +q[3]; if (v >= 1) v /= 100; return { k: q[1].toUpperCase(), d: +q[2], s: v }; };
   const sm = SP(d.bar), sd = SP(d.dist), sp = SP(d.stepBar); if (!sm) return null;
   const t = (st.t || 15) / 100, c = 0.025, W = g.Wd / 2, nf = g.nR / 2, Ls = Math.hypot(nf * g.T, nf * g.R), land = g.land || 1, flr = 0.6, lap = 40 * sm.d / 1000, hk = 12 * sm.d / 1000, cr = t / Math.sin(Math.atan2(g.R, g.T)), nB = Math.ceil(W / sm.s) + 1, P = [];
-  const put = (what, b, len, qty, shape) => { if (b && len > 0 && qty > 0) P.push({ what, k: b.k, d: b.d, len: Math.round(len * 100) / 100, qty: Math.round(qty), shape }); };
+  const put = (what, b, len, qty, shape, seg) => { if (b && len > 0 && qty > 0) P.push({ what, k: b.k, d: b.d, len: Math.round(len * 100) / 100, qty: Math.round(qty), shape, seg }); };
+  // v316: รูปดัดจริงของแต่ละชิ้น (โปรไฟล์ 2 มิติ หน่วย ม.) — ใช้วาดในตารางบาร์คัต · ผลรวมความยาวช่วง = ยาวตัด
+  const th = Math.atan2(g.R, g.T), cx = Math.cos(th), cy = Math.sin(th), path = (st0, ...mv) => { const pts = [st0.slice()]; let [x, y] = st0; for (const [L, ang] of mv) { if (!(L > 1e-4)) continue; x += L * Math.cos(ang); y += L * Math.sin(ang); pts.push([x, y]); } return pts; }, UP = Math.PI / 2, DN = -Math.PI / 2;
   const eL = hk;   // v235: ปลายชานพัก เหล็กบน/ล่างหักตัว L สั้น (ขอ 12d)   // v233b: ปลายชานพัก — เฉพาะเหล็กล่างงอขึ้นตัว L ยาวกลับ (ชิ้นเดียว)
   for (const [f, lo, up] of [[1, flr, land - c], [2, land - c, flr]]) { const tg = `ช่วงที่ ${f}: `;
-    put(tg + '① เหล็กเสริมหลักล่าง', sm, lo + (f === 2 ? eL : 0) + Ls + cr + lap + hk, nB, 'ล่างพื้น→ท้องบันได→ไขว้ขึ้นบนพื้น + ทาบ 40d + ขอ');
-    put(tg + '② เหล็กเสริมหลักบน', sm, up + (f === 1 ? eL : 0) + Ls + cr + lap + hk, nB, 'บนพื้น→ผิวบนบันได→ไขว้ลงล่างพื้น + ทาบ 40d + ขอ');
-    put(tg + '③ บนพื้นล่าง→ไขว้ลงล่างบันได', sm, lo + (f === 2 ? eL : 0) + cr + lap + hk, nB, 'ตรง + ทาบ 40d + ขอ');
-    put(tg + '④ ล่างพื้นบน→ไขว้ขึ้นบนบันได', sm, up + (f === 1 ? eL : 0) + cr + lap + hk, nB, 'ตรง + ทาบ 40d + ขอ');
-    if (sp) put(tg + '⑤ เหล็กลูกขั้น', sp, nf * (g.T + g.R) + 2 * 40 * sp.d / 1000, Math.ceil(W / sp.s) + 1, `งอซิกแซก ${nf} ขั้น หุ้มเหล็กขวาง + ฝัง 40d สองปลาย`);
+    const e1 = f === 2 ? eL : 0, e2 = f === 1 ? eL : 0, A0 = 0;
+    put(tg + '① เหล็กเสริมหลักล่าง', sm, lo + e1 + Ls + cr + lap + hk, nB, 'ล่างพื้น→ท้องบันได→ไขว้ขึ้นบนพื้น + ทาบ 40d + ขอ', path([0, e1], [e1, DN], [lo, A0], [Ls + cr + lap, th], [hk, DN]));
+    put(tg + '② เหล็กเสริมหลักบน', sm, up + e2 + Ls + cr + lap + hk, nB, 'บนพื้น→ผิวบนบันได→ไขว้ลงล่างพื้น + ทาบ 40d + ขอ', path([0, hk], [hk, DN], [lap + Ls + cr, th], [up, A0], [e2, DN]));
+    put(tg + '③ บนพื้นล่าง→ไขว้ลงล่างบันได', sm, lo + e1 + cr + lap + hk, nB, 'ตรง + ทาบ 40d + ขอ', path([0, -e1], [e1, UP], [lo + cr + lap, A0], [hk, UP]));
+    put(tg + '④ ล่างพื้นบน→ไขว้ขึ้นบนบันได', sm, up + e2 + cr + lap + hk, nB, 'ตรง + ทาบ 40d + ขอ', path([0, -hk], [hk, UP], [cr + lap + up, A0], [e2, UP]));
+    if (sp) { const an = 40 * sp.d / 1000, zz = [[an, A0]]; for (let i = 0; i < nf; i++) zz.push([g.R, UP], [g.T, A0]); zz.push([an, DN]); put(tg + '⑤ เหล็กลูกขั้น', sp, nf * (g.T + g.R) + 2 * an, Math.ceil(W / sp.s) + 1, `งอซิกแซก ${nf} ขั้น หุ้มเหล็กขวาง + ฝัง 40d สองปลาย`, path([0, 0], ...zz)); }
     put(tg + '⑥ เหล็กแนวขวางทุกมุมขั้น', sp || sm, W - 2 * c, nf, 'ตรง');
     // ⑦ ไม่มีชิ้นแยก — รวมในความยาวเหล็กบน/ล่างที่งอตัว L ยาวที่ปลายชานพักแล้ว
-    if (sd) put(tg + 'เหล็กกันร้าวทางขวาง (บน+ล่าง)', sd, W - 2 * c + 2 * Math.max(0.05, (t - 2 * c) * 0.4), 2 * (Math.ceil((lo + Ls + up) / sd.s) + 1), 'ยาวตลอด หักตัว L สั้นที่ปลายทั้งสองข้าง'); }
+    if (sd) { const lg = Math.max(0.05, (t - 2 * c) * 0.4); put(tg + 'เหล็กกันร้าวทางขวาง (บน+ล่าง)', sd, W - 2 * c + 2 * lg, 2 * (Math.ceil((lo + Ls + up) / sd.s) + 1), 'ยาวตลอด หักตัว L สั้นที่ปลายทั้งสองข้าง', path([0, lg], [lg, DN], [W - 2 * c, A0], [lg, UP])); } }
   return P; }
 // v193: ตารางตัดเหล็ก (Bar Bending Schedule) — รายการชิ้นเหล็กจริง (ความยาวตัด รูปงอ จำนวน) ตามกฎเดียวกับ BOQ + จัดตัดจากเหล็กยาว 10/12 ม. (FFD) ให้เศษน้อยที่สุด
 function bbsData() { if (!A || !DES) return null; const cov = (M.cover || 4) / 100, P = [];
   const BT = t => { const r = []; String(t || '').replace(/(\d+)\s*(DB|RB)\s*(\d+)/gi, (_, n, k, d) => { r.push({ n: +n, k: k.toUpperCase(), d: +d }); return _; }); return r; };
   const ST = t => { const q = String(t || '').match(/(DB|RB)\s*(\d+)\s*@\s*([\d.]+)/i); if (!q) return null; let sp = +q[3]; if (sp >= 1) sp /= 100; return { k: q[1].toUpperCase(), d: +q[2], s: sp }; };
-  const put = (grp, mark, what, k, d, len, qty, shape) => { if (!(len > 0) || !(qty > 0)) return; P.push({ grp, mark, what, bar: k + d, k, d, len: Math.round(len * 100) / 100, qty: Math.round(qty), shape }); };
+  const put = (grp, mark, what, k, d, len, qty, shape, seg) => { if (!(len > 0) || !(qty > 0)) return; P.push({ grp, mark, what, bar: k + d, k, d, len: Math.round(len * 100) / 100, qty: Math.round(qty), shape, seg }); };
   const colsAt = n => A.mem.filter(x => x.kind === 'C' && (x.na === n || x.nb === n) && KS.parseRC(x.sec)), halfCol = n => { const c = colsAt(n); return c.length ? Math.max(...c.map(x => Math.max(...KS.parseRC(x.sec)))) / 200 : 0; };
   const contAt = (e, n) => e.arcSet ? A.mem.some(o => o.kind === 'B' && !(o.src && o.src.arc === e.arc) && (o.na === n || o.nb === n)) : A.mem.some(o => o !== e && o.kind === 'B' && (o.na === n || o.nb === n) && Math.abs(((o.b[0] - o.a[0]) * (e.b[1] - e.a[1]) - (o.b[1] - o.a[1]) * (e.b[0] - e.a[0]))) < 1e-6 * o.L * e.L + 1e-9);
   const ringD = (b, h, sd) => [b - 2 * cov, h - 2 * cov, Math.max(0.075, 10 * sd / 1000)], ring = (b, h, sd) => { const [x, y, hk] = ringD(b, h, sd); return 2 * (x + y) + 2 * hk; };
@@ -8256,7 +8259,7 @@ function bbsData() { if (!A || !DES) return null; const cov = (M.cover || 4) / 1
     if (sl.kind === 'gs') { if (sS) put('พื้น', mk, 'ตะแกรงด้านสั้น', sS.k, sS.d, Ls, Ll / sS.s + 1, 'ตรง'); if (sL) put('พื้น', mk, 'ตะแกรงด้านยาว', sL.k, sL.d, Ll, Ls / sL.s + 1, 'ตรง'); continue; }
     if (sS) { put('พื้น', mk, sl.cant ? 'เหล็กบนทางยื่น' : 'เหล็กหลักด้านสั้น', sS.k, sS.d, Ls + 0.3, Ll / sS.s + 1, 'ตรง + ฝังคาน'); if (!sl.cant) put('พื้น', mk, 'เหล็กบนเสริมที่ขอบ', sS.k, sS.d, Ls / 4 + 0.15, 2 * (Ll / sS.s + 1), 'งอฉากลงคาน'); }
     if (sL) { put('พื้น', mk, sl.cant ? 'เหล็กกระจาย' : 'เหล็กด้านยาว', sL.k, sL.d, Ll + 0.3, Ls / sL.s + 1, 'ตรง + ฝังคาน'); if (!sl.cant) put('พื้น', mk, 'เหล็กบนเสริมที่ขอบ', sL.k, sL.d, Ls / 4 + 0.15, 2 * (Ls / sL.s + 1), 'งอฉากลงคาน'); } }
-  for (const st of M.stairs) { const SPc = stairPieces(st, DES.stair[st.id]); if (SPc) { const mk = DES.stair[st.id].mark || 'ST' + st.id; for (const x of SPc) put('บันได', mk, x.what, x.k, x.d, x.len, x.qty, x.shape); continue; } }
+  for (const st of M.stairs) { const SPc = stairPieces(st, DES.stair[st.id]); if (SPc) { const mk = DES.stair[st.id].mark || 'ST' + st.id; for (const x of SPc) put('บันได', mk, x.what, x.k, x.d, x.len, x.qty, x.shape, x.seg); continue; } }
   for (const st of M.stairs) { if (stairPieces(st, DES.stair[st.id])) continue; const d = DES.stair[st.id]; if (!d) continue; const g = KS.stairGeom(st), W = g.Lshape ? g.w : g.flights === 2 ? g.Wd / 2 : g.Wd, Lf = g.Lshape ? (g.L1 + g.L2) * g.slope + g.w : g.flights === 2 ? (g.L - (g.land || 1)) * g.slope + (g.land || 1) * 2 : g.L * g.slope, sm = ST(d.bar), sd = ST(d.dist), mk = d.mark || 'ST' + st.id;
     if (sm) put('บันได', mk, 'เหล็กหลัก (ตามความลาด)', sm.k, sm.d, (g.flights === 2 ? Lf / 2 : Lf) + 0.3, (W / sm.s + 1) * (g.flights === 2 ? 2 : 1), 'หักตามท้องบันได + ฝังคาน'); if (sd) put('บันได', mk, 'เหล็กกระจาย', sd.k, sd.d, W, Lf / sd.s + 1, 'ตรง'); }
   // v314: เหล็กล่างฐานราก งอขึ้นสองปลายถึงผิวบน แล้วพับปลายเข้า (12d ปัดขึ้นทีละ 5 ซม.) — แบบเดียวกับบาร์คัต Revit
@@ -8357,6 +8360,7 @@ const bcF = (v, n = 0) => (+v).toLocaleString('en-US', { minimumFractionDigits: 
 // ---------------------------------------------------------------- รูปเหล็ก (ภาพร่างในตาราง) — sh: {t:'line'|'L'|'U'|'ring'|'circle'|'Z', a,b,c (ซม.), hk}
 function bcShapeOf(x) {   // จากข้อมูลตารางตัดเหล็ก → ชนิดรูป + ขนาด (ซม.)
   const s = String(x.shape || ''), L = x.len * 100, d12 = 12 * x.d / 10;
+  if (x.seg && x.seg.length > 2) return { t: 'poly', pts: x.seg };   // v316: รูปดัดจริง (บันได)
   let m;
   if ((m = s.match(/ปลอกปิด\s*([\d.]+)×([\d.]+).*?ขอ 135°\s*([\d.]+)/))) return { t: 'ring', a: +m[1], b: +m[2], hk: +m[3] };
   if ((m = s.match(/วงกลม Ø([\d.]+)/))) return { t: 'circle', a: +m[1] };
@@ -8384,6 +8388,12 @@ function bcShapeSvg(sh, col, note) {   // ~ 150×44 px
       `<line x1="${x + w + 8}" y1="${y}" x2="${x + w + 8}" y2="${y + h}" ${dm}/>${tk(x + w + 8, y)}${tk(x + w + 8, y + h)}` + T(x + w + 12, y + h / 2 + 3, r(sh.b), 'start') +
       `<polyline points="${(A[0] + B[0]) / 2},${(A[1] + B[1]) / 2} ${x - 10},${y + h * 0.55} ${x - 14},${y + h * 0.55}" fill="none" ${dm}/>` + T(x - 16, y + h * 0.55 + 3, `${r(sh.hk)}`, 'end') + T(x - 16, y + h * 0.55 + 13, '(135°)', 'end');
     return `<svg viewBox="0 0 ${RW} ${RH}" width="${RW}" height="${RH}">${g}</svg>`; }
+  else if (sh.t === 'poly') {   // v316: วาดตามรูปดัดจริง + ความยาวแต่ละช่วง (ซม.)
+    const PW = 190, PH = 50, xs = sh.pts.map(p => p[0]), ys = sh.pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min((PW - 44) / Math.max(1e-6, x1 - x0), (PH - 16) / Math.max(1e-6, y1 - y0)), ox = (PW - (x1 - x0) * k) / 2, oy = (PH + (y1 - y0) * k) / 2;
+    const Q = sh.pts.map(([x, y]) => [ox + (x - x0) * k, oy - (y - y0) * k]); let lb = '';
+    for (let i = 0; i < Q.length - 1; i++) { const L = Math.hypot(sh.pts[i + 1][0] - sh.pts[i][0], sh.pts[i + 1][1] - sh.pts[i][1]) * 100, px = Math.hypot(Q[i + 1][0] - Q[i][0], Q[i + 1][1] - Q[i][1]); if (px < 9 && Q.length > 8) continue; const mx = (Q[i][0] + Q[i + 1][0]) / 2, my = (Q[i][1] + Q[i + 1][1]) / 2, dx = Q[i + 1][0] - Q[i][0], dy = Q[i + 1][1] - Q[i][1], n = Math.hypot(dx, dy) || 1; lb += `<text x="${(mx - dy / n * 7).toFixed(1)}" y="${(my + dx / n * 7 + 3).toFixed(1)}" text-anchor="middle" style="font:7.5px sans-serif;fill:#111">${r(L)}</text>`; }
+    if (Q.length > 8) { const zs = sh.pts.slice(1, -1); lb = lb.replace(/<text[^>]*>[^<]*<\/text>/g, ''); const s1 = Math.hypot(zs[1][0] - zs[0][0], zs[1][1] - zs[0][1]) * 100, s2 = Math.hypot(zs[2][0] - zs[1][0], zs[2][1] - zs[1][1]) * 100; lb = T(PW / 2, PH - 2, `ลูกตั้ง ${r(s1)} · ลูกนอน ${r(s2)} · ปลาย ${r(Math.hypot(sh.pts[1][0] - sh.pts[0][0], sh.pts[1][1] - sh.pts[0][1]) * 100)}`); }
+    return `<svg viewBox="0 0 ${PW} ${PH}" width="${PW}" height="${PH}"><polyline points="${Q.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${lb}</svg>`; }
   else if (sh.t === 'circle') g = `<circle cx="75" cy="20" r="14" ${st}/>` + T(110, 24, 'Ø' + r(sh.a), 'start');
   const nt = note && sh.t === 'line' && !/^ตรง/.test(note) ? `<text x="75" y="40" text-anchor="middle" style="font:7.5px sans-serif;fill:#555">${esc(String(note).slice(0, 38))}</text>` : '';
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}${nt}</svg>`;
@@ -8796,7 +8806,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 316;
+const KC_VER = 317;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
