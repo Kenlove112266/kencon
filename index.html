@@ -8059,7 +8059,8 @@ function openReport0() {
   const FLEG = `<div style="font-size:11px;margin-top:6px;border-top:1px solid #999;padding-top:4px;line-height:1.55"><b>สัญลักษณ์:</b> ① เหล็กล่างตะแกรงสองทาง ปลายงอฉากขึ้นถึงผิวบน (หุ้มล่าง 7.5 ซม. บน 5 ซม.) · ② เหล็กรัดรอบ วิ่งรอบฐานที่ผิวบน ผูกปลายขอเหล็กล่าง ทาบ 40d<sub>b</sub> · ③ เหล็กเสาเสียบ งอฉาก 12d<sub>b</sub> (≥ 25 ซม.) วางบนตะแกรงล่าง · ④ ปลอกเสาในฐานราก ≥ 2 ชุด · คอนกรีตหยาบหนา 5 ซม. บนทรายบดอัดแน่นหนา 10 ซม.${Object.values(DES.found).some(x => x.np) ? ' · ตัดหัวเข็มให้ได้ระดับ ฝังในฐาน 5 ซม.' : ''} · f'c ฐานราก ${M.found.fc} ksc · หน่วย: ซม.</div>`;
   // ---- structural drawing sheets
   if (!ONLY) { let no = 0; const S = () => 'S-' + String(++no).padStart(2, '0'), sh = (t, b, sc) => add(`แบบโครงสร้าง ${'S-' + String(no + 1).padStart(2, '0')} — ${t}`, sheetFrame(t, S(), b, sc));
-    sh('แปลนฐานรากและเสาตอม่อ', `<div class="c">${CF.foot}</div><div class="c">${CF.col}</div>`, '1:100');
+    const fk0 = Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })), fIn = fk0.length && fk0.length <= 8;   // v326: ตารางสรุปฐานรากรวมไว้ใต้แปลนฐานราก (แผ่นเดียว) เมื่อมีไม่เกิน 8 แบบ
+    sh('แปลนฐานรากและเสาตอม่อ', fIn ? `<style>.fpl svg{max-height:78mm;width:auto;max-width:100%}</style><div class="c fpl">${CF.foot}</div><div class="c fpl">${CF.col}</div><div style="margin-top:3mm"><b style="font-size:12px">ตารางสรุปฐานรากและตอม่อ</b>${FSUM(fk0)}${FLEG}</div>` : `<div class="c">${CF.foot}</div><div class="c">${CF.col}</div>`, '1:100');
     for (let k = 1; k < LV.length; k++) if (A.mem.some(e => e.kind === 'B' && Math.abs(e.a[2] - LV[k].z) < 1e-3)) sh(`แปลนพื้นและคาน ${LV[k].n}`, framePlanSheet(LV[k].z, `แปลนพื้นและคาน ${LV[k].n}`), '1:100');
     const ys = M.grid.y.map((_, j) => j), xs = M.grid.x.map((_, i) => i);
     for (let i = 0; i < ys.length; i += 2) sh(`รูปด้าน แนว ${ys.slice(i, i + 2).map(j => String.fromCharCode(65 + j)).join(', ')}`, `<div class="two2">${ys.slice(i, i + 2).map(j => `<div>${elevationSheet('y', j)}</div>`).join('')}</div>`, '1:100');
@@ -8074,7 +8075,7 @@ function openReport0() {
       for (let q = 0; q < CG.length; q += 3) sh('รายละเอียดปลอกถี่ปลายเสา และการต่อทาบเหล็กยืน' + (CG.length > 3 ? ` (${q / 3 + 1}/${Math.ceil(CG.length / 3)})` : ''), `<div class="two3">${CG.slice(q, q + 3).map(o => `<div class="c">${colSeisSvg(o.d, o.g.marks ? o.g.sec.replace('RC ', '') + ' ' + o.g.d.bars : o.g.mark)}</div>`).join('')}</div>`);
       const BG2 = DES.groups.beam.filter(g => g.d && g.d.seis); for (let q = 0; q < BG2.length; q += 3) sh('รายละเอียดปลอกถี่ปลายคาน และตำแหน่งต่อทาบ' + (BG2.length > 3 ? ` (${q / 3 + 1}/${Math.ceil(BG2.length / 3)})` : ''), BG2.slice(q, q + 3).map(g => `<div class="c">${beamSeisSvg(g.d, g.mark)}</div>`).join('')); }
     { const fk = Object.keys(fg).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })), PER = 18;   /* v310: ตารางสรุปฐานรากและตอม่อ (รูปเหล็ก 3 มิติดูในแบบบาร์คัต) */
-      const nS = Math.ceil(fk.length / PER); for (let q = 0; q < fk.length; q += PER) sh('สรุปฐานรากและตอม่อ' + (nS > 1 ? ` (${q / PER + 1}/${nS})` : ''), FSUM(fk.slice(q, q + PER)) + FLEG); }
+      const nS = Math.ceil(fk.length / PER); if (!fIn) for (let q = 0; q < fk.length; q += PER) sh('สรุปฐานรากและตอม่อ' + (nS > 1 ? ` (${q / PER + 1}/${nS})` : ''), FSUM(fk.slice(q, q + PER)) + FLEG); }
     for (const st of M.stairs) sh('รายละเอียดบันได ' + ((DES.stair[st.id] && DES.stair[st.id].mark) || 'ST-' + st.id), `<div class="c">${stairDetail(st, DES.stair[st.id])}</div>`);   // v216: บันไดแต่ละตัวขึ้นแผ่นใหม่ (ไม่ตกขอบ/ไม่ถูกตัด)
     if (M.roofs.length) sh('แปลนโครงหลังคาเหล็ก', roofUniq().map(({ rf }) => `<div class="c">${roofPlanSvg(rf)}</div>`).join('') + roofSchedule() + `<div class="c">${steelTypical()}</div>`);
     if (window.REP_EXPORT && DES.groups.slab.length) {   // v128: เฉพาะตอนส่งออก AutoCAD — แผ่นรายละเอียดพื้นทุกเบอร์
@@ -8239,14 +8240,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 325</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 326</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 325 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 326 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -9131,7 +9132,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 325;
+const KC_VER = 326;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
