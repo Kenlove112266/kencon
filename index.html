@@ -7684,9 +7684,10 @@ function footStd(f, col, Df, cd, opt) {
   const inset = cv => tri ? KS.capPoly(lay, f.e - cv) : null; // ฐานสามเหลี่ยม: เส้นขอบเหล็กหดเข้าจากขอบคอนกรีตเท่าระยะหุ้ม
   let pl = tri ? `<defs><clipPath id="${cid}"><polygon points="${pts(inset(0.075))}"/></clipPath></defs><polygon points="${pts(f.poly)}" fill="#f6f6f6" stroke="#222" stroke-width="1.4"/>` : `<rect x="${px}" y="${py}" width="${PW}" height="${PH}" fill="#f6f6f6" stroke="#222" stroke-width="1.4"/>`;
   if (tri) pl += `<g clip-path="url(#${cid})">`;
-  const nX = Math.min(bx.n, 16), nY = Math.min(by.n, 16), cvp = 0.075 * kp;
-  for (let k = 0; k < nY; k++) { const x = px + cvp + k * (PW - 2 * cvp) / Math.max(nY - 1, 1); pl += `<line x1="${x}" y1="${py + cvp}" x2="${x}" y2="${py + PH - cvp}" stroke="#c0392b" stroke-width=".7"/>`; }
-  for (let k = 0; k < nX; k++) { const y = py + cvp + k * (PH - 2 * cvp) / Math.max(nX - 1, 1); pl += `<line x1="${px + cvp}" y1="${y}" x2="${px + PW - cvp}" y2="${y}" stroke="#c0392b" stroke-width=".7"/>`; }
+  const nX = Math.min(bx.n, 16), nY = Math.min(by.n, 16), cvp = 0.075 * kp, FPL = tri && typeof footPolyLines === 'function' ? footPolyLines(f) : null, tri3 = !!(FPL && FPL.some(q => q.fan));
+  if (FPL) { const hasB = FPL.some(q => q.lay === 'B'), CL = { '1': '#c0392b', '2': '#2563eb', '3': '#7c3aed' }; for (const q of FPL) { if (q.lay === 'K' || (hasB && q.lay === 'T')) continue; const A1 = fpXY(q, q.a), B1 = fpXY(q, q.b); pl += `<line x1="${(cx0 + A1[0] * kp).toFixed(1)}" y1="${(cy0 - A1[1] * kp).toFixed(1)}" x2="${(cx0 + B1[0] * kp).toFixed(1)}" y2="${(cy0 - B1[1] * kp).toFixed(1)}" stroke="${CL[q.dir] || '#c0392b'}" stroke-width=".7"/>`; } }   /* v344: ฐานเข็ม 3 ต้น — เหล็กพัด 3 ชุดจากมุมเข็ม (ชุดเดียวกับบาคัต/Rebar View) */
+  else for (let k = 0; k < nY; k++) { const x = px + cvp + k * (PW - 2 * cvp) / Math.max(nY - 1, 1); pl += `<line x1="${x}" y1="${py + cvp}" x2="${x}" y2="${py + PH - cvp}" stroke="#c0392b" stroke-width=".7"/>`; }
+  if (!FPL) for (let k = 0; k < nX; k++) { const y = py + cvp + k * (PH - 2 * cvp) / Math.max(nX - 1, 1); pl += `<line x1="${px + cvp}" y1="${y}" x2="${px + PW - cvp}" y2="${y}" stroke="#c0392b" stroke-width=".7"/>`; }
   if (tri) pl += `</g>`;
   if (f.side) pl += tri ? `<polygon points="${pts(inset(0.045))}" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="5 2"/>` : `<rect x="${px + cvp * 0.6}" y="${py + cvp * 0.6}" width="${PW - 1.2 * cvp}" height="${PH - 1.2 * cvp}" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="5 2"/>`;
   pl += `<line x1="${cx0}" y1="${py - 14}" x2="${cx0}" y2="${py + PH + 8}" stroke="#777" stroke-width=".5" stroke-dasharray="8 3 2 3"/><line x1="${px - 8}" y1="${cy0}" x2="${px + PW + 14}" y2="${cy0}" stroke="#777" stroke-width=".5" stroke-dasharray="8 3 2 3"/>`;
@@ -7699,7 +7700,7 @@ function footStd(f, col, Df, cd, opt) {
   if (pile && lay.length > 1) { const xs = [...new Set(lay.map(p => Math.round(p[0] * 1000) / 1000))].sort((a, b) => a - b); if (xs.length > 1) { let t = ''; for (let k = 0; k < xs.length - 1; k++) t += dimH(cx0 + xs[k] * kp, cx0 + xs[k + 1] * kp, py - 12, `${((xs[k + 1] - xs[k]) * 100).toFixed(0)}`); t += dimH(px, cx0 + xs[0] * kp, py - 12, `${((xs[0] + Bx / 2) * 100).toFixed(0)}`); pl += t; } }
   pl += `<text x="${cx0}" y="${py + PH + 42}" font-size="10.5" font-weight="700" text-anchor="middle">แปลน ${f.mark}${pile ? ` (เข็ม ${f.np} ต้น)` : ''}</text><text x="${cx0}" y="${py + PH + 55}" font-size="8.5" text-anchor="middle">หน่วย: ซม.</text>`;
   // ---------- SECTION A–A
-  const Lp = pile ? 0.6 : 0, sand = 0.10, lean = 0.05, emb = pile ? 0.05 : 0, colUp = cmp ? 0.32 : 0.5;
+  const Lp = pile ? 0.6 : 0, sand = 0.10, lean = 0.05, emb = pile ? (f.emb || 5) / 100 : 0, colUp = cmp ? 0.32 : 0.5;
   const ks = cmp ? Math.min((pile ? 175 : 210) / Math.max(Bx, 0.9), 170 / (colUp + h + lean + sand + Lp + 0.1)) : Math.min(260 / Math.max(Bx, 0.9), 230 / (colUp + h + lean + sand + Lp + 0.1)), SW = Bx * ks, ox = cmp ? px + PW + 64 : 330, yTop = (cmp ? 54 : 84) + colUp * ks, yBot = yTop + h * ks, xL = ox, xR = ox + SW, cx = ox + SW / 2;
   const cv = 0.075 * ks, cvt = 0.05 * ks, yb = yBot - cv - (pile ? 0 : 0), yt = yTop + cvt, cw = c * ks;
   let se = '';
@@ -7713,10 +7714,11 @@ function footStd(f, col, Df, cd, opt) {
   se += `<path d="M${cx - cw / 2 - 6} ${yTop - colUp * ks + 6} l6 -4 l${cw / 2} 6 l${cw / 2} -6 l6 4" fill="none" stroke="#222" stroke-width=".7"/>`;
   // ① ตะแกรงล่าง: เหล็กแนว X (เส้น) งอขอ 90° ขึ้น + เหล็กแนว Y (จุด) วางทับ
   const hk = (h - 0.075 - 0.05) * ks, xa = xL + cv * 0.75, xb = xR - cv * 0.75;
-  se += `<polyline class="rb" points="${xa},${yb - hk} ${xa},${yb} ${xb},${yb} ${xb},${yb - hk}"/>`;
-  const nd = Math.min(by.n, 14); for (let k = 0; k < nd; k++) se += `<circle cx="${xa + 6 + k * (xb - xa - 12) / Math.max(nd - 1, 1)}" cy="${yb - 3.2}" r="2" class="rd"/>`;
+  if (tri3) { const dd = Math.max(2.4, Math.max(bx.d, by.d) / 1000 * ks); for (let k = 0; k < 3; k++) { const y = yb - k * dd * 1.15; se += `<polyline class="rb" points="${xa + k * 2},${yb - hk} ${xa + k * 2},${y} ${xb - k * 2},${y} ${xb - k * 2},${yb - hk}" style="stroke:${['#c0392b', '#2563eb', '#7c3aed'][k]}"/>`; } }   /* v344: 3 ชุดซ้อน 3 ชั้น */
+  else se += `<polyline class="rb" points="${xa},${yb - hk} ${xa},${yb} ${xb},${yb} ${xb},${yb - hk}"/>`;
+  const nd = tri3 ? 0 : Math.min(by.n, 14); for (let k = 0; k < nd; k++) se += `<circle cx="${xa + 6 + k * (xb - xa - 12) / Math.max(nd - 1, 1)}" cy="${yb - 3.2}" r="2" class="rd"/>`;
   // ② เหล็กรัดรอบ (ฐานเข็ม): วิ่งรอบฐานที่ผิวบน ผูกกับปลายขอเหล็กล่าง — แสดงจุดที่มุม + เส้นประตามแนวยาว
-  if (f.side) for (let k = 0; k < f.side.n; k++) { const y = k === 0 ? yt : (yt + yb) / 2; se += `<line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="6 3"/><circle cx="${xa}" cy="${y}" r="2.4" fill="#1d4ed8"/><circle cx="${xb}" cy="${y}" r="2.4" fill="#1d4ed8"/>`; }
+  if (f.side) for (let k = 0; k < f.side.n; k++) { const y = yt + k * (yb - 8 - yt) / Math.max(1, f.side.n - 1); se += `<line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="6 3"/><circle cx="${xa}" cy="${y}" r="2.4" fill="#1d4ed8"/><circle cx="${xb}" cy="${y}" r="2.4" fill="#1d4ed8"/>`; }
   // ④ เหล็กเสาเสียบ งอฉากวางบนตะแกรงล่าง + ⑤ ปลอกเสาในฐาน 2 ชุด
   const dx = cw / 2 - Math.max(3, 0.04 * ks), lg = leg / 100 * ks, ydw = yb - 5.5;
   for (const sg of [-1, 1]) se += `<polyline class="rb" points="${cx + sg * dx},${yTop - colUp * ks + 4} ${cx + sg * dx},${ydw} ${cx + sg * (dx + lg)},${ydw}" style="stroke:#7c3aed"/>`;
@@ -7734,10 +7736,11 @@ function footStd(f, col, Df, cd, opt) {
   se += lead(cx + dx, yTop - colUp * ks * 0.7, tx, nx(), `③ เหล็กเสาเสียบ ${esc(colBars)} งอฉาก ${leg.toFixed(0)} ซม. วางบนตะแกรงล่าง`);
   se += lead(cx - dx, tieY[2], tx, nx(), `④ ปลอกเสา ${esc(colTie)} ในฐานราก ≥ 2 ชุด`);
   if (f.side) se += lead(xb, yt, tx, nx(), `② DB${f.side.d} รัดรอบ${f.side.n > 1 ? ` ${f.side.n} ชั้น` : ''} (ผูกปลายขอเหล็กล่าง ทาบ 40db)`);
+  if (tri3) se += lead(xR - cv * 3, yb, tx, nx(), `① เหล็กล่าง ${Math.max(bx.n, by.n)}DB${Math.max(bx.d, by.d)} × 3 ชุด (3 ชั้น) พัดจากมุมเข็ม`); else
   se += lead(xR - cv * 3, yb, tx, nx(), `① เหล็กล่าง ${bx === by || (bx.n === by.n && bx.d === by.d) ? bTxt(bx, '# ทั้งสองทาง') : bTxt(bx, '(X)') + ' / ' + bTxt(by, '(Y)')}`);
   if (!cmp) se += `<text class="dt" x="${tx + 8}" y="${nx() + 3}">&#160;&#160;&#160;ปลายงอฉากขึ้นจนถึงผิวบน (หุ้ม 5 ซม.) · ระยะหุ้มล่าง 7.5 ซม.</text>`;
   se += lead(xR + 0.03 * ks, yBot + lean * ks / 2, tx, nx(), 'คอนกรีตหยาบ (Lean) หนา 5 ซม.') + lead(xR + 0.03 * ks, yBot + (lean + sand / 2) * ks, tx, nx(), 'ทรายรองพื้นบดอัดแน่น หนา 10 ซม.');
-  if (pile) { const X = cx + xsP[xsP.length - 1] * ks; se += lead(X, yBot + (lean + sand + Lp * 0.55) * ks, tx, nx() + 4, `${esc(pName)} จำนวน ${f.np} ต้น`); if (!cmp) se += `<text class="dt" x="${tx + 8}" y="${nx() + 6}">&#160;&#160;&#160;รับน้ำหนักปลอดภัย ${(f.Qp / 1000).toFixed(1)} ตัน/ต้น · ตัดหัวเข็มฝังในฐาน 5 ซม.</text>`; ly += 3; }
+  if (pile) { const X = cx + xsP[xsP.length - 1] * ks; se += lead(X, yBot + (lean + sand + Lp * 0.55) * ks, tx, nx() + 4, `${esc(pName)} จำนวน ${f.np} ต้น`); if (!cmp) se += `<text class="dt" x="${tx + 8}" y="${nx() + 6}">&#160;&#160;&#160;รับน้ำหนักปลอดภัย ${(f.Qp / 1000).toFixed(1)} ตัน/ต้น · ตัดหัวเข็มฝังในฐาน ${f.emb || 5} ซม.</text>`; ly += 3; }
   // น้ำหนักที่กระทำ: P ลงที่หัวเสา, แรงดันดิน/แรงปฏิกิริยาเข็มขึ้น
   { const yc = yTop - colUp * ks; se += `<defs><marker id="ar9" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#dc2626"/></marker><marker id="ar8" markerWidth="8" markerHeight="8" refX="4" refY="1" orient="auto"><path d="M0,8 L8,8 L4,0 z" fill="#ea580c"/></marker></defs>`;
     se += `<line x1="${cx}" y1="${yc - 34}" x2="${cx}" y2="${yc - 3}" stroke="#dc2626" stroke-width="2" marker-end="url(#ar9)"/><text x="${cx - 6}" y="${yc - 38}" font-size="9.5" font-weight="700" fill="#dc2626" text-anchor="end">P = ${(f.P / 1000).toFixed(2)} t</text><text x="${cx + 6}" y="${yc - 38}" font-size="9" fill="#dc2626">P<tspan font-size="7" dy="2">u</tspan><tspan dy="-2"> = ${(f.Pu / 1000).toFixed(2)} t</tspan></text>`;
@@ -8364,14 +8367,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 343</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 344</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 343 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 344 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -9372,7 +9375,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 343;
+const KC_VER = 344;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
