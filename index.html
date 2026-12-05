@@ -6930,9 +6930,14 @@ function dlgSeis() {
 (function () { const st = document.createElement('style'); st.textContent = '.advbox{border:1px solid #f59e0b;background:rgba(245,158,11,.08);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12.5px;line-height:1.55}.advbox .advh{font-weight:700;color:#d97706;margin-bottom:4px}.advbox button{margin-top:6px}'; document.head.appendChild(st); })();
 // ---------------------------------------------------------------- drawings (report)
 const SZ_CSS = `<style>.sz text{font-family:sans-serif}.sz .dm{stroke:#333;stroke-width:.6}.sz .dt{font-size:9px;text-anchor:middle;fill:#111}.sz .nt{font-size:8.5px;fill:#333}.sz .hd{font-size:10px;font-weight:700}</style>`;
+// v352: คานโค้ง — รูปด้าน/ตารางปลอกถี่ ใช้ความยาวทั้งโค้ง (ระหว่างผิวเสา) แทนความยาวท่อนวิเคราะห์
+function arcSeisD(d) { if (!d || !d.seis || !A || !DES) return d; let g = null; for (const id in DES.mem) if (DES.mem[id] === d) { const e = A.mem.find(x => x.id === id || String(x.id) === String(id)); g = e && e.src && e.src.arc; break; } if (!g || typeof rbArcPlan !== 'function') return d;
+  const PL = rbArcPlan(g), Ln = PL && PL.Ln; if (!(Ln > 0.3)) return d; const z = d.seis, o = Object.assign({}, z, { Ln, arcL: true });
+  o.lo = Math.min(z.lo || 0, Ln / 2); if (typeof stirPos === 'function') { const SP = stirPos(Ln, z.duct ? z : null, { s: z.st && z.st.s }); o.nEnd = z.duct ? Math.round(SP.filter(q => q[1]).length / 2) : 0; o.nMid = SP.filter(q => !q[1]).length; }   // จำนวนเดียวกับตารางตัดเหล็ก
+  return Object.assign({}, d, { seis: o }); }
 function beamSeisSvg(d, mark) {
-  const s = d.seis; if (!s) return ''; const W = 640, H = 230, cw = 34, x0 = 30 + cw, x1 = W - 30 - cw, y0 = 70, hh = 70, k = (x1 - x0) / s.Ln, lo = s.duct ? s.lo * k : 0;
-  let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" class="sz" style="max-width:${W}px">${SZ_CSS}<text x="${W / 2}" y="16" class="hd" text-anchor="middle">รูปด้านคาน ${esc(mark || '')} – เหล็กปลอกถี่ปลายคาน และตำแหน่งต่อทาบ (${DUCT_NAME[s.duct]})</text>`;
+  d = arcSeisD(d); const s = d.seis; if (!s) return ''; const W = 640, H = 230, cw = 34, x0 = 30 + cw, x1 = W - 30 - cw, y0 = 70, hh = 70, k = (x1 - x0) / s.Ln, lo = s.duct ? s.lo * k : 0;
+  let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" class="sz" style="max-width:${W}px">${SZ_CSS}<text x="${W / 2}" y="16" class="hd" text-anchor="middle">รูปด้านคาน${s.arcL ? 'โค้ง (คลี่ตามแนวโค้ง)' : ''} ${esc(mark || '')} – เหล็กปลอกถี่ปลายคาน และตำแหน่งต่อทาบ (${DUCT_NAME[s.duct]})</text>`;
   for (const cx of [30, x1]) g += `<rect x="${cx}" y="${y0 - 26}" width="${cw}" height="${hh + 52}" fill="#e5e7eb" stroke="#555"/>`;
   g += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${hh}" fill="#fff" stroke="#111" stroke-width="1.2"/>`;
   // no-lap zones (joint + 2h)
@@ -6953,7 +6958,7 @@ function beamSeisSvg(d, mark) {
   // dims
   const dim = (a, b, y, t) => g += `<line class="dm" x1="${a}" y1="${y}" x2="${b}" y2="${y}"/><line class="dm" x1="${a}" y1="${y - 4}" x2="${a}" y2="${y + 4}"/><line class="dm" x1="${b}" y1="${y - 4}" x2="${b}" y2="${y + 4}"/><text x="${(a + b) / 2}" y="${y - 3}" class="dt">${t}</text>`;
   const yd = y0 + hh + 34; if (s.duct) { dim(x0, x0 + lo, yd, `2h = ${fmt(s.lo, 2)} (@${s.sEnd} ซม.)`); dim(x1 - lo, x1, yd, `2h = ${fmt(s.lo, 2)} (@${s.sEnd} ซม.)`); dim(x0 + lo, x1 - lo, yd, `ช่วงกลาง @${s.sMid} ซม.`); }
-  dim(x0, x1, yd + 20, `ช่วงสุทธิ L<tspan font-size="7">n</tspan> = ${fmt(s.Ln, 2)} ม.`);
+  dim(x0, x1, yd + 20, `ช่วงสุทธิ${s.arcL ? 'ตามโค้ง' : ''} L<tspan font-size="7">n</tspan> = ${fmt(s.Ln, 2)} ม.`);
   g += `<text x="30" y="${H - 6}" class="nt">ปลอกแรกห่างผิวเสา 5 ซม. · ${s.duct ? '▬ สีชมพู = ห้ามต่อทาบ (ในจุดต่อและช่วง 2h) · ' : ''}ปลอก ${s.st.k}${s.st.d} ปลาย ${s.nEnd} เส้น/ข้าง กลาง ${s.nMid} เส้น · เหล็กล่างต่อใกล้ที่รองรับ เหล็กบนต่อกลางช่วง</text>`;
   return g + '</svg>';
 }
@@ -6980,7 +6985,7 @@ function colSeisSvg(d, mark) {
     <text x="10" y="${H - 21}" class="nt">${esc(s.lapTxt.length > 70 ? s.lapTxt.slice(0, 70) + '…' : s.lapTxt)}</text><text x="10" y="${H - 8}" class="nt">${!s.lap ? 'ไม่มีรอยต่อในชั้นนี้' : s.intrude > 0 ? `ช่วงทาบล้ำเข้าช่วงปลอกถี่ ${fmt(s.intrude * 100, 0)} ซม. (IMF ไม่ห้าม ปลอกช่วงนั้นยังถี่ตาม l_o)` : 'รอยทาบอยู่ช่วงกลางความสูงเสา ไม่ซ้อนกัน'}</text>`;
   return g + '</svg>';
 }
-function seisBeamTable(d) { const s = d.seis; if (!s) return ''; return `<table class="t sm"><tr><th colspan="2">ง. รายละเอียดต้านแผ่นดินไหว – ${DUCT_NAME[s.duct]}</th></tr><tr><td>ช่วงปลอกถี่จากผิวเสา (2h)</td><td>${fmt(s.lo, 2)} ม. ทั้งสองปลาย · ปลอกแรกห่าง 5 ซม.</td></tr><tr><td>ระยะเรียงปลอกปลายคาน s<sub>end</sub></td><td><b>${s.st.k}${s.st.d}@${s.sEnd} ซม.</b> (${s.nEnd} เส้น/ปลาย)</td></tr><tr><td>ระยะเรียงปลอกกลางคาน s<sub>mid</sub></td><td><b>${s.st.k}${s.st.d}@${s.sMid} ซม.</b> (${s.nMid} เส้น) ≤ d/2 และ ≤ ที่ออกแบบรับเฉือน</td></tr><tr><td>ระยะทาบ l<sub>s</sub></td><td>${fmt(s.ls, 2)} ม. · ${esc(s.botLap)} · ${esc(s.topLap)} · ห้ามต่อทาบในจุดต่อคาน-เสาและช่วง 2h</td></tr></table>`; }
+function seisBeamTable(d) { d = arcSeisD(d); const s = d.seis; if (!s) return ''; return `<table class="t sm"><tr><th colspan="2">ง. รายละเอียดต้านแผ่นดินไหว – ${DUCT_NAME[s.duct]}</th></tr><tr><td>ช่วงปลอกถี่จากผิวเสา (2h)</td><td>${fmt(s.lo, 2)} ม. ทั้งสองปลาย · ปลอกแรกห่าง 5 ซม.</td></tr><tr><td>ระยะเรียงปลอกปลายคาน s<sub>end</sub></td><td><b>${s.st.k}${s.st.d}@${s.sEnd} ซม.</b> (${s.nEnd} เส้น/ปลาย)</td></tr><tr><td>ระยะเรียงปลอกกลางคาน s<sub>mid</sub></td><td><b>${s.st.k}${s.st.d}@${s.sMid} ซม.</b> (${s.nMid} เส้น) ≤ d/2 และ ≤ ที่ออกแบบรับเฉือน</td></tr><tr><td>ระยะทาบ l<sub>s</sub></td><td>${fmt(s.ls, 2)} ม. · ${esc(s.botLap)} · ${esc(s.topLap)} · ห้ามต่อทาบในจุดต่อคาน-เสาและช่วง 2h</td></tr></table>`; }
 function seisColTable(d) { const s = d.seis; if (!s) return ''; return `<tr><th colspan="2">4. รายละเอียดต้านแผ่นดินไหว – ${DUCT_NAME[s.duct]}</th></tr><tr><td>ช่วงปลอกถี่ l<sub>o</sub> = max(ด้านกว้าง, L<sub>u</sub>/6, 50 ซม.)</td><td>${fmt(s.lo, 2)} ม. ทั้งบน-ล่าง (L<sub>u</sub> = ${fmt(s.Lu, 2)} ม.)</td></tr><tr><td>ปลอกช่วง l<sub>o</sub> / ช่วงกลาง</td><td><b>${s.st.k}${s.st.d}@${s.sEnd} / @${s.sMid} ซม.</b></td></tr><tr><td>การต่อทาบเหล็กยืน</td><td>${esc(s.lapTxt)}</td></tr>`; }
 // v194: 3D rebar view ย้ายไปรวมใน rebarLines (app.js) — ปลอกถี่ช่วงปลาย + ทาบสลับ + คอนกรีตโปร่ง
 
@@ -8104,7 +8109,7 @@ function openReport0() {
       <h3>ข. แผนภาพแรงภายใน (กรณีวิกฤต ${esc(BL.combo)})</h3><p class="note">${BL.arc ? `คานโค้งทั้งตัว ${BL.line} · แกนนอน = ระยะตามโค้ง · <span style="color:#2563eb">เส้นทึบสีน้ำเงิน = ค่าสูงสุด</span> · <span style="color:#dc2626">เส้นประสีแดง = ค่าต่ำสุด</span> ของทุกกรณีน้ำหนัก · โมเมนต์บวก = ท้องคานรับแรงดึง · แรงบิดจากแบบจำลองหลัก (ค่าออกแบบ T<sub>u</sub> ดูข้อ 4 — ใช้ค่ามากสุดของ 2 กรณีสติฟเนสบิด)` : `คานต่อเนื่อง ${BL.line} · ${BL.n} ช่วง · ลูกศรสีแดง = แรงปฏิกิริยาที่เสา/คานรองรับ (บวก = ขึ้น) · โมเมนต์บวก = ท้องคานรับแรงดึง (วาดด้านบน)`}</p><div class="c">${BL.svg}</div>
       <h3>ค. หน้าตัดและการเสริมเหล็ก</h3><div class="two3">${['ปลายซ้าย', 'กลางช่วง', 'ปลายขวา'].map((t, i) => `<div class="c">${secStd(d.b, d.h, i === 1 ? KS.splitBars(d.gTop || d.top).main : (d.gTop || d.top), i === 1 ? (d.gBot || d.bot) : KS.splitBars(d.gBot || d.bot).main, d.gStir || d.stir, g.mark, t)}</div>`).join('')}</div>`);
     addT('beam:' + g.mark)(`4.${g.mark} คาน ${g.mark} (ต่อ)`, `${d.seis ? `<div class="c">${beamSeisSvg(d, g.mark)}</div>${seisBeamTable(d)}` : ''}
-      <table class="t sm"><tr><th colspan="4">1. Design Data</th></tr><tr><td>หน้าตัด / ช่วงวิกฤต</td><td colspan="3">${esc(g.sec)} · ${lead.id} ยาว ${fmt(L, 2)} ม. · d = ${fmt(d.d, 1)} ซม. · ${stdName()}</td></tr>
+      <table class="t sm"><tr><th colspan="4">1. Design Data</th></tr><tr><td>หน้าตัด / ช่วงวิกฤต</td><td colspan="3">${esc(g.sec)} · ${lead.src && lead.src.arc && rbArcRun(lead.src.arc) ? `คานโค้งยาวตามโค้ง ${fmt(rbArcRun(lead.src.arc).L, 2)} ม. · ท่อนวิกฤต ${lead.id} (${fmt(L, 2)} ม.)` : `${lead.id} ยาว ${fmt(L, 2)} ม.`} · d = ${fmt(d.d, 1)} ซม. · ${stdName()}</td></tr>
       <tr><th>2. Bending Moment Capacity</th><th>END-I</th><th>MID</th><th>END-J</th></tr>
       <tr><td>(−) Load combination No.</td>${env.map(e => `<td>${e.cn ? 'U' + e.cn : '-'}</td>`).join('')}</tr><tr><td>Moment (−Mu) ${uM()}</td>${env.map(e => `<td>${fF(-e.mn)}</td>`).join('')}</tr><tr><td>Strength (φMn) ${uM()}</td>${env.map(() => `<td>${fF(cT)}</td>`).join('')}</tr><tr><td>Check ratio</td>${env.map(e => `<td>${fmt(-e.mn / cT, 3)}</td>`).join('')}</tr>
       <tr><td>(+) Load combination No.</td>${env.map(e => `<td>${e.cp ? 'U' + e.cp : '-'}</td>`).join('')}</tr><tr><td>Moment (+Mu) ${uM()}</td>${env.map(e => `<td>${fF(e.mp)}</td>`).join('')}</tr><tr><td>Strength (φMn) ${uM()}</td>${env.map(() => `<td>${fF(cB)}</td>`).join('')}</tr><tr><td>Check ratio</td>${env.map(e => `<td>${fmt(e.mp / cB, 3)}</td>`).join('')}</tr>
@@ -8441,14 +8446,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 351</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 352</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 351 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 352 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -9475,7 +9480,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 351;
+const KC_VER = 352;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
