@@ -1651,7 +1651,9 @@ function designFooting(A, i) { const f = designFooting0(A, i); try { footMesh(A.
 //   ตะแกรงบนจำเป็นเมื่อผิวบนรับดึง (แรงถอน · เยื้องศูนย์เกินเคิร์น · ฐานร่วมช่วงระหว่างเสา = ออกแบบแล้วใน designCombined) · ฐานหนา ≥ 1.0 ม. แนะนำตะแกรงบนกันร้าว
 //   ตะแกรงบนที่ไม่มีโมเมนต์ลบ: As ≥ 0.0009·b·h ต่อทิศ (ครึ่งของ 0.0018·b·h ACI 24.4.3.2 แบ่งสองผิว) · DB12 ขึ้นไป · ระยะห่าง ≤ 30 ซม.
 function footMesh(m, f, n) { if (!f || f.comb || !f.bx) return; const ov = m.found && m.found.ov && n ? m.found.ov[fkey(n.x, n.y)] : null, md = (ov && ov.mesh) || (m.found && m.found.mesh) || 'up';
-  f.mesh = ['up', 'down', 'both'].includes(md) ? md : 'up'; if (f.mesh === 'up') { if (f.h >= 100) f.meshNote = 'ฐานหนา ≥ 1.0 ม. — แนะนำเพิ่มตะแกรงบน (หงาย+คว่ำ) กันร้าวผิวบน'; return; }
+  f.mesh = ['up', 'down', 'both'].includes(md) ? md : 'up';
+  if (f.np === 3 && f.mesh !== 'up') { f.mesh = 'up'; f.meshNote = 'เข็ม 3 ต้น ใช้ตะกร้อหงายเท่านั้น (หงาย+คว่ำ/คว่ำ เทคอนกรีตและผูกเหล็กยาก) — ถ้าไม่พอ ให้เพิ่มจำนวน/ขนาดเหล็ก หรือขยายฐาน'; return; }   // v346
+  if (f.mesh === 'up') { if (f.h >= 100) f.meshNote = 'ฐานหนา ≥ 1.0 ม. — แนะนำเพิ่มตะแกรงบน (หงาย+คว่ำ) กันร้าวผิวบน'; return; }
   const Bx = f.Bx || f.B, By = f.By || f.B, h = f.h;
   if (f.mesh === 'both') { const top = Wc => { const As = 0.0009 * Wc * h; let n2 = 2, d = 12; for (const dd of barSet(m, [12, 16, 20])) { n2 = Math.max(Math.ceil(As / AB(dd)), Math.ceil((Wc - 15) / 30) + 1, 2); d = dd; if ((Wc - 15) / Math.max(n2 - 1, 1) >= 10) break; } return { n: n2, d, sp: (Wc - 15) / Math.max(n2 - 1, 1), As }; };
     f.tx = top(By * 100); f.ty = top(Bx * 100); f.bars += f.tri && f.np === 3 ? ` · บน ${Math.max(f.tx.n, f.ty.n)}DB${Math.max(f.tx.d, f.ty.d)} × 3 ชุด` : ` · บน X ${f.tx.n}DB${f.tx.d} · Y ${f.ty.n}DB${f.ty.d}`; return; }
@@ -1752,7 +1754,7 @@ function pileCapDesign(m, F, i, P, Pu, svc, c, cs, ov) {
   const fu = P > 0 ? Pu / P : 1.5, Ru = lay.map(() => Rmax * fu), cx = cs[0] / 100, cy = cs[1] / 100, rt = Math.sqrt(F.fc);
   const frac = (dist) => Math.max(0, Math.min(1, dist / D + 0.5)); // ส่วนของเข็มที่อยู่นอกหน้าตัด (ACI: เชิงเส้นในช่วง ±D/2)
   let h, d, db = 16, chk = null;
-  const hFix = ov && ov.h > 0 ? +ov.h : 0, emb = F.meshDown ? Math.round(Math.max(D, 0.15) * 100) : 0;   // v332: ตะกร้อคว่ำเดี่ยว — หัวเข็มฝังในฐาน ≥ D (≥ 15 ซม.) · เหล็กพาดวางบนหัวเข็ม → d = h − ฝังเข็ม − d_b/2
+  const hFix = ov && ov.h > 0 ? +ov.h : 0, emb = F.meshDown && np !== 3 ? Math.round(Math.max(D, 0.15) * 100) : 0;   /* v346: เข็ม 3 ต้น = หงายเท่านั้น */   // v332: ตะกร้อคว่ำเดี่ยว — หัวเข็มฝังในฐาน ≥ D (≥ 15 ซม.) · เหล็กพาดวางบนหัวเข็ม → d = h − ฝังเข็ม − d_b/2
   for (h = hFix || Math.ceil(Math.max(np === 1 ? 40 : 50, emb ? emb + 1.0 + 30 : 0) / 5) * 5; h <= (hFix || 200); h += 5) {   // v334: ตะกร้อคว่ำ — d (วัดจากเหล็กพาดบนหัวเข็ม) ≥ 30 ซม. ACI 318-19 §13.4.2.1 → h ≥ ฝังเข็ม + d_b/2 + 30
     d = emb ? h - emb - 1.0 : h - 7.5 - 5 - 1.6; const dm = d / 100;
     const b0 = 2 * (cs[0] + d) + 2 * (cs[1] + d), Vp = lay.reduce((t, [x, y], k) => t + Ru[k] * Math.max(frac(Math.abs(x) - (cx + dm) / 2), frac(Math.abs(y) - (cy + dm) / 2)), 0), pVp = phiV(m) * 1.06 * rt * b0 * d;
@@ -4463,13 +4465,14 @@ function dlgFoundOpts() {
     <label>Q_a กำหนดเอง (กก./ต้น) / ขนาด (ม.)</label><span><input id="fp" type="number" value="${f.Qp}" style="width:6em"> <input id="fd" type="number" step="0.01" value="${f.pileD}" style="width:4em"></span>
     <label>โมเมนต์ที่โคนเสา</label><select id="fmto"><option value="footing" ${f.mTo !== 'tie' ? 'selected' : ''}>ฐานรากรับโมเมนต์ด้วย (P + M)</option><option value="tie" ${f.mTo === 'tie' ? 'selected' : ''}>ถ่ายให้คานคอดิน — ฐานเป็นหมุด รับแรงตามแนวแกน (P)</option></select>
     <label>จำนวนเสาเข็มต่อฐาน</label><span style="display:flex;gap:8px;align-items:center"><select id="fnp"><option value="0" ${!f.np ? 'selected' : ''}>อัตโนมัติ (น้อยสุดที่รับได้)</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${+f.np === n ? 'selected' : ''}>${n} ต้น</option>`).join('')}</select><span id="fnpG">${pileLaySvg(+f.np || 4)}</span></span>
+    <label>ตะแกรงเหล็กฐานราก (ตะกร้อ) — ทุกฐาน</label><span><select id="fmesh"><option value="up" ${(f.mesh || 'up') === 'up' ? 'selected' : ''}>หงาย — ตะแกรงล่าง ขางอขึ้น</option><option value="down" ${f.mesh === 'down' ? 'selected' : ''}>คว่ำ — ตะแกรงบน ขางอลง + เหล็กพาดหัวเข็ม (เฉพาะฐานเข็ม)</option><option value="both" ${f.mesh === 'both' ? 'selected' : ''}>หงาย + คว่ำ — ตะแกรงล่าง + ตะแกรงบน</option></select><br><label style="font-weight:normal"><input type="checkbox" id="fmeshAll" checked> ใช้กับฐานทุกตัว (ล้างค่าที่ตั้งรายฐานไว้)</label><br><small class="note">เข็ม 3 ต้น ใช้หงายเท่านั้น · ฐานแผ่ไม่ใช้คว่ำเดี่ยว (ไม่มีเหล็กล่าง)</small></span>
     <label>ชนิดเสาเข็ม</label><select id="fpt">${pileOpts(f.pileType)}</select>
     <label>ความยาวเข็ม L (ม.) / FS</label><span><input id="fl" type="number" value="${f.pileL}" style="width:4em"> <input id="ffs" type="number" step="0.1" value="${f.FS}" style="width:4em"></span>
     <label>ระดับหัวเข็ม (ม.) / q_b ปลายเข็ม (ตัน/ม²)</label><span><input id="fco" type="number" step="0.1" value="${f.cutoff}" style="width:4em"> <input id="fqb" type="number" value="${f.qb}" style="width:5em"></span></div>
     <h4>Soil Parameters — ชั้นดิน (ความลึกจากผิวดิน)</h4><table class="tb" id="soilT"><tr><th>ถึงความลึก (ม.)</th><th>ชนิดดิน</th><th>f_s (ตัน/ม²)</th></tr>${f.layers.map((l, i) => `<tr><td><input data-l="${i}" data-k="z" type="number" value="${l.z}"></td><td><input data-l="${i}" data-k="n" value="${esc(l.n)}"></td><td><input data-l="${i}" data-k="fs" type="number" step="0.1" value="${l.fs}"></td></tr>`).join('')}</table>
     <button type="button" class="btn sm" id="addL">+ ชั้นดิน</button><div id="soilG" style="margin-top:8px">${soilSvg(f)}</div>
     <p class="note">Q_u = Σ f_s·เส้นรอบรูป·ความหนาชั้น + q_b·พื้นที่ปลายเข็ม, Q_a = Q_u/FS — ค่าดินต้องใช้จากผลเจาะสำรวจดิน (Boring log) จริง</p>`,
-    () => { snapshot(); readSoil(); Object.assign(M.found, { type: v('ft'), np: +v('fnp') || 0, mTo: v('fmto'), qa: nv('fq'), Qp: nv('fp'), pileD: nv('fd'), fc: nv('ff'), useSoil: v('fus') === '1', pileType: v('fpt'), pileL: nv('fl'), FS: nv('ffs'), cutoff: nv('fco'), qb: nv('fqb') }); changed(); }, 'บันทึก', true);
+    () => { snapshot(); readSoil(); Object.assign(M.found, { type: v('ft'), np: +v('fnp') || 0, mTo: v('fmto'), qa: nv('fq'), Qp: nv('fp'), pileD: nv('fd'), fc: nv('ff'), useSoil: v('fus') === '1', pileType: v('fpt'), pileL: nv('fl'), FS: nv('ffs'), cutoff: nv('fco'), qb: nv('fqb'), mesh: v('fmesh') }); if ($('#fmeshAll').checked && M.found.ov) for (const k in M.found.ov) if (M.found.ov[k]) delete M.found.ov[k].mesh; changed(); }, 'บันทึก', true);   /* v346: เลือกตะกร้อทุกฐาน */
   $('#fnp').onchange = () => { $('#fnpG').innerHTML = pileLaySvg(+v('fnp') || 4); };
   const readSoil = () => { $$('#soilT input').forEach(i => { const l = M.found.layers[+i.dataset.l]; l[i.dataset.k] = i.dataset.k === 'n' ? i.value : +i.value; }); };
   const upd = () => { const F = Object.assign({}, M.found, { layers: M.found.layers.map(l => Object.assign({}, l)), pileType: v('fpt'), pileL: nv('fl'), FS: nv('ffs'), cutoff: nv('fco'), qb: nv('fqb') }); $$('#soilT input').forEach(i => { const l = F.layers[+i.dataset.l]; l[i.dataset.k] = i.dataset.k === 'n' ? i.value : +i.value; }); $('#soilG').innerHTML = soilSvg(F); };
@@ -4511,7 +4514,7 @@ function footForm(T, base) { T = T || {}; const ty = T.type || 'auto', o = (k, l
     <h4>ความหนาและเหล็กเสริม</h4><div class="grid2"><label>ความหนา h (ซม.)</label><input id="fo_h" type="number" step="5" min="0" ${val('h')} ${ph('h')}>
       <label>ขนาดเหล็กเสริม</label><select id="fo_db">${o(0, 'อัตโนมัติ', !T.db)}${[12, 16, 20, 25].map(d => o(d, 'DB' + d, +T.db === d)).join('')}</select>
       <label>จำนวนเส้น (ต่อทิศทาง)</label><input id="fo_nb" type="number" step="1" min="0" ${val('nb')} ${ph('nb')}>
-      <label>ตะแกรงเหล็ก (ตะกร้อ)</label><select id="fo_mesh">${o('', 'ตามค่าเดิม (หงาย)', !T.mesh)}${o('up', 'หงาย — ตะแกรงล่าง ขางอขึ้น', T.mesh === 'up')}${o('both', 'หงาย + คว่ำ — ตะแกรงล่าง + ตะแกรงบน', T.mesh === 'both')}${o('down', 'คว่ำเดี่ยว — ตะแกรงบน ขางอลง + เหล็กพาดหัวเข็ม (เฉพาะฐานเข็ม)', T.mesh === 'down')}</select>
+      <label>ตะแกรงเหล็ก (ตะกร้อ)</label><select id="fo_mesh">${o('', 'ตามค่าเดิม (หงาย)', !T.mesh)}${o('up', 'หงาย — ตะแกรงล่าง ขางอขึ้น', T.mesh === 'up')}${o('both', 'หงาย + คว่ำ — ตะแกรงล่าง + ตะแกรงบน (ไม่ใช้กับเข็ม 3 ต้น)', T.mesh === 'both')}${o('down', 'คว่ำเดี่ยว — ตะแกรงบน ขางอลง + เหล็กพาดหัวเข็ม (เฉพาะฐานเข็ม · ไม่ใช้กับเข็ม 3 ต้น)', T.mesh === 'down')}</select>
       <span></span><span class="note">หงาย = มาตรฐานฐานรับแรงดันดิน (ผิวล่างรับดึง) · หงาย+คว่ำ = เพิ่มตะแกรงบน เมื่อผิวบนรับดึง/ฐานหนา ≥ 1 ม. (As บน ≥ 0.0009·b·h) · คว่ำเดี่ยว (ฐานเข็ม) = หัวเข็มฝังในฐาน ≥ D (≥ 15 ซม.) + เหล็กพาดหัวเข็มทุกแนวเข็มรับโมเมนต์ · ฐานแผ่ใช้คว่ำเดี่ยวไม่ได้ (ACI 318 §13.2.7.1)</span></div>
     <div id="fo_res" style="margin-top:10px"></div>`; }
 function footRead() { const g = id => { const e = $('#' + id); return e ? e.value : ''; }, n = id => +g(id) || 0, T = { type: g('fo_t') || 'auto' };
@@ -8374,14 +8377,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 345</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 346</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 345 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 346 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -9408,7 +9411,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 345;
+const KC_VER = 346;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
