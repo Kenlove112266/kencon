@@ -1751,7 +1751,7 @@ function pileCapDesign(m, F, i, P, Pu, svc, c, cs, ov) {
   const frac = (dist) => Math.max(0, Math.min(1, dist / D + 0.5)); // ส่วนของเข็มที่อยู่นอกหน้าตัด (ACI: เชิงเส้นในช่วง ±D/2)
   let h, d, db = 16, chk = null;
   const hFix = ov && ov.h > 0 ? +ov.h : 0, emb = F.meshDown ? Math.round(Math.max(D, 0.15) * 100) : 0;   // v332: ตะกร้อคว่ำเดี่ยว — หัวเข็มฝังในฐาน ≥ D (≥ 15 ซม.) · เหล็กพาดวางบนหัวเข็ม → d = h − ฝังเข็ม − d_b/2
-  for (h = hFix || Math.ceil(Math.max(np === 1 ? 40 : 50, emb + 25) / 5) * 5; h <= (hFix || 200); h += 5) {
+  for (h = hFix || Math.ceil(Math.max(np === 1 ? 40 : 50, emb ? emb + 1.0 + 30 : 0) / 5) * 5; h <= (hFix || 200); h += 5) {   // v334: ตะกร้อคว่ำ — d (วัดจากเหล็กพาดบนหัวเข็ม) ≥ 30 ซม. ACI 318-19 §13.4.2.1 → h ≥ ฝังเข็ม + d_b/2 + 30
     d = emb ? h - emb - 1.0 : h - 7.5 - 5 - 1.6; const dm = d / 100;
     const b0 = 2 * (cs[0] + d) + 2 * (cs[1] + d), Vp = lay.reduce((t, [x, y], k) => t + Ru[k] * Math.max(frac(Math.abs(x) - (cx + dm) / 2), frac(Math.abs(y) - (cy + dm) / 2)), 0), pVp = phiV(m) * 1.06 * rt * b0 * d;
     const V1x = Math.max(0, ...[1, -1].map(sg => lay.reduce((t, [x], k) => t + Ru[k] * frac(sg * x - (cx / 2 + dm)), 0))), V1y = Math.max(0, ...[1, -1].map(sg => lay.reduce((t, [, y], k) => t + Ru[k] * frac(sg * y - (cy / 2 + dm)), 0)));
@@ -1761,7 +1761,7 @@ function pileCapDesign(m, F, i, P, Pu, svc, c, cs, ov) {
       [V1x_, pV1x] = sx; [V1y_, pV1y] = sy; }
     chk = { d, b0, Vp, pVp, V1x: V1x_, pV1x, V1y: V1y_, pV1y };
     const V1xC = V1x_, V1yC = V1y_;
-    if (hFix || (Vp <= pVp && V1xC <= pV1x && V1yC <= pV1y && (np === 1 || h >= Math.max(cs[0], cs[1]) + 15))) break;
+    if (hFix || (Vp <= pVp && V1xC <= pV1x && V1yC <= pV1y && (np === 1 || h >= Math.max(cs[0], cs[1]) + 15) && (!emb || d >= 30))) break;
   }
   const Mux = Math.max(0, ...[1, -1].map(sg => lay.reduce((t, [x], k) => t + Ru[k] * Math.max(0, sg * x - cx / 2), 0))), Muy = Math.max(0, ...[1, -1].map(sg => lay.reduce((t, [, y], k) => t + Ru[k] * Math.max(0, sg * y - cy / 2), 0)));
   const barsOf = (Mu, b, bf) => { bf = bf || b; const As = Math.max(asReq(m, Mu, bf * 100, d) || 0, 0.0018 * bf * 100 * h) * b / bf; /* ฐานสามเหลี่ยม: เหล็กที่ผ่านผิวเสา (คอร์ด bf) ต้องพอ */ if (ov && ov.db > 0) { const dd = +ov.db, n = ov.nb > 0 ? +ov.nb : Math.max(Math.ceil(As / AB(dd)), Math.ceil((b * 100 - 15) / 20) + 1, 3), sp = (b * 100 - 15) / Math.max(n - 1, 1); return { n, d: dd, sp, As, ok: n * AB(dd) >= As * 0.999 && sp >= 7.5 && sp <= 30 + 1e-6 }; } const DSf = barSet(m, [16, 20, 25]); for (const dd of DSf) { const n = Math.max(Math.ceil(As / AB(dd)), Math.ceil((b * 100 - 15) / 20) + 1, 3), sp = (b * 100 - 15) / (n - 1); if (sp >= 10) return { n, d: dd, sp, As }; } const dL = DSf[DSf.length - 1], n = Math.max(Math.ceil(As / AB(dL)), 3); return { n, d: dL, sp: (b * 100 - 15) / (n - 1), As }; };
@@ -1770,7 +1770,7 @@ function pileCapDesign(m, F, i, P, Pu, svc, c, cs, ov) {
   const tieOf = (Mu, rows, Wm) => { const Asr = asReq(m, Mu, Wm * 100, d) || 0; let r = null; for (const dd of barSet(m, [12, 16, 20, 25])) { const n = Math.max(2, Math.ceil(Asr / AB(dd) / rows.length)), sp = n > 1 ? (D * 100 - 5) / (n - 1) : 0; r = { n, d: dd, rows, As: Asr, sp, ok: n * rows.length * AB(dd) >= Asr * 0.999 && (n < 2 || sp - dd / 10 >= 2.5) }; if (r.ok) break; } return r; };
   const tie = emb ? { emb, x: tieOf(Mux, [...new Set(lay.map(p => +p[1].toFixed(3)))], By), y: tieOf(Muy, [...new Set(lay.map(p => +p[0].toFixed(3)))], Bx) } : null;
   const top = null, side = { n: h >= 80 ? 2 : 1, d: Math.max(bx.d, by.d) }; // เหล็กรัดรอบ (แบบมาตรฐานฐานเข็ม) ขนาดเท่าเหล็กหลัก ที่ผิวบนโดยรอบ
-  const ok = sizeOK && bx.ok !== false && by.ok !== false && Rs <= Qp * 1.0001 && Rmin >= -0.0001 * Qp && chk.Vp <= chk.pVp && chk.V1x <= chk.pV1x && chk.V1y <= chk.pV1y && !isNaN(bx.As) && !isNaN(by.As) && (!tie || (tie.x.ok && tie.y.ok));
+  const ok = sizeOK && (!emb || d >= 30 - 1e-6) && bx.ok !== false && by.ok !== false && Rs <= Qp * 1.0001 && Rmin >= -0.0001 * Qp && chk.Vp <= chk.pVp && chk.V1x <= chk.pV1x && chk.V1y <= chk.pV1y && !isNaN(bx.As) && !isNaN(by.As) && (!tie || (tie.x.ok && tie.y.ok));
   const same = bx.n === by.n && bx.d === by.d, bars = (same ? `${bx.n}DB${bx.d} ทั้งสองทาง` : `${bx.n}DB${bx.d} (แนว X) / ${by.n}DB${by.d} (แนว Y)`) + (tie ? ` · พาดหัวเข็ม X ${tie.x.n}DB${tie.x.d}×${tie.x.rows.length} แถว · Y ${tie.y.n}DB${tie.y.d}×${tie.y.rows.length} แถว` : '');
   const rt2 = Math.sqrt(F.fc), dbm = Math.max(bx.d, by.d), ldh = Math.max(15, 8 * dbm / 10, 0.075 * m.fy / rt2 * dbm / 10), Lav = Math.min(e * 100 - 7.5, (Math.min(Bx, By) * 100 - cs[0]) / 2 - 7.5);
   const A1 = cs[0] * cs[1], A2r = Math.min(2, Math.sqrt(area * 1e4 / A1)), pBr = 0.65 * 0.85 * F.fc * A1 * A2r;
@@ -7613,6 +7613,7 @@ function footCalcHTML(f) {
     ${R('แรงประลัยต่อเข็ม R<sub>u</sub>', 'R<sub>max</sub>·(P<sub>u</sub>/P)', t(c.Ru), 'ตัน')}</table>
     <table class="t sm"><tr><th>เข็ม</th><th>x (ม.)</th><th>y (ม.)</th><th>R ใช้งาน (ตัน)</th><th>R/Q<sub>a</sub></th></tr>${c.per.map((p, i) => `<tr><td>P${i + 1}</td><td>${fmt(p.x, 3)}</td><td>${fmt(p.y, 3)}</td><td>${t(p.R)}</td><td>${fmt(p.R / f.Qp, 2)}</td></tr>`).join('')}</table>
     <h3>2. ความหนาฐาน — แรงเฉือน (h = ${f.h} ซม., ${c.tie ? `ตะกร้อคว่ำ + เหล็กพาดหัวเข็ม: หัวเข็มฝัง ${c.tie.emb} ซม. → d = h − ${c.tie.emb} − d<sub>b</sub>/2` : 'd = h − 7.5 − 5 − d<sub>b</sub>'} = ${fmt(c.d, 1)} ซม.)</h3>${H}
+    ${c.tie ? R('ความหนาขั้นต่ำ (ตะกร้อคว่ำ)', `d ≥ 30 ซม. (ACI 318-19 §13.4.2.1) → h ≥ ฝังเข็ม ${c.tie.emb} + d<sub>b</sub>/2 + 30 = ${fmt(c.tie.emb + 31, 0)} ซม. (ปัดขึ้นทีละ 5)`, `h ${f.h} · d ${fmt(c.d, 1)}`, 'ซม.', ok(c.d >= 30 - 1e-6)) : ''}
     ${R('เฉือนทะลุรอบเสา V<sub>u</sub>', 'Σ R<sub>u</sub> ของเข็มนอกเส้นวิกฤต d/2 (เข็มคร่อมเส้นคิดตามสัดส่วน)', t(c.Vp), 'ตัน')}
     ${R('φV<sub>c</sub> เฉือนทะลุ', "φ·1.06√f'c·b<sub>0</sub>·d, b<sub>0</sub> = " + fmt(c.b0, 1) + ' ซม.', t(c.pVp), 'ตัน', ok(c.Vp <= c.pVp))}
     ${R('เฉือนทางเดียว แนว X', 'Σ R<sub>u</sub> นอกระยะ d จากผิวเสา', t(c.V1x) + ' / ' + t(c.pV1x), 'ตัน', ok(c.V1x <= c.pV1x))}
@@ -8324,14 +8325,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 333</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 334</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 333 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 334 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -9316,7 +9317,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 333;
+const KC_VER = 334;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
