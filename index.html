@@ -5347,8 +5347,9 @@ function slabRebar(sl, d, P, prims, dk, vw) { const R = RBC(dk), t = (sl.t || 10
     else { const ys = hi ? y2 + back : y1 - back, yf = hi ? y1 + 0.03 : y2 - 0.03; for (const x of at(x1, x2, sS.s)) ln([[x, ys, zt], [x, yf, zt], [x, yf, zB + c]], R.main, 1.3); for (const y of at(y1, y2, sL.s)) barX(y, zt - sS.d, x1 + 0.03, x2 - 0.03, R.tie, 0.9); }
     return; }
   const sx = shortX ? sS : sL, sy = shortX ? sL : sS, zb1 = zB + c, zb2 = zB + c + Math.max(sx.d, 0.009);
-  for (const y of at(y1, y2, sx.s)) barX(y, shortX ? zb1 : zb2, x1 - e, x2 + e, R.main, 1.2);   // เหล็กแนว X
-  for (const x of at(x1, x2, sy.s)) barY(x, shortX ? zb2 : zb1, y1 - e, y2 + e, R.main, 1.2);   // เหล็กแนว Y
+  const eX = typeof slabExt === 'function' ? slabExt(sl, 'x') : [e, e], eY = typeof slabExt === 'function' ? slabExt(sl, 'y') : [e, e];   // v339
+  for (const y of at(y1, y2, sx.s)) barX(y, shortX ? zb1 : zb2, x1 - eX[0], x2 + eX[1], R.main, 1.2);   // เหล็กแนว X
+  for (const x of at(x1, x2, sy.s)) barY(x, shortX ? zb2 : zb1, y1 - eY[0], y2 + eY[1], R.main, 1.2);   // เหล็กแนว Y
   const Ls = Math.min(bx, by), Lt = Ls / 4, zt = zT - c, lg = 0.15;   // v323: เหล็กบนเสริมที่ขอบ = ตารางตัดเหล็ก: ยาว Ls/4 จากขอบเข้าในพื้น + งอฉากลงคาน 15 ซม. (ยาวตัด Ls/4 + 0.15)
   for (const y of at(y1, y2, sx.s)) { ln([[x1, y, zt - lg], [x1, y, zt], [x1 + Lt, y, zt]], R.extra, 1.1); ln([[x2, y, zt - lg], [x2, y, zt], [x2 - Lt, y, zt]], R.extra, 1.1); }
   for (const x of at(x1, x2, sy.s)) { ln([[x, y1, zt - lg], [x, y1, zt], [x, y1 + Lt, zt]], R.extra, 1.1); ln([[x, y2, zt - lg], [x, y2, zt], [x, y2 - Lt, zt]], R.extra, 1.1); }
@@ -8342,14 +8343,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 338</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 339</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 338 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 339 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -8434,7 +8435,7 @@ function boqData() {
     else if (s.kind === 'flat' && d.flat) { const FP = flatPlan(s); if (FP) for (const q of FP.lines) add(row, q.k, q.d, q.len); }   // v324: พื้นไร้คาน = ตารางตัดเหล็ก
     else if (s.kind === 'pc') { if (sL) { add(row, sL.k, sL.d, k * ((Ll / sL.s + 1) * Ls + (Ls / sL.s + 1) * Ll) * 1.1); } }   // เหล็กตะแกรง Topping สองทาง
     else if (s.kind === 'gs') { if (sS) add(row, sS.k, sS.d, k * (Ll / sS.s + 1) * Ls * 1.1); if (sL) add(row, sL.k, sL.d, k * (Ls / sL.s + 1) * Ll * 1.1); }
-    else { if (sS) add(row, sS.k, sS.d, k * ((Ll / sS.s + 1) * (Ls + 0.3) * lapF(sS.d) + (s.cant ? 0 : 2 * (Ll / sS.s + 1) * (Ls / 4 + 0.15)))); if (sL) add(row, sL.k, sL.d, k * ((Ls / sL.s + 1) * (Ll + 0.3) * lapF(sL.d) + (s.cant ? 0 : 2 * (Ls / sL.s + 1) * (Ls / 4 + 0.15)))); } }
+    else { if (sS) add(row, sS.k, sS.d, k * ((Ll / sS.s + 1) * (Ls + (slabExt(s, bx <= by ? 'x' : 'y').reduce((a, b) => a + b, 0))) * lapF(sS.d) + (s.cant ? 0 : 2 * (Ll / sS.s + 1) * (Ls / 4 + 0.15)))); if (sL) add(row, sL.k, sL.d, k * ((Ls / sL.s + 1) * (Ll + (slabExt(s, bx <= by ? 'y' : 'x').reduce((a, b) => a + b, 0))) * lapF(sL.d) + (s.cant ? 0 : 2 * (Ls / sL.s + 1) * (Ls / 4 + 0.15)))); } }
   out.slab = Object.values(SG).sort((a, b) => a.mark.localeCompare(b.mark, 'en', { numeric: true }));
   // บันได
   for (const st of M.stairs) { const d = DES.stair[st.id]; if (!d) continue; const g = KS.stairGeom(st), t = st.t / 100;
@@ -8510,6 +8511,13 @@ function stairPieces(st, d) { const g = KS.stairGeom(st); if (!d || g.Lshape || 
 // v193: ตารางตัดเหล็ก (Bar Bending Schedule) — รายการชิ้นเหล็กจริง (ความยาวตัด รูปงอ จำนวน) ตามกฎเดียวกับ BOQ + จัดตัดจากเหล็กยาว 10/12 ม. (FFD) ให้เศษน้อยที่สุด
 // ===== v322: แผนเหล็กตามงานจริง — ใช้ร่วมกันทั้ง Rebar View · บาร์คัต · ตารางตัดเหล็ก (ระยะล้วง/หัก/ทาบ/คอม้า ตรงกันทุกที่)
 const rbCov = () => (M.cover || 4) / 100;
+// v339: ระยะฝังเหล็กพื้นที่ขอบแผ่น — ขอบที่มีคาน: ฝังเข้าคาน min(15 ซม., กว้างคาน/2 − ระยะหุ้ม 2.5 ซม.) ไม่โผล่พ้นผิวคานด้านนอก · ขอบอิสระ (ไม่มีคาน): หยุดก่อนขอบ 2.5 ซม.
+function slabEndExt(x, y, z) { const A0 = (typeof A !== 'undefined' && A) ? A.mem : []; let best = null;
+  for (const e of A0) { if (e.kind !== 'B' || Math.abs(e.a[2] - z) > 0.02 || Math.abs(e.b[2] - z) > 0.02) continue; const dx = e.b[0] - e.a[0], dy = e.b[1] - e.a[1], L2 = dx * dx + dy * dy; if (!(L2 > 1e-9)) continue; const t = Math.max(0, Math.min(1, ((x - e.a[0]) * dx + (y - e.a[1]) * dy) / L2)), d = Math.hypot(e.a[0] + t * dx - x, e.a[1] + t * dy - y); if (d > 0.03) continue;
+    const rc = KS.parseRC(e.sec); if (!rc) continue; const bw = rc[0] / 100; if (!best || bw > best) best = bw; }
+  return best ? Math.max(0.05, Math.min(0.15, best / 2 - 0.025)) : -0.025; }
+function slabExt(sl, dir) { const x1 = Math.min(sl.x1, sl.x2), x2 = Math.max(sl.x1, sl.x2), y1 = Math.min(sl.y1, sl.y2), y2 = Math.max(sl.y1, sl.y2), xm = (x1 + x2) / 2, ym = (y1 + y2) / 2;
+  return dir === 'x' ? [slabEndExt(x1, ym, sl.z), slabEndExt(x2, ym, sl.z)] : [slabEndExt(xm, y1, sl.z), slabEndExt(xm, y2, sl.z)]; }
 function polyMark(sl) { const d = DES.slab[sl.id], mk = d && d.mark || 'S' + sl.id, L = M.slabs.filter(o => o.poly && DES.slab[o.id] && (DES.slab[o.id].mark || 'S' + o.id) === mk); return mk + '-โค้ง' + (L.indexOf(sl) + 1); }   // v332: เบอร์แผ่นพื้นขอบโค้ง (บาร์คัตแยกแผ่น)
 const rbBT1 = t => { const q = String(t || '').match(/(\d+)\s*(DB|RB)\s*(\d+)/i); return q ? { n: +q[1], k: q[2].toUpperCase(), d: +q[3] } : null; };
 function rbDims(c) { const D = KS.circD(c.sec); if (D) return [D / 100, D / 100]; const rc = KS.parseRC(c.rot ? KS.rotSec(c.sec) : c.sec); return rc ? [rc[0] / 100, rc[1] / 100] : [0.2, 0.2]; }
@@ -8666,7 +8674,8 @@ function polySlabPlan(sl) { const d = DES && DES.slab[sl.id]; if (!d || !sl.poly
   const cut = (dir, v) => { const U = []; for (let k = 0; k < Pg.length; k++) { const p = Pg[k], q = Pg[(k + 1) % Pg.length], a = dir === 'x' ? p[1] : p[0], b2 = dir === 'x' ? q[1] : q[0]; if ((a <= v && b2 > v) || (b2 <= v && a > v)) { const f = (v - a) / (b2 - a); U.push(dir === 'x' ? p[0] + f * (q[0] - p[0]) : p[1] + f * (q[1] - p[1])); } } U.sort((u, w) => u - w); const out = []; for (let k = 0; k + 1 < U.length; k += 2) if (U[k + 1] - U[k] > 0.05) out.push([U[k], U[k + 1]]); return out; };
   for (const [dir, sp, lay2] of [['x', shortX ? sS : sL, !shortX], ['y', shortX ? sL : sS, shortX]]) { const a0 = dir === 'x' ? y1 : x1, a1 = dir === 'x' ? y2 : x2, n = Math.max(1, Math.round((a1 - a0 - 0.1) / sp.s));
     for (let i = 0; i <= n; i++) { const v = a0 + 0.05 + i * (a1 - a0 - 0.1) / n; for (const [u0, u1] of cut(dir, v)) {
-      L.push({ lay: 'B', dir, pos: v, a: u0 - e, b: u1 + e, ha: 0, hb: 0, z: gs ? zB + t / 2 + (lay2 ? 0.01 : 0) : zB + c + (lay2 ? sp.d / 1000 : 0), k: sp.k, d: sp.d, short: (dir === 'x') === shortX });
+      const p0 = dir === 'x' ? [u0, v] : [v, u0], p1 = dir === 'x' ? [u1, v] : [v, u1], e0 = gs ? e : slabEndExt(p0[0], p0[1], sl.z), e1 = gs ? e : slabEndExt(p1[0], p1[1], sl.z);   // v339
+      L.push({ lay: 'B', dir, pos: v, a: u0 - e0, b: u1 + e1, ha: 0, hb: 0, z: gs ? zB + t / 2 + (lay2 ? 0.01 : 0) : zB + c + (lay2 ? sp.d / 1000 : 0), k: sp.k, d: sp.d, short: (dir === 'x') === shortX });
       if (!gs && !sl.cant) { if (u1 - u0 <= 2 * Lt + 0.1) L.push({ lay: 'T', dir, pos: v, a: u0, b: u1, ha: lg, hb: lg, z: zT - c, k: sS.k, d: sS.d }); else L.push({ lay: 'T', dir, pos: v, a: u0, b: u0 + Lt, ha: lg, hb: 0, z: zT - c, k: sS.k, d: sS.d }, { lay: 'T', dir, pos: v, a: u1 - Lt, b: u1, ha: 0, hb: lg, z: zT - c, k: sS.k, d: sS.d }); } } } }
   for (const q of L) q.len = Math.round((q.b - q.a + q.ha + q.hb) * 100) / 100;
   return { lines: L, x1, x2, y1, y2, t }; }
@@ -8734,8 +8743,8 @@ function bbsData() { if (!A || !DES) return null; const cov = (M.cover || 4) / 1
     if (sl.cant) { const ax = /x/.test(sl.cant), span = ax ? bx : by, edge = ax ? by : bx, back = Math.max(1.0, span), t0 = (sl.t || 10) / 100, leg = Math.max(0.03, t0 - 0.05);   // v323: พื้นยื่น = Rebar View: เหล็กบนยื่นกลับเข้าพื้นใน ≥ ช่วงยื่น (≥ 1 ม.) · ปลายอิสระงอฉากลง
       if (sS) put('พื้น', mk, 'เหล็กบนทางยื่น', sS.k, sS.d, back + span - 0.03 + leg, edge / sS.s + 1, `ยื่นกลับเข้าพื้นใน ${fmt(back * 100, 0)} ซม. · ปลายงอฉากลง ${fmt(leg * 100, 0)} ซม.`, [[0, 0], [back + span - 0.03, 0], [back + span - 0.03, -leg]]);
       if (sL) put('พื้น', mk, 'เหล็กกระจาย', sL.k, sL.d, edge - 0.06, span / sL.s + 1, 'ตรง'); continue; }
-    if (sS) { put('พื้น', mk, sl.cant ? 'เหล็กบนทางยื่น' : 'เหล็กหลักด้านสั้น', sS.k, sS.d, Ls + 0.3, Ll / sS.s + 1, 'ตรง + ฝังคาน'); if (!sl.cant) put('พื้น', mk, 'เหล็กบนเสริมที่ขอบ', sS.k, sS.d, Ls / 4 + 0.15, 2 * (Ll / sS.s + 1), 'งอฉากลงคาน'); }
-    if (sL) { put('พื้น', mk, sl.cant ? 'เหล็กกระจาย' : 'เหล็กด้านยาว', sL.k, sL.d, Ll + 0.3, Ls / sL.s + 1, 'ตรง + ฝังคาน'); if (!sl.cant) put('พื้น', mk, 'เหล็กบนเสริมที่ขอบ', sL.k, sL.d, Ls / 4 + 0.15, 2 * (Ls / sL.s + 1), 'งอฉากลงคาน'); } }
+    if (sS) { const eS = slabExt(sl, bx <= by ? 'x' : 'y'), eL = slabExt(sl, bx <= by ? 'y' : 'x'); put('พื้น', mk, sl.cant ? 'เหล็กบนทางยื่น' : 'เหล็กหลักด้านสั้น', sS.k, sS.d, Math.round((Ls + eS[0] + eS[1]) * 100) / 100, Ll / sS.s + 1, 'ตรง + ฝังคาน'); if (!sl.cant) put('พื้น', mk, 'เหล็กบนเสริมที่ขอบ', sS.k, sS.d, Ls / 4 + 0.15, 2 * (Ll / sS.s + 1), 'งอฉากลงคาน'); }
+    if (sL) { const eL = slabExt(sl, bx <= by ? 'y' : 'x'); put('พื้น', mk, sl.cant ? 'เหล็กกระจาย' : 'เหล็กด้านยาว', sL.k, sL.d, Math.round((Ll + eL[0] + eL[1]) * 100) / 100, Ls / sL.s + 1, 'ตรง + ฝังคาน'); if (!sl.cant) put('พื้น', mk, 'เหล็กบนเสริมที่ขอบ', sL.k, sL.d, Ls / 4 + 0.15, 2 * (Ls / sL.s + 1), 'งอฉากลงคาน'); } }
   for (const st of M.stairs) { const SPc = stairPieces(st, DES.stair[st.id]); if (SPc) { const mk = DES.stair[st.id].mark || 'ST' + st.id; for (const x of SPc) put('บันได', mk, x.what, x.k, x.d, x.len, x.qty, x.shape, x.seg); continue; } }
   for (const st of M.stairs) { if (stairPieces(st, DES.stair[st.id])) continue; const d = DES.stair[st.id]; if (!d) continue; const g = KS.stairGeom(st), W = g.Lshape ? g.w : g.flights === 2 ? g.Wd / 2 : g.Wd, Lf = g.Lshape ? (g.L1 + g.L2) * g.slope + g.w : g.flights === 2 ? (g.L - (g.land || 1)) * g.slope + (g.land || 1) * 2 : g.L * g.slope, sm = ST(d.bar), sd = ST(d.dist), mk = d.mark || 'ST' + st.id;
     if (sm) put('บันได', mk, 'เหล็กหลัก (ตามความลาด)', sm.k, sm.d, (g.flights === 2 ? Lf / 2 : Lf) + 0.3, (W / sm.s + 1) * (g.flights === 2 ? 2 : 1), 'หักตามท้องบันได + ฝังคาน'); if (sd) put('บันได', mk, 'เหล็กกระจาย', sd.k, sd.d, W, Lf / sd.s + 1, 'ตรง'); }
@@ -9166,7 +9175,7 @@ function bcSlab(mark, P) {
   const s = Ss.reduce((a, q) => Math.abs((q.x2 - q.x1) * (q.y2 - q.y1)) > Math.abs((a.x2 - a.x1) * (a.y2 - a.y1)) ? q : a), d = DES.slab[s.id], Lx = Math.abs(s.x2 - s.x1), Ly = Math.abs(s.y2 - s.y1), t = (d.t || s.t || 10) / 100, cov = 0.02;
   const sS = bcST(d.barS), sL = bcST(d.barL), short = Lx <= Ly ? 'x' : 'y', col = re => (rows.find(r => re.test(r.what)) || {}).col || '#111', bars = [];
   const gs = s.kind === 'gs', em = gs ? -0.05 : 0.15;   // v323: = Rebar View/ตารางตัดเหล็ก — ฝังคาน 15 ซม. สองปลาย (พื้นบนดิน: หุ้มขอบ 5 ซม.)
-  const mesh = (dir, sp, z, c) => { if (!sp) return; const along = dir === 'x' ? Lx : Ly, across = dir === 'x' ? Ly : Lx, n = Math.min(40, Math.floor(across / sp.s) + 1); for (let i = 0; i < n; i++) { const v = i * across / Math.max(1, n - 1); bars.push({ pts: dir === 'x' ? [[-em, v, z], [along + em, v, z]] : [[v, -em, z], [v, along + em, z]], col: c, w: 1.6 }); } };
+  const mesh = (dir, sp, z, c) => { if (!sp) return; const along = dir === 'x' ? Lx : Ly, across = dir === 'x' ? Ly : Lx, n = Math.min(40, Math.floor(across / sp.s) + 1); for (let i = 0; i < n; i++) { const v = i * across / Math.max(1, n - 1); const ee = gs ? [em, em] : slabExt(s, dir); bars.push({ pts: dir === 'x' ? [[-ee[0], v, z], [along + ee[1], v, z]] : [[v, -ee[0], z], [v, along + ee[1], z]], col: c, w: 1.6 }); } };
   const FPb = s.kind === 'flat' && typeof flatPlan === 'function' ? flatPlan(s) : null;   // v324: พื้นไร้คาน = Rebar View/ตารางตัดเหล็ก
   if (FPb) { const zB = s.z - t, X0 = Math.min(s.x1, s.x2), Y0 = Math.min(s.y1, s.y2), cc = { B: col(/ตะแกรงล่าง/), T: col(/ตะแกรงบน/), X: col(/หัวเสา/) }, cnt = {};
     for (const q of FPb.lines) { const k = q.lay + q.dir + (q.col || ''); cnt[k] = (cnt[k] || 0) + 1; if (cnt[k] > 40) continue; const P3 = (u, zz) => q.dir === 'x' ? [u - X0, q.pos - Y0, zz - zB] : [q.pos - X0, u - Y0, zz - zB], Q = []; if (q.ha) Q.push(P3(q.a, q.z - q.ha)); Q.push(P3(q.a, q.z), P3(q.b, q.z)); if (q.hb) Q.push(P3(q.b, q.z - q.hb)); bars.push({ pts: Q, col: cc[q.lay], w: q.lay === 'X' ? 1.8 : 1.4 }); } }
@@ -9341,7 +9350,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 338;
+const KC_VER = 339;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
