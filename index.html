@@ -8184,9 +8184,9 @@ function wallRebarSvg(w, d, opt) {
   // ---- ป้าย (2 บรรทัด) ออกนอกรูป
   if (opt.labels !== false && !opt.win) { const Lb = [], mid = (X(bx0) + X(bx1)) / 2, nr = (p, L) => L.reduce((a, b) => Math.hypot(b.p[0] - p[0], b.p[1] - p[1]) < Math.hypot(a.p[0] - p[0], a.p[1] - p[1]) ? b : a, L[0]);
     const cC = WB.cols.find(q => q.kind === 'C'), cE = WB.cols.find(q => q.kind === 'E'), cB = WB.colBars;
-    if (cC) Lb.push({ p: xy(nr(cC.v, cB).p), t: `เสามุม ${cC.n}-DB${C.db}|ซ่อนในผนัง กิ่งยาว ${C.Lc} ซม. ทุกมุม` });
-    if (cE) Lb.push({ p: xy(nr(cE.v, cB).p), t: `เสาปลาย ${cE.n}-DB${C.dbE || C.db}|ข้างช่องประตู ยาว ${C.LcE || C.Lc} ซม.` });
-    if (WB.hoops.length) Lb.push({ p: xy([(WB.hoops[0][1][0] + WB.hoops[0][2][0]) / 2, (WB.hoops[0][1][1] + WB.hoops[0][2][1]) / 2]), t: `ปลอกเสา ${bt.ty}${bt.d}@${wbs(bt.s)} ม.|ปลอกปิดขอ 135° (มุม: 2 วงซ้อน)` });
+    if (cC) Lb.push({ p: xy(nr(cC.v, cB).p), t: `${WMK.VC} เสามุม ${cC.n}-DB${C.db}|ซ่อนในผนัง กิ่งยาว ${C.Lc} ซม. ทุกมุม` });
+    if (cE) Lb.push({ p: xy(nr(cE.v, cB).p), t: `${WMK.VD} เสาข้างประตู ${cE.n}-DB${C.dbE || C.db}|ข้างช่องประตู ยาว ${C.LcE || C.Lc} ซม.` });
+    if (WB.hoops.length) Lb.push({ p: xy([(WB.hoops[0][1][0] + WB.hoops[0][2][0]) / 2, (WB.hoops[0][1][1] + WB.hoops[0][2][1]) / 2]), t: `${WMK.ST} ปลอกเสา ${bt.ty}${bt.d}@${wbs(bt.s)} ม.|ปลอกปิดขอ 135° (มุม: 2 วงซ้อน)` });
     if (WB.ties.length) Lb.push({ p: xy([(WB.ties[0][0][0] + WB.ties[0][1][0]) / 2, (WB.ties[0][0][1] + WB.ties[0][1][1]) / 2]), t: `เหล็กยึด ${bt.ty}${bt.d}@${wbs(bt.s)} ม.|ยึดทุกคู่เหล็กเสา ขอ 135°/90° สลับ` });
     if (WB.web.length) Lb.push({ p: xy(WB.web[Math.floor(WB.web.length / 2)].p), t: `DB${d.V.db}@${wbs(d.V.sp)} ม. (2 ชั้น)|เหล็กตั้ง อยู่ด้านในเหล็กนอน` });
     if (WB.hb.length) { const L = WB.hb[1] || WB.hb[0]; Lb.push({ p: xy([(L[0][0] + L[1][0]) / 2 * 0.6 + L[1][0] * 0.4, (L[0][1] + L[1][1]) / 2 * 0.6 + L[1][1] * 0.4]), t: `DB${d.H.db}@${wbs(d.H.sp)} ม. (2 ชั้น)|เหล็กนอน ทาบเหล็ก L/U ≥ ${Math.round((d.lapH || 0))} ซม.` }); }
@@ -8206,7 +8206,7 @@ function wallRebarSvg(w, d, opt) {
     const near = (L, f) => { let best = null, bd = 1e9; for (const q of L) { const p = f(q); if (!p || !inW(p)) continue; const dd = Math.hypot(p[0] - ctr[0], p[1] - ctr[1]); if (dd < bd) { bd = dd; best = p; } } return best; };
     const isC = opt.detKind === 'C', cc = WB.cols.find(q => q.kind === (isC ? 'C' : 'E'));
     const pB = near(WB.colBars, b => b.p); if (pB && cc) Lb.push({ p: pB, t: `${isC ? 'เสามุม' : 'เสาปลาย'} ${cc.n}-DB${isC ? C.db : (C.dbE || C.db)}` });
-    const pH = near(WB.hoops.flatMap(h => h.map((v, i) => [(v[0] + h[(i + 1) % 4][0]) / 2, (v[1] + h[(i + 1) % 4][1]) / 2])), v => v); if (pH) Lb.push({ p: pH, t: `ปลอกเสา ${bt.ty}${bt.d}@${wbs(bt.s)} ม. ขอ 135°${isC ? ' (2 วงซ้อนที่มุม)' : ''}` });
+    const pH = near(WB.hoops.flatMap(h => h.map((v, i) => [(v[0] + h[(i + 1) % 4][0]) / 2, (v[1] + h[(i + 1) % 4][1]) / 2])), v => v); if (pH) Lb.push({ p: pH, t: `${WMK.ST} ปลอกเสา ${bt.ty}${bt.d}@${wbs(bt.s)} ม. ขอ 135°${isC ? ' (2 วงซ้อนที่มุม)' : ''}` });
     const pT = near(WB.ties, q => [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2]); if (pT) Lb.push({ p: pT, t: `เหล็กยึด ${bt.ty}${bt.d}@${wbs(bt.s)} ม. ทุกคู่` });
     const pW = near(WB.web, b => b.p); if (pW) Lb.push({ p: pW, t: `DB${d.V.db}@${wbs(d.V.sp)} ม. เหล็กตั้ง 2 ชั้น` });
     const pHB = near(WB.hb.flatMap(L => [[L[0][0] * 0.5 + L[1][0] * 0.5, L[0][1] * 0.5 + L[1][1] * 0.5], L[0], L[1]]).concat(WB.hb.flatMap(L => { const o2 = []; for (let f = 0.02; f < 1; f += 0.04) o2.push([L[0][0] + (L[1][0] - L[0][0]) * f, L[0][1] + (L[1][1] - L[0][1]) * f]); return o2; })), v => v); if (pHB) Lb.push({ p: pHB, t: `DB${d.H.db}@${wbs(d.H.sp)} ม. เหล็กนอน 2 ชั้น` });
@@ -8278,6 +8278,87 @@ function wallElevSvg(w, segs, foot) {
   return o + `</svg>`;
 }
 // แบบผนังทั้งชุด: แปลนเหล็กเสริม (ขยาย) + รูปขยายเสามุม/เสาปลาย + ตารางเหล็ก
+// v365: แบบผนังลิฟต์แบบงานจริง — แปลนรหัสเหล็ก (VC1/VD1/VX1/VY1/HX1/HY1/ST1/S1/LB1) + ตารางรายการเหล็ก (BARS DESCRIPTION) + รูปด้านผนังด้านประตูเต็มความสูง
+const WMK = { VC: 'VC1', VD: 'VD1', VX: 'VX1', VY: 'VY1', HX: 'HX1', HY: 'HY1', ST: 'ST1', S: 'S1', LB: 'LB1', EH: 'EX1', DG: 'DG1' };
+function wallMarkPlanSvg(w, d) {
+  const WB = wallBars(w, d), t = WB.t, all = WB.outline.flat(), bx0 = Math.min(...all.map(p => p[0])), bx1 = Math.max(...all.map(p => p[0])), by0 = Math.min(...all.map(p => p[1])), by1 = Math.max(...all.map(p => p[1]));
+  const k = Math.min(560 / (bx1 - bx0), 520 / (by1 - by0)), mL = 190, mT = 110, W = (bx1 - bx0) * k + 2 * mL, H = (by1 - by0) * k + mT + 120, X = x => mL + (x - bx0) * k, Y = y => mT + (by1 - y) * k, xy = p => [X(p[0]), Y(p[1])], pt = p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`, m3 = v => v.toFixed(2);
+  let o = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="100%" style="max-width:${(W * 0.95).toFixed(0)}px;display:block;margin:0 auto">${DIMCSS}<defs><pattern id="hcol" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#111" stroke-width="1.1"/></pattern><pattern id="hlb" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#334155" stroke-width=".9"/></pattern></defs><style>.mk{font-size:13px;font-weight:700;fill:#111}.mks{font-size:12px;fill:#111}</style>`;
+  const ol = WB.outline.map(L => 'M' + L.map(pt).join(' L') + ' Z').join(' ');
+  o += `<path d="${ol}" fill="#fff" stroke="#111" stroke-width="2" fill-rule="evenodd"/>`;
+  // ตะแกรงผนัง (เส้นประ 2 ชั้น) + จุดเหล็กตั้ง
+  for (const L of WB.hb) o += `<polyline points="${L.map(pt).join(' ')}" fill="none" stroke="#111" stroke-width=".8" stroke-dasharray="7 3"/>`;
+  for (const b of WB.web) o += `<circle cx="${X(b.p[0]).toFixed(1)}" cy="${Y(b.p[1]).toFixed(1)}" r="1.8" fill="#111"/>`;
+  for (const R of WB.colReg) o += `<polygon points="${R.map(pt).join(' ')}" fill="url(#hcol)" stroke="#111" stroke-width="1.4"/>`;
+  // ช่องประตู + คานทับหลัง LB1
+  if (w.shape === 'D') { const pa = WB.G.pts[0], pb = WB.G.pts[WB.G.pts.length - 1], lg = WB.legs[0], n = lg.n, Q = [[pa[0] + n[0] * t / 2, pa[1] + n[1] * t / 2], [pb[0] + n[0] * t / 2, pb[1] + n[1] * t / 2], [pb[0] - n[0] * t / 2, pb[1] - n[1] * t / 2], [pa[0] - n[0] * t / 2, pa[1] - n[1] * t / 2]];
+    const ua = [(pb[0] - pa[0]), (pb[1] - pa[1])], ul = Math.hypot(...ua) || 1, e = [ua[0] / ul * t / 2, ua[1] / ul * t / 2], Q2 = [[Q[0][0] + e[0], Q[0][1] + e[1]], [Q[1][0] - e[0], Q[1][1] - e[1]], [Q[2][0] - e[0], Q[2][1] - e[1]], [Q[3][0] + e[0], Q[3][1] + e[1]]];
+    o += `<polygon points="${Q2.map(pt).join(' ')}" fill="url(#hlb)" stroke="#111" stroke-width="1" stroke-dasharray="5 3"/>`; const c = xy([(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2]), lab = `${WMK.LB} (ผนังเหนือประตู)`;
+    o += `<text class="mk" x="${c[0]}" y="${c[1] + (Math.abs(ua[0]) > Math.abs(ua[1]) ? 26 : 0)}" text-anchor="middle">${lab}</text><text class="mks" x="${c[0]}" y="${c[1] + (Math.abs(ua[0]) > Math.abs(ua[1]) ? 42 : 16)}" text-anchor="middle">ช่องประตู ${m3(d.door ? d.door.dw : +w.dw || 1)} × ${m3(d.door ? d.door.dh : +w.dh || 2.2)} ม.</text>`; }
+  // ป้ายผนัง VX1/HX1 · VY1/HY1 ที่กึ่งกลางกิ่ง
+  const cx0 = (bx0 + bx1) / 2, cy0 = (by0 + by1) / 2;
+  WB.legs.forEach((lg, li) => { if (lg.L < 0.6) return; const isX = Math.abs(lg.u[0]) > 0.7, m = WB.P(lg, lg.L / 2, 0), dir = [m[0] - cx0, m[1] - cy0], dl = Math.hypot(...dir) || 1, q = xy([m[0] - dir[0] / dl * (t + 0.18), m[1] - dir[1] / dl * (t + 0.18)]);
+    o += `<text class="mk" x="${q[0]}" y="${q[1] - 2}" text-anchor="middle"${isX ? '' : ` transform="rotate(-90 ${q[0]} ${q[1]})"`}>${isX ? WMK.VX : WMK.VY}</text><text class="mk" x="${q[0]}" y="${q[1] + 14}" text-anchor="middle"${isX ? '' : ` transform="rotate(-90 ${q[0]} ${q[1]})"`}>${isX ? WMK.HX : WMK.HY}</text>`; });
+  // ป้ายเสา VC1 / VD1 ในกรอบ (มุมนอก)
+  for (const cc of WB.cols) { const v = cc.v, dir = [v[0] - cx0, v[1] - cy0], dl = Math.hypot(...dir) || 1, p0 = xy([v[0] + dir[0] / dl * t * 0.7, v[1] + dir[1] / dl * t * 0.7]), sx = Math.sign(dir[0]) || 1, sy = -(Math.sign(dir[1]) || 1), bxp = p0[0] + sx * 46, byp = p0[1] + sy * 34, mk = cc.kind === 'C' ? WMK.VC : WMK.VD;
+    o += `<polyline class="ld" points="${p0[0]},${p0[1]} ${bxp - sx * 8},${byp}" style="stroke-width:.9"/><rect x="${bxp - (sx < 0 ? 84 : 0)}" y="${byp - 18}" width="84" height="36" fill="#fff" stroke="#111" stroke-width="1.1"/><line x1="${bxp - (sx < 0 ? 84 : 0)}" y1="${byp}" x2="${bxp + (sx < 0 ? 0 : 84)}" y2="${byp}" stroke="#111" stroke-width=".7"/><text class="mk" x="${bxp + (sx < 0 ? -42 : 42)}" y="${byp - 4}" text-anchor="middle">${mk}</text><text class="mks" x="${bxp + (sx < 0 ? -42 : 42)}" y="${byp + 13}" text-anchor="middle">W/2-${WMK.ST}</text>`; }
+  // ระยะ (ม.)
+  const bb = [X(bx0), Y(by1), X(bx1), Y(by0)];
+  o += dimH(bb[0], bb[2], bb[1] - 66, m3(bx1 - bx0)) + dimV(bb[0] - 66, bb[1], bb[3], m3(by1 - by0));
+  { const xs = [bx0, bx0 + t, bx1 - t, bx1]; let s = ''; for (let i = 0; i < 3; i++) s += dimH(X(xs[i]), X(xs[i + 1]), bb[1] - 40, m3(xs[i + 1] - xs[i])); o += s; const ys = [by0, by0 + t, by1 - t, by1]; s = ''; for (let i = 0; i < 3; i++) s += dimV(bb[0] - 40, Y(ys[i + 1]), Y(ys[i]), m3(ys[i + 1] - ys[i])); o += s; }
+  o = o.replace(/class="dt"/g, 'class="dt" style="font-size:12px"');
+  o += `<text class="wt" x="${W / 2}" y="${H - 40}" text-anchor="middle" style="font-size:17px;font-weight:700">PLAN VIEW — ผนังลิฟต์ LCW-${w.id}</text><text x="${W / 2}" y="${H - 20}" text-anchor="middle" style="font-size:12.5px;fill:#333">แรเงาทึบ = เสาซ่อนในผนัง (VC1 มุม · VD1 ข้างประตู) · แรเงาเฉียง = ผนังเหนือประตู (LB1) · หน่วย ม.</text>`;
+  return o + `</svg>`;
+}
+function wbShape(kind) {   // ไอคอนรูปเหล็กในตาราง
+  const s = { line: '<line x1="8" y1="14" x2="72" y2="14" stroke="#111" stroke-width="2.2"/>', vert: '<line x1="40" y1="3" x2="40" y2="25" stroke="#111" stroke-width="2.2"/>', L: '<polyline points="10,4 10,24 70,24" fill="none" stroke="#111" stroke-width="2.2"/>', U: '<polyline points="70,5 10,5 10,23 70,23" fill="none" stroke="#111" stroke-width="2.2"/>',
+    hoop: '<rect x="14" y="5" width="52" height="18" fill="none" stroke="#111" stroke-width="2"/><line x1="14" y1="5" x2="22" y2="13" stroke="#111" stroke-width="2"/><line x1="18" y1="5" x2="26" y2="13" stroke="#111" stroke-width="2"/>',
+    link: '<polyline points="22,8 16,4 16,24 64,24 64,4 58,8" fill="none" stroke="#111" stroke-width="2"/>', diag: '<line x1="14" y1="24" x2="66" y2="4" stroke="#111" stroke-width="2.2"/>', dowel: '<polyline points="40,3 40,22 66,22" fill="none" stroke="#111" stroke-width="2.2"/>' }[kind] || '';
+  return `<svg viewBox="0 0 80 28" width="70" height="24">${s}</svg>`; }
+function wallBarTableHTML(w, d, WB, lvTxt) {
+  const bs = v => (v * 10).toFixed(0), C = d.col, bt = d.bt, D = d.door, hasE = WB.cols.some(q => q.kind === 'E'), hasX = WB.legs.some(l => Math.abs(l.u[0]) > 0.7), hasY = WB.legs.some(l => Math.abs(l.u[0]) <= 0.7);
+  const R = (mk, sz, sp, no, sh, rm) => `<tr><td><b>${mk}</b></td><td>${sz}</td><td>${sp}</td><td>${no}</td><td>${wbShape(sh)}</td><td class="l">${rm}</td></tr>`;
+  let rows = '';
+  if (hasX) rows += R(WMK.VX, `DB${d.V.db}`, bs(d.V.sp), '2 ชั้น', 'vert', 'เหล็กตั้งผนังแนว X (2 ชั้น) · ต่อทาบ ' + d.lapV + ' ซม.');
+  if (hasY) rows += R(WMK.VY, `DB${d.V.db}`, bs(d.V.sp), '2 ชั้น', 'vert', 'เหล็กตั้งผนังแนว Y (2 ชั้น) · ต่อทาบ ' + d.lapV + ' ซม.');
+  if (hasX) rows += R(WMK.HX, `DB${d.H.db}`, bs(d.H.sp), '2 ชั้น', 'line', 'เหล็กนอนผนังแนว X — วิ่งเข้าเสาถึงระยะหุ้ม');
+  if (hasY) rows += R(WMK.HY, `DB${d.H.db}`, bs(d.H.sp), '2 ชั้น', 'line', 'เหล็กนอนผนังแนว Y — วิ่งเข้าเสาถึงระยะหุ้ม');
+  rows += R('HL1', `DB${d.H.db}`, bs(d.H.sp), '2 ชั้น/มุม', 'L', `เหล็กมุมตัว L ผิวนอก+ผิวใน กิ่งละ ${Math.round(Math.max(d.lapH, C.Lc + 10))} ซม.`);
+  if (hasE) rows += R('HU1', `DB${d.H.db}`, bs(d.H.sp), '1/ปลาย', 'U', `เหล็กตัว U โอบปลายผนังข้างประตู ขายาว ${Math.round(Math.max(d.lapH, C.Lc + 10))} ซม.`);
+  rows += R(WMK.VC, `DB${C.db}`, '-', `${C.nC}/มุม`, 'vert', `เสาซ่อนในผนังที่มุม รูปตัว L กิ่ง ${C.Lc} ซม. · ต่อทาบ ${d.lapC} ซม.`);
+  if (hasE) rows += R(WMK.VD, `DB${C.dbE || C.db}`, '-', `${C.nE}/ข้าง`, 'vert', `เสาข้างประตู ยาว ${C.LcE || C.Lc} ซม.`);
+  rows += R(`TIE BAR "${WMK.ST}"`, `${bt.ty}${bt.d}`, bs(bt.s), '-', 'hoop', `ปลอกปิดขอ 135° (มุม: 2 วงซ้อน) + เหล็กยึดทุกคู่ · ${bt.rule}`);
+  rows += R(`LINK BAR (${WMK.S})`, 'RB9', `แนวราบ 3 ช่องเหล็กตั้ง (${bs(3 * d.V.sp)}) · แนวดิ่ง 600`, '-', 'link', 'ขาเดียว "C" ยึดตะแกรง 2 ชั้น สลับฟันปลา');
+  if (D) { rows += R(WMK.EH, 'DB16', '-', `${D.nT} × 2 ชั้น`, 'line', `เหล็กเสริมพิเศษเหนือและใต้ช่องประตู (EXTRA REBAR) ยื่นเลยขอบช่องข้างละ ${D.ldT} ซม. · ACI 11.7.5.1`);
+    rows += R(WMK.DG, `DB${D.diag.db}`, '50', `${D.diag.n} × 2 ชั้น/มุม`, 'diag', `เหล็กกันแตกทแยงมุม 45° ตั้งฉากแนวร้าว ทุก 4 มุมของช่องประตู ยาว ${D.diag.L} ซม.`); }
+  return `<h3 style="margin:6px 0 2px">BARS DESCRIPTION — ผนังลิฟต์ LCW-${w.id} (${lvTxt})</h3><table class="t sm"><tr><th>BAR MARK</th><th>SIZE</th><th>MAX SPACING (มม.)</th><th>NO.</th><th>SHAPE</th><th>REMARK</th></tr>${rows}<tr><td colspan="6" class="l">คอนกรีต f'c = ${M.fc} ksc · เหล็ก SD${Math.round((M.fy || 4000) / 100)} (f<sub>y</sub> = ${M.fy || 4000} ksc) · ระยะหุ้ม ${C.cov} ซม.</td></tr></table>`; }
+// รูปด้านผนังด้านประตูเต็มความสูง (ทุกชั้น) — ช่องประตูทุกชั้น · เหล็กเสริมพิเศษรอบช่อง · เหล็กกันแตก 4 มุม · ป้ายเหล็กแต่ละช่วงชั้น
+function wallDoorElevFullSvg(w, segs) {
+  const S = segs.map(e => ({ z0: Math.min(e.a[2], e.b[2]), z1: Math.max(e.a[2], e.b[2]), d: DES.mem[e.id] })).filter(q => q.d && q.d.col).sort((a, b) => a.z0 - b.z0); const Dd = S.map(q => q.d.door).find(Boolean); if (!Dd) return '';
+  const t = w.t / 100, Wf = w.Lx + t, dw = Dd.dw, dh = Dd.dh, x1 = (Wf - dw) / 2, x2 = x1 + dw, zB = w.z0, zT = w.z1, kv = Math.min(60, 880 / (zT - zB + 0.6)), kh = Math.min(170, 360 / Wf), mL = 300, X = x => mL + x * kh, Y = z => 50 + (zT + 0.3 - z) * kv, W = Wf * kh + mL + 330, H = Y(zB) + 80;
+  const lv = (M.grid.z || []).map(q => ({ z: +q.z, n: q.n || q.name || '' })).filter(q => q.z > zB + 1e-6 && q.z < zT - 1e-6).sort((a, b) => a.z - b.z), C = S[0].d.col, LcE = (C.LcE || C.Lc) / 100, Lc = C.Lc / 100;
+  let o = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="100%" style="max-width:${(W * 0.92).toFixed(0)}px;display:block;margin:0 auto">${DIMCSS}<style>.we{font-size:12.5px;fill:#111}.wes{font-size:11px;fill:#555}.dg2{stroke:#111;stroke-width:3.2;fill:none}.xr{stroke:#111;stroke-width:3.6}</style>`;
+  o += `<rect x="${X(0)}" y="${Y(zT)}" width="${Wf * kh}" height="${(zT - zB) * kv}" fill="#fff" stroke="#111" stroke-width="2"/>`;
+  for (const [a, b] of [[0, Lc], [x1 - LcE, x1], [x2, x2 + LcE], [Wf - Lc, Wf]]) o += `<rect x="${X(a)}" y="${Y(zT)}" width="${(b - a) * kh}" height="${(zT - zB) * kv}" fill="#e2e8f0" stroke="#475569" stroke-width=".6"/>`;
+  for (const L of lv.concat([{ z: zT, n: (M.grid.z || []).find(q => Math.abs(+q.z - zT) < 1e-6)?.n || '' }])) o += `<rect x="${X(-0.25)}" y="${Y(L.z)}" width="${(Wf + 0.5) * kh}" height="${0.15 * kv}" fill="#cbd5e1" opacity=".7"/><line x1="${X(-0.6)}" y1="${Y(L.z)}" x2="${X(Wf + 0.6)}" y2="${Y(L.z)}" stroke="#64748b" stroke-width=".6" stroke-dasharray="8 3"/><text class="wes" x="${X(-0.65)}" y="${Y(L.z) + 4}" text-anchor="end">${esc(L.n)} ${fmt(L.z, 2)}</text>`;
+  const ld = Dd.ldT / 100, h2 = Dd.diag.L / 200 / Math.SQRT2;
+  for (const L of lv) { const zo = L.z, zt = Math.min(zT, zo + dh);
+    o += `<rect x="${X(x1)}" y="${Y(zt)}" width="${dw * kh}" height="${(zt - zo) * kv}" fill="#fff" stroke="#111" stroke-width="1.8"/><line x1="${X(x1)}" y1="${Y(zt)}" x2="${X(x2)}" y2="${Y(zo)}" stroke="#94a3b8" stroke-width=".7"/><line x1="${X(x2)}" y1="${Y(zt)}" x2="${X(x1)}" y2="${Y(zo)}" stroke="#94a3b8" stroke-width=".7"/><text class="we" x="${X((x1 + x2) / 2)}" y="${Y((zo + zt) / 2) + 4}" text-anchor="middle" font-weight="700">OPEN</text>`;
+    // เหล็กเสริมพิเศษเหนือ/ใต้ช่อง + ข้างช่อง
+    for (const z of [zt + 0.06, zo - 0.06]) if (z > zB + 0.05 && z < zT - 0.03) o += `<line class="xr" x1="${X(Math.max(0.03, x1 - ld))}" y1="${Y(z)}" x2="${X(Math.min(Wf - 0.03, x2 + ld))}" y2="${Y(z)}"/>`;
+    for (const x of [x1 - 0.05, x2 + 0.05]) o += `<line class="xr" x1="${X(x)}" y1="${Y(Math.max(zB + 0.05, zo - ld))}" x2="${X(x)}" y2="${Y(Math.min(zT - 0.03, zt + ld))}"/>`;
+    // กันแตก 4 มุม (ตั้งฉากแนวร้าว)
+    for (const [xc, sx, zc, sz] of [[x1, -1, zt, 1], [x2, 1, zt, 1], [x1, -1, zo, -1], [x2, 1, zo, -1]]) { if (sz < 0 && zo - 0.3 < zB) continue; for (let kk = 0; kk < Dd.diag.n; kk++) { const off = 0.07 + kk * 0.05, cx = xc + sx * off * 0.7071, cz = zc + sz * off * 0.7071; o += `<line class="dg2" x1="${X(cx - h2)}" y1="${Y(cz + sx * sz * h2)}" x2="${X(cx + h2)}" y2="${Y(cz - sx * sz * h2)}"/>`; } } }
+  // ป้ายแต่ละช่วงชั้น (ซ้าย: เหล็กตั้ง/นอน/เหล็กยึด · ขวา: เหล็กเสริมพิเศษรอบช่อง)
+  S.forEach(q => { const zm = (q.z0 + q.z1) / 2, d = q.d, yl = Y(zm), xl = X(0) - 8, xr = X(Wf) + 8;
+    o += `<polyline class="ld" points="${X(0.05)},${yl - 14} ${xl - 30},${yl - 14}"/><text class="we" x="${xl - 34}" y="${yl - 10}" text-anchor="end">DB${d.V.db}@${wbs(d.V.sp)} ม. (${WMK.VX}/${WMK.VY})</text><polyline class="ld" points="${X(0.05)},${yl + 4} ${xl - 30},${yl + 4}"/><text class="we" x="${xl - 34}" y="${yl + 8}" text-anchor="end">DB${d.H.db}@${wbs(d.H.sp)} ม. (${WMK.HX}/${WMK.HY})</text><polyline class="ld" points="${X(0.05)},${yl + 22} ${xl - 30},${yl + 22}"/><text class="we" x="${xl - 34}" y="${yl + 26}" text-anchor="end">RB9@0.60 ม. (LINK BAR ${WMK.S})</text>`;
+    if (d.door) { const zt = q.z0 + dh; o += `<polyline class="ld" points="${X(x2 + 0.2)},${Y(zt + 0.06)} ${xr + 30},${Y(zt + 0.06) - 6}"/><text class="we" x="${xr + 34}" y="${Y(zt + 0.06) - 2}">${d.door.nT}-DB16 (2 ชั้น) EXTRA REBAR (${WMK.EH})</text><polyline class="ld" points="${X(x2 + 0.05)},${Y(q.z0 + dh * 0.5)} ${xr + 30},${Y(q.z0 + dh * 0.5)}"/><text class="we" x="${xr + 34}" y="${Y(q.z0 + dh * 0.5) + 4}">${WMK.VD} ${d.col.nE}-DB${d.col.dbE} เสาข้างประตู</text><polyline class="ld" points="${X(x2 + 0.12)},${Y(zt + 0.12)} ${xr + 30},${Y(zt + 0.12) + 14}"/><text class="we" x="${xr + 34}" y="${Y(zt + 0.12) + 18}">${d.door.diag.n}-DB${d.door.diag.db} (2 ชั้น) กันแตก (${WMK.DG})</text>`; } });
+  o += dimH(X(0), X(x1), Y(zB) + 26, (x1 * 100).toFixed(0)) + dimH(X(x1), X(x2), Y(zB) + 26, (dw * 100).toFixed(0)) + dimH(X(x2), X(Wf), Y(zB) + 26, ((Wf - x2) * 100).toFixed(0));
+  o = o.replace(/class="dt"/g, 'class="dt" style="font-size:12px"');
+  o += `<text x="${W / 2}" y="${H - 14}" text-anchor="middle" style="font-size:16px;font-weight:700">รูปด้านผนังลิฟต์ด้านประตู LCW-${w.id} — ทุกชั้น (แนวราบขยาย ไม่ตามมาตราส่วน) · หน่วย ซม.</text>`;
+  return o + `</svg>`;
+}
+
 function wallSheetHTML(w, d, lvTxt) {
   const WB = wallBars(w, d), all = WB.outline.flat(), bw = Math.max(...all.map(p => p[0])) - Math.min(...all.map(p => p[0])), bh = Math.max(...all.map(p => p[1])) - Math.min(...all.map(p => p[1])), k = Math.min(720 / bw, 620 / bh), NL = WB.legs.length;
   const Rd = Math.max(0.36, WB.Lc * 0.62 + 0.08), marks = [], dets = [], box = (c0, R) => [c0[0] - R, c0[1] - R, c0[0] + R, c0[1] + R];
@@ -8300,10 +8381,10 @@ function wallSheetHTML(w, d, lvTxt) {
     <tr><td class="l">เหล็กนอนผนัง</td><td>DB${d.H.db}@${wbs(d.H.sp)} ม. × 2 ชั้น</td><td class="l">ρ<sub>t</sub> = ${fmt(d.rhoT * 100, 3)}% ≥ 0.25% · วิ่งตรงเข้าไปในเสาจนถึงระยะหุ้ม · ทาบกับเหล็กมุมตัว L (มุม) / เหล็กตัว U (ปลาย) ขนาดและระยะเรียงเท่ากัน ทาบ ${d.lapH} ซม.</td></tr>
     <tr><td class="l">เหล็กยึดตะแกรง (S-tie)</td><td>RB9 @0.60×0.60 ม.</td><td class="l">ยึดตะแกรง 2 ชั้นไม่ให้แยก/ล้มขณะเทคอนกรีต · สลับฟันปลา (แนวปฏิบัติ — ACI ไม่บังคับเมื่อ ρ<sub>ℓ</sub> ≤ 1%)</td></tr></table>${(d.warn || []).length ? `<p class="note" style="color:#b45309">⚠ ${d.warn.join(' · ')}</p>` : ''}`;
   const door = d.door ? `<div style="margin-top:8px">${wallDoorSvg(w, d, Math.min(4, Math.max(2.8, (d.hw || 3.2) > 6 ? 3.2 : d.hw)))}</div><table class="t sm"><tr><th>เหล็กเสริมช่องประตู</th><th>เหล็ก</th><th>ข้อกำหนด</th></tr>
-    <tr><td class="l">เหล็กเหนือช่องประตู</td><td>${d.door.nT}-DB16 ต่อชั้น × 2 ชั้น</td><td class="l">ACI 318-19 §11.7.5.1: ผนังเหล็ก 2 ชั้นต้องมี ≥ 2-DB16 ต่อชั้นรอบช่องเปิด · เพิ่มให้แทนเหล็กนอนที่ถูกตัดครึ่งหนึ่ง (${d.door.nHc} เส้น/ชั้น) · ยื่นเลยขอบช่องข้างละ ≥ ℓ<sub>d</sub> = ${d.door.ldT} ซม.</td></tr>
+    <tr><td class="l">เหล็กเสริมพิเศษเหนือ/ใต้ช่องประตู (EX1)</td><td>${d.door.nT}-DB16 ต่อชั้น × 2 ชั้น</td><td class="l">ACI 318-19 §11.7.5.1: ผนังเหล็ก 2 ชั้นต้องมี ≥ 2-DB16 ต่อชั้นรอบช่องเปิด · เพิ่มให้แทนเหล็กนอนที่ถูกตัดครึ่งหนึ่ง (${d.door.nHc} เส้น/ชั้น) · ยื่นเลยขอบช่องข้างละ ≥ ℓ<sub>d</sub> = ${d.door.ldT} ซม.</td></tr>
     <tr><td class="l">เหล็กข้างช่องประตู</td><td>เสาปลาย ${d.col.nE}-DB${d.col.dbE}</td><td class="l">≥ 2-DB16 ต่อชั้น (ACI 11.7.5.1) + แทนเหล็กตั้งที่ถูกตัด ${d.door.nVc}×2 เส้น (A<sub>s</sub> ข้างละ ${fmt(d.door.AsCut / 2, 2)} ≤ ${fmt(d.door.AsJamb, 2)} ซม.²)</td></tr>
-    <tr><td class="l">เหล็กกันแตกทแยงมุม</td><td>${d.door.diag.n}-DB${d.door.diag.db} ต่อชั้น × 2 ชั้น ทุกมุมบน</td><td class="l">วาง 45° ตั้งฉากแนวร้าวที่มุมช่องเปิด ยาว ${d.door.diag.L} ซม. (≥ 2ℓ<sub>d</sub>) — แนวปฏิบัติมาตรฐานควบคุมรอยร้าวมุมช่องเปิด (CRSI / มาตรฐานแบบทั่วไป)</td></tr></table>` : '';
-  return `<div class="c">${plan}</div>${det}${tb}${door}`;
+    <tr><td class="l">เหล็กกันแตกทแยงมุม</td><td>${d.door.diag.n}-DB${d.door.diag.db} ต่อชั้น × 2 ชั้น ทุก 4 มุม (DG1)</td><td class="l">วาง 45° ตั้งฉากแนวร้าวที่มุมช่องเปิด ยาว ${d.door.diag.L} ซม. (≥ 2ℓ<sub>d</sub>) — แนวปฏิบัติมาตรฐานควบคุมรอยร้าวมุมช่องเปิด (CRSI / มาตรฐานแบบทั่วไป)</td></tr></table>` : '';
+  return `<div class="c">${wallMarkPlanSvg(w, d)}</div>${wallBarTableHTML(w, d, WB, lvTxt)}<h3 style="margin:8px 0 2px">LCW-${w.id} BARS DESCRIPTION — แปลนเหล็กเสริม (${lvTxt})</h3><div class="c">${plan}</div>${det}${(d.warn || []).length ? `<p class="note" style="color:#b45309">⚠ ${d.warn.join(" · ")}</p>` : ""}${door}`;   /* v365: แบบผนังลิฟต์แบบงานจริง */
 }
 
 // v361: แบบขยายฐานรากใต้ผนัง/ปล่องลิฟต์ — ตะกร้อหงาย+คว่ำ + ฝากเหล็กผนัง (เหล็กตั้ง + เหล็กขอบ) + เดือยหัวเข็ม
@@ -8857,6 +8938,7 @@ function openReport0() {
       <p class="note">ข้อจำกัด: แบบจำลองเสากว้างเหมาะกับผนังทึบไม่มีช่องเปิดใหญ่ · ไม่รวมการเสียรูปจากแรงเฉือนของผนัง · ฐานผนัง/ปล่องลิฟต์ออกแบบเป็นฐานรากเดียวใต้กรอบนอกผนัง — ปล่องลิฟต์ขนาดใหญ่ควรพิจารณาฐานแพ (mat) · ช่องประตูลิฟต์ด้านเปิดของรูป U ต้องมีคานทับหลัง (coupling/lintel beam) ออกแบบแยก</p>`);
     { const GR = []; for (const e of segs) { const d = DES.mem[e.id]; if (!d || !d.bt) continue; const key = [d.vert, d.horiz, d.bnd, d.be, d.bt.ty + d.bt.d + '@' + d.bt.s, d.curt, !!d.door].join('|'), o = GR.find(q => q.key === key); if (o) { o.z1 = e.b[2]; if ((d.ratio || 0) > (o.d.ratio || 0)) o.d = d; } else GR.push({ key, d, z0: e.a[2], z1: e.b[2] }); }   /* v361: แบบเหล็กเสริมผนังแยกตามชุดเหล็ก */
       GR.forEach((q, i) => { let html = ''; try { html = wallSheetHTML(w, q.d, `ระดับ ${fmt(q.z0, 2)} ถึง ${fmt(q.z1, 2)} ม.`); } catch (er) { console.error(er); html = '<p class="note">วาดแบบเหล็กผนังไม่สำเร็จ</p>'; } add(`5.W${w.id} (ต่อ) — แบบเหล็กเสริมผนัง W${w.id} ระดับ ${fmt(q.z0, 2)} ถึง ${fmt(q.z1, 2)} ม.`, html); });
+      try { const fe = wallDoorElevFullSvg(w, segs); if (fe) add(`5.W${w.id} (ต่อ) — รูปด้านผนังลิฟต์ด้านประตู ทุกชั้น`, `<div class="c">${fe}</div>`); } catch (er) { console.error(er); }
       try { const el = wallElevSvg(w, segs, Object.values(DES.found || {}).find(q => q && q.wallFoot === w.id)); if (el) add(`5.W${w.id} (ต่อ) — รูปตัดตั้งผนัง/เสามุม W${w.id}`, `<div class="c">${el}</div>`); } catch (er) { console.error(er); } } }
   // 7 roof steel: framing plan, sections, calc sheets per member group, purlins, typical details
   const rs = A.mem.filter(e => e.kind === 'S' || (!KS.parseRC(e.sec) && DES.mem[e.id] && DES.mem[e.id].type === 'เหล็กรูปพรรณ'));
@@ -9103,14 +9185,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 364</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 365</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 364 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 365 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -9521,8 +9603,8 @@ function bbsData() { if (!A || !DES) return null; const cov = (M.cover || 4) / 1
       put('ผนัง', mk, 'ปลอกเสามุม/เสาปลาย' + lab, bt.ty, bt.d, WB.hoops.reduce((t, q) => t + plen(q.concat([q[0]])), 0) / Math.max(1, WB.hoops.length) + 2 * hk, WB.hoops.length * rowsT, `ปลอกปิด ขอ 135° @${bt.s} ซม.`);
       if (WB.ties.length) put('ผนัง', mk, 'เหล็กยึดในเสา' + lab, bt.ty, bt.d, 2 * WB.h0 + 2 * hk, WB.ties.length * rowsT, `ขอ 135°/90° @${bt.s} ซม.`);
       if (d.door && Math.min(e.a[2], e.b[2]) > w.z0 + 1e-6) { const D = d.door, hl = Math.max(0, h - D.dh);   /* v363: ช่องประตู */
-        put('ผนัง', mk, 'เหล็กเหนือช่องประตู' + lab, 'DB', 16, D.dw + 2 * D.ldT / 100, D.nT * 2, `ยื่นเลยขอบช่องข้างละ ${D.ldT} ซม.`);
-        put('ผนัง', mk, 'เหล็กกันแตกทแยงมุมช่องประตู' + lab, 'DB', D.diag.db, D.diag.L / 100, 2 * 2 * D.diag.n, `${D.diag.n} เส้น/มุม · 45° มุมบนทั้ง 2 มุม × 2 ชั้น`);
+        put('ผนัง', mk, 'เหล็กเสริมพิเศษเหนือ/ใต้ช่องประตู (EX1)' + lab, 'DB', 16, D.dw + 2 * D.ldT / 100, D.nT * 2 * 2, `${D.nT} เส้น × 2 ชั้น × (บน+ล่าง) ยื่นเลยขอบช่องข้างละ ${D.ldT} ซม.`);
+        put('ผนัง', mk, 'เหล็กกันแตกทแยงมุมช่องประตู' + lab, 'DB', D.diag.db, D.diag.L / 100, 4 * 2 * D.diag.n, `${D.diag.n} เส้น/มุม · 45° ทุก 4 มุม × 2 ชั้น (DG1)`);
         if (hl > 0.1) { put('ผนัง', mk, 'เหล็กตั้งผนังเหนือประตู' + lab, 'DB', d.V.db, hl + d.lapV / 100, D.nVc * 2, 'จากเหนือช่องถึงชั้นบน + ต่อทาบ'); put('ผนัง', mk, 'เหล็กนอนผนังเหนือประตู' + lab, 'DB', d.H.db, D.dw + 2 * d.lapH / 100, Math.ceil(hl / (d.H.sp / 100)) * 2, 'ทาบเข้าผนังข้างประตู'); } }
       if (WB.sties.length) put('ผนัง', mk, 'เหล็กยึดตะแกรง (S-tie)' + lab, 'RB', 9, 2 * WB.qv + 0.15, WB.sties.length * (Math.ceil(h / 0.6) + 1), '@0.60 ม. สลับฟันปลา');
       if (e.swi === 0) { const fd = Object.values(DES.found || {}).find(q => q && q.wallFoot === w.id), fh = fd ? fd.h / 100 : 0.5, emb = (db, Ls) => { const v = Math.max(10, fh * 100 - 7.5 - 4); return (v + wallDowel(db, v).foot) / 100 + Ls; };
@@ -10154,7 +10236,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 364;
+const KC_VER = 365;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
