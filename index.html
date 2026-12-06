@@ -4367,20 +4367,38 @@ const TRUSS_TYPES = [
   ['monopratt', 'Mono-pitch Pratt — เพิงหมาแหงน', 'mono', 'pratt'], ['monohowe', 'Mono-pitch Howe — เพิงหมาแหงน', 'mono', 'howe'], ['monowarren', 'Mono-pitch Warren — เพิงหมาแหงน', 'mono', 'warrenv'],
   ['trappratt', 'คางหมู Pratt (Trapezoid)', 'trap', 'pratt'], ['traphowe', 'คางหมู Howe (Trapezoid)', 'trap', 'howe'], ['trapwarren', 'คางหมู Warren (Trapezoid)', 'trap', 'warren'],
   ['parpratt', 'คอร์ดขนาน Pratt (Parallel chord)', 'par', 'pratt'], ['parhowe', 'คอร์ดขนาน Howe', 'par', 'howe'], ['parwarren', 'คอร์ดขนาน Warren', 'par', 'warren'], ['parwarrenv', 'คอร์ดขนาน Warren มีเสาตั้ง', 'par', 'warrenv'], ['parx', 'คอร์ดขนาน ค้ำไขว้ X (Double diagonal)', 'par', 'x'], ['park', 'K-Truss (คอร์ดขนาน)', 'par', 'k'],
-  ['bowstring', 'Bowstring (คันศร) — คอร์ดบนโค้ง', 'arc', 'warrenv'], ['tiedarch', 'Tied Arch (โค้งผูกยึด) — Pratt', 'arc', 'pratt'], ['arch', 'Arch Truss (โค้งคันธนู) — โค้งทั้งสองคอร์ด', 'arch', 'warren'] ];
+  ['bowstring', 'Bowstring (คันศร) — คอร์ดบนโค้ง', 'arc', 'warrenv'], ['tiedarch', 'Parker / Tied Arch (โค้งผูกยึด) — Pratt', 'arc', 'pratt'], ['arch', 'Arch Truss (โค้งคันธนู) — โค้งทั้งสองคอร์ด', 'arch', 'warren'],
+  // v359: เพิ่มอีก 20 แบบ (รวม 47)
+  ['belgian', 'Belgian — ทแยงล้วน ไม่มีเสาตั้ง (ยกเว้นกลาง)', 'pitch', 'belgian'], ['french', 'French / Compound Fink — Fink แบ่งย่อย', 'pitch', 'custom'], ['cambfink', 'Cambered Fink — คอร์ดล่างโก่ง', 'pitch', 'custom'], ['camberhowe', 'Cambered Howe — คอร์ดล่างโก่ง', 'pitch', 'howe'],
+  ['dfan', 'Double Fan — ค้ำแผ่ 2 จุด', 'pitch', 'custom'], ['raisedheel', 'Raised Heel (ยกปลาย) — Howe', 'pitch', 'howe'], ['hiptruss', 'Hip / Flat-top Truss — จั่วยอดตัด', 'hip', 'howe'],
+  ['northlight', 'North Light / Sawtooth — จั่วไม่สมมาตร (ด้านชันรับแสง)', 'asym', 'pratt'], ['dualpitch', 'Dual Pitch — จั่วสองชันไม่เท่ากัน', 'asym', 'howe'], ['monofink', 'Mono-pitch Fink — เพิงหมาแหงน', 'mono', 'custom'],
+  ['camelback', 'Camelback (หลังอูฐ) — Pratt หลายชัน', 'camel', 'pratt'], ['baltimore', 'Baltimore — Pratt แบ่งย่อย (คอร์ดขนาน)', 'par', 'balt'], ['pennsylvania', 'Pennsylvania / Petit — Pratt แบ่งย่อย คอร์ดบนโค้ง', 'arc', 'balt'],
+  ['whipple', 'Whipple — Pratt ทแยงข้าม 2 ช่อง', 'trap', 'whip'], ['lattice', 'Town Lattice — ทแยงไขว้หลายชั้น', 'par', 'lat'], ['brown', 'Brown — ค้ำไขว้ X ไม่มีเสาตั้ง', 'par', 'xnv'], ['vierendeel', 'Vierendeel — ไม่มีทแยง (รอยต่อแข็ง)', 'par', 'vier'],
+  ['lenticular', 'Lenticular / Pauli — ทรงเลนส์', 'lens', 'pratt'], ['crescent', 'Crescent (พระจันทร์เสี้ยว) — โค้งสองคอร์ด', 'cres', 'pratt'], ['fishbelly', 'Fish-belly (ท้องปลา) — คอร์ดล่างโค้งลง', 'fish', 'pratt'] ];
+// v359: เรียงตามความนิยมใช้งาน (บ้านพักอาศัย/อาคารเหล็กในไทย) — 12 อันดับแรกแสดงเป็นกลุ่ม "ใช้บ่อย"
+const TRUSS_POP = ['fink', 'howe', 'pratt', 'kingpost', 'queenpost', 'warren', 'monopratt', 'parpratt', 'parwarren', 'scissor', 'fan', 'dfink', 'warrenv', 'bowstring', 'trappratt', 'monohowe', 'raisedheel', 'hiptruss', 'attic', 'gambrel', 'parhowe', 'parwarrenv', 'northlight', 'dualpitch', 'monowarren', 'monofink', 'traphowe', 'trapwarren', 'tiedarch', 'arch', 'crescent', 'belgian', 'french', 'cambfink', 'camberhowe', 'dfan', 'park', 'parx', 'brown', 'camelback', 'baltimore', 'pennsylvania', 'whipple', 'lattice', 'vierendeel', 'lenticular', 'fishbelly'];
+TRUSS_TYPES.sort((a, b) => TRUSS_POP.indexOf(a[0]) - TRUSS_POP.indexOf(b[0]));
 const TRUSS_T = Object.fromEntries(TRUSS_TYPES.map(t => [t[0], t]));
 function trussGeo(type, L, H, n, h0, D) {
-  const T = TRUSS_T[type] || TRUSS_T.howe, fam = T[2], pat = T[3]; h0 = Math.max(0, Math.min(+h0 || 0, H * 0.9)); n = Math.max(2, Math.round(n) || 2); if (fam !== 'mono' && n % 2) n++;
+  const T = TRUSS_T[type] || TRUSS_T.howe, fam = T[2], pat = T[3]; if (type === 'raisedheel') h0 = Math.max(+h0 || 0, 0.35); h0 = Math.max(0, Math.min(+h0 || 0, H * 0.9)); n = Math.max(2, Math.round(n) || 2); if (fam !== 'mono' && fam !== 'asym' && n % 2) n++; if (pat === 'balt') n = Math.max(4, Math.ceil(n / 4) * 4); if (fam === 'asym' && n < 3) n = 3;
+  const rnd = f => Math.max(1, Math.min(n - 1, Math.round(f * n))) / n * L, pkU = fam === 'asym' ? rnd(type === 'northlight' ? 0.3 : 0.4) : L / 2;
   const tri = u => 1 - Math.abs(2 * u / L - 1), par4 = u => 4 * u * (L - u) / (L * L); let top, bot = () => 0;
   if (fam === 'pitch') top = type === 'gambrel' ? u => { const x = Math.min(u, L - u) / (L / 2); return h0 + (H - h0) * (x < 0.5 ? x * 1.4 : 0.7 + (x - 0.5) * 0.6); } : u => h0 + (H - h0) * tri(u);
   else if (fam === 'mono') top = u => Math.max(h0, 0.3) + (H - Math.max(h0, 0.3)) * u / L;
   else if (fam === 'trap') top = u => { const a = L / n; return u < a ? h0 + (H - h0) * u / a : u > L - a ? h0 + (H - h0) * (L - u) / a : H; };
   else if (fam === 'par') top = () => H;
   else if (fam === 'arc') top = u => h0 + (H - h0) * par4(u);
+  else if (fam === 'asym') top = u => u <= pkU ? h0 + (H - h0) * u / pkU : h0 + (H - h0) * (L - u) / (L - pkU);
+  else if (fam === 'hip') { const a = rnd(0.3); top = u => u < a ? h0 + (H - h0) * u / a : u > L - a ? h0 + (H - h0) * (L - u) / a : H; }
+  else if (fam === 'camel') { const a1 = L / n, a2 = Math.max(rnd(0.35), 2 * L / n); top = u => { const x = Math.min(u, L - u); return x <= a1 ? 0.7 * H * x / a1 : x <= a2 ? 0.7 * H + 0.3 * H * (x - a1) / (a2 - a1) : H; }; }
+  else if (fam === 'lens') { top = u => H / 2 * par4(u); bot = u => -H / 2 * par4(u); }
+  else if (fam === 'cres') { top = u => H * par4(u); bot = u => 0.45 * H * par4(u); }
+  else if (fam === 'fish') { top = () => 0; bot = u => -H * par4(u); }
   else { top = u => H * par4(u); const d = Math.max(0.3, Math.min(+D || H / 3, H * 0.8)); bot = u => (H - d) * par4(u); }
   if (type === 'scissor') bot = u => 0.45 * (H - h0) * tri(u);
+  if (type === 'cambfink' || type === 'camberhowe') bot = u => 0.12 * (H - h0) * tri(u);
   const N = [], K = new Map(), nd = (u, v) => { const k = Math.round(u * 1000) + ',' + Math.round(v * 1000); if (!K.has(k)) { K.set(k, N.length); N.push([u, v]); } return K.get(k); }, S = [], seen = new Set();
-  const seg = (r, i, j) => { if (i === j) return; const k = Math.min(i, j) + '-' + Math.max(i, j); if (seen.has(k)) return; const a = N[i], b = N[j]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.02) return; seen.add(k); S.push({ r, i, j }); };
+  const seg = (r, i, j, rl) => { if (i === j) return; const k = Math.min(i, j) + '-' + Math.max(i, j); if (seen.has(k)) return; const a = N[i], b = N[j]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.02) return; seen.add(k); S.push(rl ? { r, i, j, rl } : { r, i, j }); };
   const chain = (r, ids) => { for (let q = 0; q < ids.length - 1; q++) seg(r, ids[q], ids[q + 1]); };
   if (pat === 'custom') {
     const U = f => f * L, Tn = fs => fs.map(f => nd(U(f), top(U(f)))), Bn = fs => fs.map(f => nd(U(f), bot(U(f))));
@@ -4390,31 +4408,41 @@ function trussGeo(type, L, H, n, h0, D) {
     else if (type === 'fink') { tf = [0, .25, .5, .75, 1]; bf = [0, 1 / 3, 2 / 3, 1]; W = [[1, 1], [1, 2], [2, 2], [2, 3]]; }
     else if (type === 'dfink') { tf = [0, 1 / 6, 2 / 6, .5, 4 / 6, 5 / 6, 1]; bf = [0, .2, .4, .6, .8, 1]; W = [[1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5]]; }
     else if (type === 'fan') { tf = [0, 1 / 6, 2 / 6, .5, 4 / 6, 5 / 6, 1]; bf = [0, 1 / 3, 2 / 3, 1]; W = [[1, 1], [1, 2], [1, 3], [2, 3], [2, 4], [2, 5]]; }
+    else if (type === 'fink' || type === 'cambfink') { tf = [0, .25, .5, .75, 1]; bf = [0, 1 / 3, 2 / 3, 1]; W = [[1, 1], [1, 2], [2, 2], [2, 3]]; }
+    else if (type === 'french') { tf = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => k / 8); bf = [0, 1 / 6, 1 / 3, 2 / 3, 5 / 6, 1]; W = [[1, 1], [1, 2], [2, 2], [2, 3], [2, 4], [3, 4], [3, 5], [3, 6], [4, 6], [4, 7]]; }
+    else if (type === 'dfan') { tf = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => k / 8); bf = [0, .25, .5, .75, 1]; W = [[1, 1], [1, 2], [1, 3], [2, 3], [2, 4], [2, 5], [3, 5], [3, 6], [3, 7]]; }
+    else if (type === 'monofink') { tf = [0, 1 / 3, 2 / 3, 1]; bf = [0, .5, 1]; W = [[1, 1], [1, 2]]; }
     else { tf = [0, .25, .5, .75, 1]; bf = [0, .25, .75, 1]; W = [[1, 1], [2, 3], [1, 2], [2, 2]]; }   // attic: ห้องกลางระหว่างเสาตั้ง ¼–¾ (ขื่อห้องที่ระดับยอดเสาตั้ง)
     const ti = Tn(tf), bi = Bn(bf); chain('trTC', ti); chain('trBC', bi);
     if (type === 'attic') { const hR = top(L * 0.25), a = nd(L * 0.25, hR), b = nd(L * 0.75, hR); seg('trBC', bi[1], ti[1]); seg('trBC', bi[2], ti[3]); seg('trBC', a, b); seg('trW', bi[1], nd(L * 0.125, top(L * 0.125))); seg('trW', bi[2], nd(L * 0.875, top(L * 0.875))); chain('trTC', [ti[0], nd(L * 0.125, top(L * 0.125)), ti[1]]); chain('trTC', [ti[3], nd(L * 0.875, top(L * 0.875)), ti[4]]); seg('trW', a, ti[2]); seg('trW', b, ti[2]); }
     else for (const [b, t] of W) seg('trW', bi[b], ti[t]);
-    if (h0 > 0.02) { seg('trWE', bi[0], ti[0]); seg('trWE', bi[bi.length - 1], ti[ti.length - 1]); }
+    if (h0 > 0.02 || fam === 'mono') { seg('trWE', bi[0], ti[0]); seg('trWE', bi[bi.length - 1], ti[ti.length - 1]); }
   } else {
     const u = k => L * k / n, t = [], b = [], mdn = [];
     for (let k = 0; k <= n; k++) { t.push(nd(u(k), top(u(k)))); b.push(nd(u(k), bot(u(k)))); }
     chain('trTC', t); chain('trBC', b);
-    const hasV = ['pratt', 'howe', 'warrenv', 'x', 'k'].includes(pat), endV = fam === 'par' || fam === 'mono' || h0 > 0.02 || fam === 'trap' && h0 > 0.02;
+    const BK0 = top(u(0)) - bot(u(0)) < 1e-3 ? 1 : 0, BC = new Set(); if (pat === 'balt') for (let k = BK0; k + 2 <= n / 2; k += 2) { BC.add(k + 1); BC.add(n - k - 1); }
+    const hasV = ['pratt', 'howe', 'warrenv', 'x', 'k', 'balt', 'whip', 'vier'].includes(pat), endV = fam === 'par' || fam === 'mono' || h0 > 0.02 && !['lens', 'cres', 'fish', 'arch', 'camel'].includes(fam);
     for (let k = 0; k <= n; k++) { const end = k === 0 || k === n; if (end ? !endV : !hasV) { mdn.push(null); continue; }
-      if (pat === 'k' && !end) { const m = nd(u(k), (top(u(k)) + bot(u(k))) / 2); mdn.push(m); seg('trW', b[k], m); seg('trW', m, t[k]); } else { mdn.push(null); seg(end ? 'trWE' : 'trW', b[k], t[k]); } }
-    const mid = L / 2 + 1e-9, mono = fam === 'mono';
+      if (pat === 'k' && !end) { const m = nd(u(k), (top(u(k)) + bot(u(k))) / 2); mdn.push(m); seg('trW', b[k], m); seg('trW', m, t[k]); } else if (pat === 'balt' && !end && BC.has(k)) { mdn.push(null); } else { mdn.push(null); seg(pat === 'vier' ? 'trBC' : end ? 'trWE' : 'trW', b[k], t[k]); } }
+    if (pat === 'belgian') seg('trW', b[n / 2], t[n / 2]);
+    const mid = pkU + 1e-9, mono = fam === 'mono', h2 = n / 2;
+    if (pat === 'balt') { let k = BK0; for (; k + 2 <= h2; k += 2) for (const [a1, b1, c1] of [[k, k + 1, k + 2], [n - k, n - k - 1, n - k - 2]]) { const m = nd(u(b1), (top(u(a1)) + bot(u(c1))) / 2); seg('trW', t[a1], m); seg('trW', m, b[c1]); seg('trW', b[b1], m, { i: true, j: false }); seg('trW', m, t[b1], { i: false, j: true }); }
+      if (BK0) { seg('trW', t[1], b[0]); seg('trW', t[n - 1], b[n]); } for (; k < h2; k++) { seg('trW', t[k], b[k + 1]); seg('trW', t[n - k], b[n - k - 1]); } }
+    if (pat === 'whip') { for (let k = 0; k + 2 <= h2; k++) { seg('trW', t[k], b[k + 2]); seg('trW', t[n - k], b[n - k - 2]); } seg('trW', t[h2 - 1], b[h2]); seg('trW', t[h2 + 1], b[h2]); }
+    if (pat === 'lat') { for (let k = 0; k + 2 <= n; k++) { seg('trW', t[k], b[k + 2]); seg('trW', b[k], t[k + 2]); } seg('trW', b[0], t[1]); seg('trW', b[n], t[n - 1]); }
     for (let k = 0; k < n; k++) { const left = mono || u(k + 1) <= mid;
-      if (pat === 'pratt') mono ? seg('trW', t[k + 1], b[k]) : left ? seg('trW', t[k], b[k + 1]) : seg('trW', t[k + 1], b[k]);
+      if (pat === 'pratt' || pat === 'belgian') mono ? seg('trW', t[k + 1], b[k]) : left ? seg('trW', t[k], b[k + 1]) : seg('trW', t[k + 1], b[k]);
       else if (pat === 'howe') mono ? seg('trW', b[k + 1], t[k]) : left ? seg('trW', b[k], t[k + 1]) : seg('trW', b[k + 1], t[k]);
       else if (pat === 'warren' || pat === 'warrenv') k % 2 === 0 ? seg('trW', b[k], t[k + 1]) : seg('trW', t[k], b[k + 1]);
-      else if (pat === 'x') { seg('trW', t[k], b[k + 1]); seg('trW', b[k], t[k + 1]); }
+      else if (pat === 'x' || pat === 'xnv') { seg('trW', t[k], b[k + 1]); seg('trW', b[k], t[k + 1]); }
       else if (pat === 'k') { if (left) { const m = mdn[k + 1]; if (m != null) { seg('trW', m, t[k]); seg('trW', m, b[k]); } else { seg('trW', b[k], t[k + 1]); } } else { const m = mdn[k]; if (m != null) { seg('trW', m, t[k + 1]); seg('trW', m, b[k + 1]); } else seg('trW', b[k + 1], t[k]); } } }
   }
   // ทแยงที่ซ้อนแนวคอร์ด (เช่น ปลายจั่วที่คอร์ดบน = คอร์ดล่าง) → ตัดทิ้ง
   const onC = new Set(); for (const q of S) if (q.r === 'trTC' || q.r === 'trBC') { onC.add(q.i + ':' + q.r); onC.add(q.j + ':' + q.r); }
   const out = S.filter(q => !(q.r === 'trW' && ((onC.has(q.i + ':trTC') && onC.has(q.j + ':trTC') && Math.abs(N[q.i][1] - top(N[q.i][0])) < 1e-3 && Math.abs(N[q.j][1] - top(N[q.j][0])) < 1e-3 && N[q.i][1] > bot(N[q.i][0]) + 1e-3 === false) || (onC.has(q.i + ':trBC') && onC.has(q.j + ':trBC') && Math.abs(N[q.i][1] - bot(N[q.i][0])) < 1e-3 && Math.abs(N[q.j][1] - bot(N[q.j][0])) < 1e-3))));
   return { N, S: out, n, sup: [nd(0, bot(0)), nd(L, bot(L))] }; }
-function trussSvg(type, L, H, n, h0, D, w, h) { w = w || 220; h = h || 90; const G = trussGeo(type, L, H, n, h0, D), sc = Math.min((w - 20) / L, (h - 20) / Math.max(H, 0.1)), X = u => 10 + u * sc + (w - 20 - L * sc) / 2, Y = v => h - 10 - v * sc;
+function trussSvg(type, L, H, n, h0, D, w, h) { w = w || 220; h = h || 90; const G = trussGeo(type, L, H, n, h0, D), vmn = Math.min(0, ...G.N.map(p => p[1])), vmx = Math.max(0.1, ...G.N.map(p => p[1])), sc = Math.min((w - 20) / L, (h - 20) / (vmx - vmn)), X = u => 10 + u * sc + (w - 20 - L * sc) / 2, Y = v => h - 10 - (v - vmn) * sc;   /* v359: รองรับคอร์ดล่างต่ำกว่าที่รองรับ */
   const col = { trTC: '#2563eb', trBC: '#2563eb', trW: '#d97706', trWE: '#d97706' }; return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;background:#f8fafc;border-radius:6px">${G.S.map(q => `<line x1="${X(G.N[q.i][0]).toFixed(1)}" y1="${Y(G.N[q.i][1]).toFixed(1)}" x2="${X(G.N[q.j][0]).toFixed(1)}" y2="${Y(G.N[q.j][1]).toFixed(1)}" stroke="${col[q.r]}" stroke-width="${q.r === 'trW' || q.r === 'trWE' ? 1.4 : 2.4}" stroke-linecap="round"/>`).join('')}${G.sup.map(i => `<path d="M${X(G.N[i][0]) - 5},${Y(G.N[i][1]) + 7} L${X(G.N[i][0])},${Y(G.N[i][1])} L${X(G.N[i][0]) + 5},${Y(G.N[i][1]) + 7}Z" fill="#64748b"/>`).join('')}</svg>`; }
 // แนววางโครงถัก (ตามแกน U ตั้งฉากกับช่วง): แนวกริด/เสาในช่วง + แบ่งเพิ่มให้ระยะห่าง ≤ sp
 function trussStations(t) { const sy = t.span === 'y', U1 = sy ? t.x1 : t.y1, U2 = sy ? t.x2 : t.y2, sp = Math.max(0.6, +t.sp || 3); let base = [U1, U2];
@@ -4426,16 +4454,16 @@ function trussBuild(t) { const sy = t.span === 'y', V1 = sy ? t.y1 : t.x1, V2 = 
   const P = (u, s, hh) => (sy ? [u, V1 + s, t.z + hh] : [V1 + s, u, t.z + hh]).map(v => Math.round(v * 1000) / 1000), sup = new Set(G.sup);
   us.forEach((u, qi) => { const w = us.length === 1 ? (+t.sp || 3) : qi === 0 ? (us[1] - us[0]) / 2 : qi === us.length - 1 ? (us[qi] - us[qi - 1]) / 2 : (us[qi + 1] - us[qi - 1]) / 2;
     for (const q of G.S) { const a = G.N[q.i], b = G.N[q.j]; if (q.r === 'trBC' && onRCBeam(P(u, a[0], a[1]), P(u, b[0], b[1]))) continue;   /* คอร์ดล่างทับคาน คสล. แนวเดียวกัน → ใช้คาน คสล. เป็นตัวยึด (ไม่ซ้อนชิ้น) */
-      const rel = q.r === 'trW' ? { i: true, j: true } : (sup.has(q.i) || sup.has(q.j)) ? { i: sup.has(q.i), j: sup.has(q.j) } : null;
+      const rel = q.rl ? q.rl : q.r === 'trW' ? { i: true, j: true } : (sup.has(q.i) || sup.has(q.j)) ? { i: sup.has(q.i), j: sup.has(q.j) } : null;
       out.push({ kind: 'S', role: q.r, tr: t.id, trW: +w.toFixed(3), sec: q.r === 'trTC' ? t.secTC : q.r === 'trBC' ? t.secBC : t.secW,   /* trWE = เสาตั้งปลาย ยึดแข็ง (กันโครงถักเอียงนอกระนาบ) */ a: P(u, a[0], a[1]), b: P(u, b[0], b[1]), rel }); } });
   if (t.purlin !== false && us.length > 1) { const tops = G.N.map((p, i) => i).filter(i => G.S.some(q => q.r === 'trTC' && (q.i === i || q.j === i)) && !sup.has(i));   // แปเหล็กยึดคอร์ดบนทุกจุดต่อ (ค้ำนอกระนาบ)
     for (const i of tops) for (let k = 0; k < us.length - 1; k++) out.push({ kind: 'S', role: 'trP', tr: t.id, sec: t.secP, a: P(us[k], G.N[i][0], G.N[i][1]), b: P(us[k + 1], G.N[i][0], G.N[i][1]), rel: { i: true, j: true } }); }
   return out; }
 function trussApply(t) { M.members = M.members.filter(e => e.tr !== t.id); for (const e of trussBuild(t)) { e.id = KS.nid(M); M.members.push(e); } }
 function dlgTruss(t0) { M.trusses = M.trusses || []; const X = M.grid.x, Y = M.grid.y, top = M.grid.z[M.grid.z.length - 1].z;
-  const t = Object.assign({ type: 'howe', x1: X[0], x2: X[X.length - 1], y1: Y[0], y2: Y[Y.length - 1], z: top, span: 'auto', H: 0, h0: 0, n: 0, D: 0, sp: 3.0, grid: true, purlin: true, secTC: '2C-100x50x20x3.2', secBC: '2C-100x50x20x3.2', secW: 'C-75x45x15x2.3', secP: 'C-100x50x20x2.3', roofing: 'metal', dl: 10, ll: 50 }, t0 || {});
-  const steel = Object.keys(KS.STEEL), so = c => steel.map(x => `<option ${x === c ? 'selected' : ''}>${x}</option>`).join(''), fams = { pitch: 'หลังคาจั่ว', mono: 'เพิงหมาแหงน', trap: 'คางหมู', par: 'คอร์ดขนาน', arc: 'คอร์ดบนโค้ง', arch: 'โค้ง' };
-  const tsel = Object.entries(fams).map(([f, nm]) => `<optgroup label="${nm}">${TRUSS_TYPES.filter(x => x[2] === f).map(x => `<option value="${x[0]}" ${x[0] === t.type ? 'selected' : ''}>${x[1]}</option>`).join('')}</optgroup>`).join('');
+  const t = Object.assign({ type: 'fink', x1: X[0], x2: X[X.length - 1], y1: Y[0], y2: Y[Y.length - 1], z: top, span: 'auto', H: 0, h0: 0, n: 0, D: 0, sp: 3.0, grid: true, purlin: true, secTC: '2C-100x50x20x3.2', secBC: '2C-100x50x20x3.2', secW: 'C-75x45x15x2.3', secP: 'C-100x50x20x2.3', roofing: 'metal', dl: 10, ll: 50 }, t0 || {});
+  const steel = Object.keys(KS.STEEL), so = c => steel.map(x => `<option ${x === c ? 'selected' : ''}>${x}</option>`).join(''), fams = { pitch: 'หลังคาจั่ว', hip: 'จั่วยอดตัด', asym: 'จั่วไม่สมมาตร / Sawtooth', mono: 'เพิงหมาแหงน', trap: 'คางหมู', par: 'คอร์ดขนาน', camel: 'หลังอูฐ', arc: 'คอร์ดบนโค้ง', arch: 'โค้งสองคอร์ด', cres: 'พระจันทร์เสี้ยว', lens: 'ทรงเลนส์', fish: 'ท้องปลา' };
+  const op = (x, i) => `<option value="${x[0]}" ${x[0] === t.type ? 'selected' : ''}>${i + 1}. ${x[1]} · ${fams[x[2]]}</option>`, tsel = `<optgroup label="★ ใช้บ่อย">${TRUSS_TYPES.slice(0, 12).map(op).join('')}</optgroup><optgroup label="แบบอื่น ๆ (เรียงตามความนิยม)">${TRUSS_TYPES.slice(12).map((x, i) => op(x, i + 12)).join('')}</optgroup>`;   /* v359 */
   const d = dlg(t0 ? `แก้ไขโครงถัก T${t0.id}` : 'Add Truss — สร้างโครงหลังคาโครงถัก', `<div class="grid2">
     <label>รูปแบบโครงถัก</label><select id="tt">${tsel}</select>
     <label>พื้นที่ X1–X2 (ม.)</label><span><input id="tx1" type="number" step="0.05" value="${t.x1}" style="width:4.5em"> – <input id="tx2" type="number" step="0.05" value="${t.x2}" style="width:4.5em"></span>
@@ -4456,10 +4484,10 @@ function dlgTruss(t0) { M.trusses = M.trusses || []; const X = M.grid.x, Y = M.g
     <p class="note">โครงใน (Web) ต่อแบบหมุด (pin) ทั้งสองปลาย · คอร์ดต่อเนื่อง · ปลายโครงถักยึดหมุดกับที่รองรับ · แปต่อหมุด ทำหน้าที่ค้ำคอร์ดบนนอกระนาบ · น้ำหนักหลังคาลงคอร์ดบนตามระยะห่างโครงถัก (รวมแรงยกลมเมื่อเปิดลม) · หลังวิเคราะห์ ตรวจผลออกแบบเหล็กแต่ละชิ้นได้ที่ Design · ที่รองรับต้องเป็นคาน/หัวเสา</p>`, () => {
     const n = t0 || { id: Math.max(0, ...M.trusses.map(x => x.id)) + 1 }; snapshot(); Object.assign(n, cur()); if (!t0) M.trusses.push(n); trussApply(n); changed(); toast(`สร้างโครงถัก T${n.id} ${TRUSS_T[n.type][1].split(' — ')[0]} · ${trussStations(n).length} ชุด`, 0, 5000); }, t0 ? 'บันทึก' : 'สร้างโครงถัก', true);
   const cur = () => { const x1 = nv('tx1'), x2 = nv('tx2'), y1 = nv('ty1'), y2 = nv('ty2'), sp0 = v('tsp'), span = sp0 === 'auto' ? (Math.abs(x2 - x1) <= Math.abs(y2 - y1) ? 'x' : 'y') : sp0, L = Math.abs(span === 'y' ? y2 - y1 : x2 - x1), ty = v('tt'), fam = TRUSS_T[ty][2];
-    const H = +$('#tH').value || +(fam === 'par' || fam === 'trap' ? Math.max(0.6, L / 10) : fam === 'arc' || fam === 'arch' ? Math.max(0.8, L / 6) : fam === 'mono' ? Math.max(0.8, L * 0.27) : Math.max(0.6, L * 0.2)).toFixed(2), n = +$('#tn').value || Math.max(2, Math.ceil(L / 1.2));
+    const H = +$('#tH').value || +(fam === 'par' || fam === 'trap' || fam === 'fish' ? Math.max(0.6, L / 10) : fam === 'arc' || fam === 'arch' || fam === 'cres' || fam === 'lens' || fam === 'camel' ? Math.max(0.8, L / 6) : fam === 'mono' ? Math.max(0.8, L * 0.27) : Math.max(0.6, L * 0.2)).toFixed(2), n = +$('#tn').value || Math.max(2, Math.ceil(L / 1.2));
     return { type: ty, x1: Math.min(x1, x2), x2: Math.max(x1, x2), y1: Math.min(y1, y2), y2: Math.max(y1, y2), z: nv('tz'), span, spanSel: sp0, H, h0: +$('#th0').value || 0, n, nAuto: !$('#tn').value, HAuto: !$('#tH').value, D: +$('#tD').value || 0, sp: nv('tS') || 3, grid: $('#tG').checked, purlin: $('#tP').checked, secTC: v('sTC'), secBC: v('sBC'), secW: v('sW'), secP: v('sP'), roofing: v('tm'), dl: nv('tdl') || 0, ll: $('#tll').value === '' ? 50 : nv('tll'), L }; };
   const upd = () => { const c = cur(), G = trussGeo(c.type, c.L, c.H, c.n, c.h0, c.D), fam = TRUSS_T[c.type][2]; $$('#dlg .tD').forEach(e => e.style.display = fam === 'arch' ? '' : 'none');
-    $('#tPitch').textContent = fam === 'pitch' ? `≈ ${fmt(Math.atan((c.H - c.h0) / (c.L / 2)) * 180 / Math.PI, 1)}°` : fam === 'mono' ? `≈ ${fmt(Math.atan(c.H / c.L) * 180 / Math.PI, 1)}°` : `ช่วง ${fmt(c.L, 2)} ม. · L/H = ${fmt(c.L / c.H, 1)}`;
+    $('#tPitch').textContent = fam === 'pitch' || fam === 'hip' ? `≈ ${fmt(Math.atan((c.H - c.h0) / (c.L / 2)) * 180 / Math.PI, 1)}°` : fam === 'mono' ? `≈ ${fmt(Math.atan(c.H / c.L) * 180 / Math.PI, 1)}°` : `ช่วง ${fmt(c.L, 2)} ม. · L/H = ${fmt(c.L / c.H, 1)}`;
     $('#tPrev').innerHTML = trussSvg(c.type, c.L, c.H, G.n, c.h0, c.D, 460, 150); const st = trussStations(c), pl = c.L / G.n;
     $('#tInfo').innerHTML = `ช่วง ${fmt(c.L, 2)} ม. · สูง ${fmt(c.H, 2)} ม. · ${G.n} ช่อง (ช่องละ ${fmt(pl, 2)} ม.) · วาง ${st.length} ชุด ที่ ${st.map(u => fmt(u, 2)).join(', ')} ม. · ${G.S.length} ชิ้น/ชุด${c.L / c.H > 12 && fam !== 'par' ? ' · <b style="color:#dc2626">⚠ L/H > 12 โครงถักเตี้ยเกิน แอ่นตัวมาก — เพิ่มความสูง</b>' : ''}${pl > 2.0 ? ' · <b style="color:#d97706">⚠ ช่องละ > 2 ม. คอร์ดบนรับโมเมนต์จากแปมาก — เพิ่มจำนวนช่อง</b>' : ''}`; };
   ['tt', 'tx1', 'tx2', 'ty1', 'ty2', 'tsp', 'tH', 'th0', 'tn', 'tD', 'tS', 'tG'].forEach(id => $('#' + id).addEventListener('input', upd)); $('#tt').addEventListener('change', upd); $('#tsp').addEventListener('change', upd);
@@ -8659,14 +8687,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 358</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 359</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 358 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 359 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -9693,7 +9721,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 358;
+const KC_VER = 359;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
