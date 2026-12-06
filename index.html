@@ -876,6 +876,10 @@ function assembleLoads(m, B) {
       if (m.wind.on) for (const c of ['WX', 'WY']) memLoad(c, e, 0, e.L, -qU * sp, -qU * sp, DOWN);
     }
   }
+  // v358: โครงถัก (Truss) — น้ำหนักมุง + DL เพิ่ม + LL (ต่อพื้นที่ราบ) + แรงยกลม แผ่บนคอร์ดบนตามความกว้างรับน้ำหนัก (ระยะห่างโครงถัก)
+  for (const t of (m.trusses || [])) { const qD = (ROOFING[t.roofing] || ROOFING.cpac)[1] + (+t.dl || 0), qL = t.ll != null ? +t.ll : 50, qU = qw * windCe(m, t.z) * m.wind.Cg * m.wind.Cpr;
+    for (const e of mem) { const sr = e.src; if (!sr || sr.tr !== t.id || sr.role !== 'trTC') continue; const w = sr.trW || 1, hz = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) / (e.L || 1);
+      memLoad('D', e, 0, e.L, qD * w, qD * w, DOWN); memLoad('L', e, 0, e.L, qL * w * hz, qL * w * hz, DOWN); if (m.wind.on) for (const c of ['WX', 'WY']) memLoad(c, e, 0, e.L, -qU * w * hz, -qU * w * hz, DOWN); } }
   return L;
 }
 function interp(pr, x) { for (let i = 0; i < pr.length - 1; i++) if (x >= pr[i][0] - 1e-9 && x <= pr[i + 1][0] + 1e-9) { const a = pr[i], b = pr[i + 1]; return a[1] + (b[1] - a[1]) * (x - a[0]) / ((b[0] - a[0]) || 1); } return 0; }
@@ -2269,7 +2273,7 @@ function runModal() { if (!A) runFEM(); if (!A) return; try { MODES = KS.modal(A
 const RIB = {
   FILE: [['new', '🗋', 'ใหม่'], ['demo', '🏠', 'ตัวอย่าง'], ['open', '📂', 'เปิด'], ['save', '💾', 'บันทึก'], ['backup', '🕘', 'กู้คืนสำรอง'], ['about', 'ℹ', 'เกี่ยวกับ / สิทธิ์ใช้งาน'], ['approve', '👤', 'สร้างผู้ใช้'], ['dxf', '⬇', 'Export DXF'], ['cadx', '🗂', 'AutoCAD / SketchUp'], ['units', '㎏', 'Units'], ['report', '📄', 'Calc Sheet'], ['sections', '▤', 'Section Manager'], ['proj', '📝', 'ข้อมูลโครงการ']],
   SELECT: [['t:select', '➤', 'Select'], ['t:fsel', '⬚', 'Select Footing'], ['edit', '✎', 'แก้ไข'], ['s:all', '▣', 'เลือกทั้งหมด'], ['s:C', '▮', 'เสาทั้งหมด'], ['s:B', '━', 'คานทั้งหมด'], ['s:lvl', '▭', 'ทั้งระดับนี้'], ['s:sec', '▤', 'ตามหน้าตัด'], ['s:slab', '▰', 'Select Slab'], ['s:roof', '⌂', 'หลังคาทั้งหมด'], ['overlap', '⧉', 'ชิ้นซ้อนทับ'], ['iso', '👁', 'แสดงเฉพาะที่เลือก'], ['isoall', '◉', 'แสดงทั้งหมด'], ['s:inv', '⇄', 'กลับการเลือก'], ['s:none', '✕', 'ยกเลิกเลือก']],
-  HOME: [['grid', '▦', 'Grid'], ['t:col', '▮', 'Add Column'], ['t:beam', '━', 'Add Beam'], ['t:arc', '◠', 'Add Curved Beam'], ['t:slab', '▰', 'Draw Slab'], ['stairpro', '⧉', 'Draw Stair'], ['roof', '⌂', 'Add Roof'], ['|'], ['t:select', '➤', 'Select'], ['edit', '✎', 'แก้ไข'], ['overlap', '⧉', 'ชิ้นซ้อนทับ'], ['del', '🗑', 'Delete'], ['move', '✥', 'Move/Copy'], ['t:drop', '💉', 'เข็มดูด'], ['join', '🔗', 'Join ต่อชิ้น'], ['merge', '⟷', 'รวมเป็นชิ้นเดียว'], ['mirror', '⇋', 'Mirror'], ['rotate', '⟳', 'Rotate'], ['break', '⋔', 'Break at Joint'], ['copylv', '⧉', 'Copy Level']],
+  HOME: [['grid', '▦', 'Grid'], ['t:col', '▮', 'Add Column'], ['t:beam', '━', 'Add Beam'], ['t:arc', '◠', 'Add Curved Beam'], ['t:slab', '▰', 'Draw Slab'], ['stairpro', '⧉', 'Draw Stair'], ['roof', '⌂', 'Add Roof'], ['truss', '⟁', 'Add Truss'], ['|'], ['t:select', '➤', 'Select'], ['edit', '✎', 'แก้ไข'], ['overlap', '⧉', 'ชิ้นซ้อนทับ'], ['del', '🗑', 'Delete'], ['move', '✥', 'Move/Copy'], ['t:drop', '💉', 'เข็มดูด'], ['join', '🔗', 'Join ต่อชิ้น'], ['merge', '⟷', 'รวมเป็นชิ้นเดียว'], ['mirror', '⇋', 'Mirror'], ['rotate', '⟳', 'Rotate'], ['break', '⋔', 'Break at Joint'], ['copylv', '⧉', 'Copy Level']],
   MODEL: [['float', '⚠', 'ชิ้นลอย'], ['sections', '▤', 'Sections'], ['assign', '🎨', 'กำหนดหน้าตัด'], ['t:support', '⊥', 'Supports'], ['grid', '▦', 'Grid'], ['opts', '⚙', 'วัสดุ/มาตรฐาน'], ['|'], ['rndcol', '🎲', 'สุ่มสีโครงสร้าง']],
   LOAD: [['d:loads', '👁', 'แสดงน้ำหนัก'], ['t:nload', '↓', 'Nodal Load'], ['mload', '⇣', 'Member Load'], ['t:wall', '▭', 'ผนัง (Wall)'], ['aload', '▦', 'Area Load (พื้น)'], ['wind', '🌬', 'Wind มยผ.1311'], ['windflow', '〰', 'Wind Flow'], ['eq', '🌐', 'แผ่นดินไหว มยผ.1301'], ['combos', '∑', 'Load Combos']],
   ANALYSIS: [['unlock', '🔓', 'Unlock Model'], ['run', '▶', 'Run FEM Solver'], ['pdelta', 'PΔ', 'P-Delta'], ['modal', '≋', 'Modal Analysis'], ['r:plateMx', '▦', 'Slab FEM'], ['combos', '∑', 'Load Combos'], ['r:react', '⇡', 'Reactions'], ['collapse', '💥', 'การพังทลาย (Collapse)'], ['opts', '⚙', 'Analysis Options']],
@@ -2329,7 +2333,7 @@ function cmd(k) {
     merge: () => dlgMerge(),
     about: () => { if (typeof kcAbout === 'function') kcAbout(); },
     approve: () => { if (typeof kcApprove === 'function') kcApprove(); },
-    stairpro: () => dlgStairPro(), edit: editSel, overlap: dlgOverlap, collapse: () => progCollapse(), iso: isoSel, isoall: isoClear, proj: dlgProject, undo, redo, grid: dlgGrid, roof: () => dlgRoof(), del: deleteSel, copylv: dlgCopyLevel, sections: dlgSections, assign: dlgAssign, opts: dlgOptions,
+    stairpro: () => dlgStairPro(), edit: editSel, overlap: dlgOverlap, collapse: () => progCollapse(), iso: isoSel, isoall: isoClear, proj: dlgProject, undo, redo, grid: dlgGrid, roof: () => dlgRoof(), truss: () => dlgTruss(), del: deleteSel, copylv: dlgCopyLevel, sections: dlgSections, assign: dlgAssign, opts: dlgOptions,
     mload: dlgMemberLoad, unisteel: () => { unifySteel(); try { recordDesign('รวมเบอร์เหล็ก'); } catch (er) { } }, pdelta: () => { snapshot(); M.pdelta = !M.pdelta; changed(); renderRibbon(); runFEM(); toast(M.pdelta ? 'เปิด P-Delta (คิดผลการเซจากแรงอัด)' : 'ปิด P-Delta'); }, verify: dlgVerify, dxf: exportDXF, units: () => dlg('Units — หน่วยแสดงผล', `<div class="grid2"><label>หน่วยแรง / โมเมนต์</label><select id="un">${Object.entries(UNITS).map(([k, u]) => `<option value="${k}" ${(M.units || 'kg') === k ? 'selected' : ''}>${u[1]} , ${u[2]}</option>`).join('')}</select><label>ความยาว</label><b>เมตร (m) · หน้าตัด ซม. · หน่วยแรง ksc</b></div><p class="note">ใช้กับผลวิเคราะห์ แผนภาพ แรงปฏิกิริยา ผลออกแบบ และรายการคำนวณ · ข้อมูลน้ำหนักบรรทุกยังกรอกเป็น kg, kg/m, kg/m²</p>`, () => { M.units = v('un'); save(); refresh(); renderRibbon(); toast('หน่วย: ' + uF() + ', ' + uM()); }), unlock: () => { A = null; DES = null; MODES = null; V.show = 'model'; setStatus(); refresh(); toast('ปลดล็อกโมเดลแล้ว – แก้ไขได้ (ผลวิเคราะห์ถูกล้าง)'); }, dcheck: () => { if (!A) runFEM(); else { DES = KS.designAll(A); setStatus(); refresh(); try { recordDesign('Design Check'); } catch (er) { } } dlgDesign(); }, cmp: () => dlgCompare(), seis: () => dlgSeis(), autofix: autoFix, optim: optimize, windflow: () => { V.wflow = !V.wflow; renderRibbon(); if (V.wflow) flowAnim(); else draw(); }, move: dlgMove, mirror: dlgMirror, rotate: dlgRotate, break: breakSel, grp: () => { if (!DES) runFEM(); PTAB = 'Design'; renderProps(); }, aload: dlgAreaLoad, wind: dlgWind, eq: dlgEq, combos: dlgCombos, run: runFEM, modal: runModal, dsum: dlgDesign,
     fcomb: dlgComb, float: dlgFloat, found: () => { if (!A) runFEM(); V.found = true; setView('xy', 0); renderRibbon(); dlgFoundation(); }, fopts: dlgFoundOpts, soil: () => dlgSoil(),
     anim: () => { V.anim = !V.anim; renderRibbon(); if (V.anim) animate(); else draw(); },
@@ -2551,6 +2555,11 @@ function renderProps() { selArcExpand();
         <p class="note">ในการวิเคราะห์ ช่วงยื่นกับช่วงในต่อแบบแข็ง (ต่อเนื่องเต็มที่ ถ่ายโมเมนต์ผ่านได้) · ออกแบบด้วยแรงของช่วงที่วิกฤตที่สุด${d && d.phGov ? ` (${esc(d.phGov)})` : ''}</p>
         <button class="btn" id="editRoof">แก้ไขหลังคา</button> <button class="btn danger" id="delSel">ลบชิ้นนี้</button>${d ? designBox(d) + adviceHTML(adviseMem(findMem(d.phGov || e.id), d)) : ''}`;
         $('#edOne').onclick = editSel; bindIso(); $('#delSel').onclick = deleteSel; $('#editRoof').onclick = () => { const r = M.roofs.find(r => r.id === e.roof); if (r) dlgRoof(r); }; memExtra(P, e); return; }
+      { const tr = e.src && e.src.tr; if (tr && ms.every(x => x.src && x.src.tr === tr)) { const T = (M.trusses || []).find(q => q.id === tr), d = DES && DES.mem[e.id], all = M.members.filter(x => x.tr === tr);   // v358: โครงถัก
+        P.innerHTML = `<button class="btn pri" id="trEd" style="width:100%;margin-bottom:6px">✎ แก้ไขโครงถักชุดนี้ (T${tr})</button>${isoBtn()}<h4>⟁ โครงถัก T${tr}${T ? ' — ' + esc(TRUSS_T[T.type][1].split(' — ')[0]) : ''}</h4>${T ? trussSvg(T.type, T.L || 6, T.H, T.n, T.h0, T.D, 260, 90) : ''}
+          <div class="kv"><span>ชิ้นที่เลือก</span><b>${ms.length === 1 ? kindName(e) : ms.length + ' ชิ้น'}</b><span>หน้าตัด</span><b>${esc(e.sec)}</b>${T ? `<span>ช่วง × สูง</span><b>${fmt(T.L, 2)} × ${fmt(T.H, 2)} ม.</b><span>จำนวน</span><b>${trussStations(T).length} ชุด · ${all.length} ชิ้น</b>` : ''}</div>
+          <button class="btn sm" id="trAll">เลือกทั้งชุด</button> <button class="btn sm" id="edOne">แก้หน้าตัดชิ้นที่เลือก</button> <button class="btn sm danger" id="trDel">ลบโครงถักชุดนี้</button>${d ? designBox(d) : ''}`;
+        bindIso(); $('#edOne').onclick = editSel; $('#trEd').onclick = () => T ? dlgTruss(T) : toast('ไม่พบข้อมูลโครงถัก', 1); $('#trDel').onclick = () => trussDelete(tr); $('#trAll').onclick = () => { sel = { t: 'mem', ids: all.map(x => 'M' + x.id) }; draw(); renderProps(); }; return; } }
       { const g = e.src && e.src.arc; if (g && ms.every(x => x.src && x.src.arc === g) && ms.length === M.members.filter(x => x.arc === g).length) {   // v279: คานโค้ง = แสดงเป็นชิ้นเดียว
         const I = arcInfo(g), gov = DES ? ms.map(x => x.id).filter(i => DES.mem[i]).sort((a, b) => (DES.mem[b].ratio || 0) - (DES.mem[a].ratio || 0))[0] : null, d0 = gov && DES.mem[gov], d = d0 && Object.assign({}, d0, { top: d0.gTop || d0.top, bot: d0.gBot || d0.bot, stir: d0.gStir || d0.stir }), F = d0 && d0.arcDefl, secs = allSections().filter(x => KS.parseRC(x) && !KS.circD(x)), E = I.ends;
         P.innerHTML = `<button class="btn pri" id="edOne" style="width:100%;margin-bottom:6px">✎ แก้ไขคานโค้งนี้ (ขนาด/เหล็กเสริม)</button>${isoBtn()}<button class="btn sm" id="mlAdd" style="margin-bottom:6px">+ แรงแผ่ (Member Load)</button><h4>◠ คานโค้ง${d0 && d0.mark ? ' ' + esc(d0.mark) : ''} — ชิ้นเดียวยาวตลอด</h4>
@@ -2712,7 +2721,7 @@ function adviseSlab(sl, d) { if (!d || d.ok) return []; const w = [];
   if (d.ratio > 1) w.push(`กำลังไม่พอ (ratio ${fmt(d.ratio, 2)}) → <b>เพิ่มเหล็ก/ลดระยะ @</b> หรือ <b>เพิ่มความหนาพื้น</b>${sl && sl.kind === 'pc' ? ' (พื้นสำเร็จ: ลดช่วงพาด / เปลี่ยนทิศพาด ⇅)' : ''}`);
   return w; }
 const adviceHTML = w => w.length ? `<div class="sm" style="margin:6px 0;padding:6px 8px;border-left:3px solid #f59e0b;background:rgba(245,158,11,.08)"><b>คำแนะนำ:</b><br>• ${w.join('<br>• ')}</div>` : '';
-function kindName(e) { if (e.role === 'valley') return 'ตะเฆ่ราง (Valley)'; return e.kind === 'C' ? 'เสา (Column)' : e.kind === 'B' ? 'คาน (Beam)' : ({ rafter: 'จันทัน (Rafter)', ridge: 'อกไก่ (Ridge)', hip: 'ตะเฆ่สัน (Hip)', post: 'ดั้ง (Post)', tie: 'ขื่อ/คานรับดั้ง', fascia: 'เชิงชาย (Fascia)' }[e.role] || 'เหล็ก'); }
+function kindName(e) { if (e.role === 'valley') return 'ตะเฆ่ราง (Valley)'; return e.kind === 'C' ? 'เสา (Column)' : e.kind === 'B' ? 'คาน (Beam)' : ({ rafter: 'จันทัน (Rafter)', ridge: 'อกไก่ (Ridge)', hip: 'ตะเฆ่สัน (Hip)', post: 'ดั้ง (Post)', tie: 'ขื่อ/คานรับดั้ง', fascia: 'เชิงชาย (Fascia)', trTC: 'คอร์ดบนโครงถัก (Top chord)', trBC: 'คอร์ดล่างโครงถัก (Bottom chord)', trW: 'เหล็กโครงในโครงถัก (Web)', trWE: 'เสาตั้งปลายโครงถัก (ยึดแข็ง)', trP: 'แปยึดโครงถัก (Purlin)' }[e.role] || 'เหล็ก'); }
 function designBox(d, full) {
   if (!d) return '';
   const ok = d.ok ? '<span class="okt">ผ่าน</span>' : '<span class="ngt">ไม่ผ่าน</span>';
@@ -4349,6 +4358,113 @@ function stairPrev(s) { const box = $('#sres'); if (!box) return; try { const ty
   box.innerHTML = `<table class="tb"><tr><th>ลูกตั้ง</th><th>ลูกนอน</th><th>ชานพัก</th><th>เหล็กหลัก</th><th>กันร้าว</th><th>ขั้น</th><th>ratio</th><th>ผล</th></tr><tr class="${d.ok ? '' : 'ng'}"><td>${g.nR} × ${fmt(g.R * 100, 1)}${g.Lshape ? `<br><small>(${g.n1} + ${g.n2})</small>` : ''}</td><td>${g.Lshape ? fmt(g.T1 * 100, 1) + ' / ' + fmt(g.T2 * 100, 1) : fmt(g.T * 100, 1)}</td><td>${g.Lshape ? fmt(g.w, 2) + '×' + fmt(g.w, 2) + ' ม.<br><small>+' + fmt(g.zL, 2) + '</small>' : g.flights === 2 ? fmt(g.land, 2) + ' ม.' : '-'}</td><td>${esc(d.bar)}</td><td>${esc(d.dist)}</td><td>${esc(d.stepBar)}</td><td>${fmt(d.ratio, 2)}</td><td>${d.ok ? '<b style="color:#16a34a">✓ ผ่าน</b>' : '<b style="color:#dc2626">✗ ไม่ผ่าน</b>'}</td></tr>${w.length ? `<tr><td colspan="8" class="sm" style="color:#c0392b">• ${w.join(' · ')}</td></tr>` : ''}</table>${adviceHTML(adviseStair(t, d))}`
     + `<div style="background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:6px;margin-top:8px;max-height:360px;overflow:auto">${typeof stairDetail === 'function' ? stairDetail(t, d) : ''}${typeof stairPlan === 'function' ? `<div style="max-width:360px;margin:6px auto 0">${stairPlan(t, g)}</div>` : ''}</div><p class="note">รูปตัวอย่างเหมือนในรายการคำนวณ — เปลี่ยนตามค่าที่แก้ทันที</p>`;
   } catch (e) { box.innerHTML = ''; } }
+// ================================================================== v358: โครงถัก (Truss)
+// [รหัส, ชื่อ, ตระกูลรูปทรง, รูปแบบเหล็กโครงใน] · ตระกูล: pitch = จั่ว (คอร์ดบนยอดกลาง) · mono = เพิงหมาแหงน · trap = คางหมู · par = คอร์ดขนาน · arc = คอร์ดบนโค้ง · arch = โค้งทั้งสองคอร์ด
+const TRUSS_TYPES = [
+  ['kingpost', 'King Post — ดั้งเดี่ยว + ค้ำ', 'pitch', 'custom'], ['queenpost', 'Queen Post — ดั้งคู่', 'pitch', 'custom'], ['fink', 'Fink (W) — นิยมบ้านพักอาศัย', 'pitch', 'custom'], ['dfink', 'Double Fink (WW) — ช่วงยาว', 'pitch', 'custom'], ['fan', 'Fan — ค้ำแผ่จากจุดเดียว', 'pitch', 'custom'],
+  ['howe', 'Howe — จั่ว (ทแยงรับแรงอัด)', 'pitch', 'howe'], ['pratt', 'Pratt — จั่ว (ทแยงรับแรงดึง)', 'pitch', 'pratt'], ['warren', 'Warren — จั่ว (ทแยงสลับ ไม่มีเสาตั้ง)', 'pitch', 'warren'], ['warrenv', 'Warren มีเสาตั้ง — จั่ว', 'pitch', 'warrenv'],
+  ['scissor', 'Scissor (กรรไกร) — ฝ้าเพดานลาดสูง', 'pitch', 'pratt'], ['gambrel', 'Gambrel / Mansard — หลังคาหักสองชัน', 'pitch', 'howe'], ['attic', 'Attic — มีห้องใต้หลังคา', 'pitch', 'custom'],
+  ['monopratt', 'Mono-pitch Pratt — เพิงหมาแหงน', 'mono', 'pratt'], ['monohowe', 'Mono-pitch Howe — เพิงหมาแหงน', 'mono', 'howe'], ['monowarren', 'Mono-pitch Warren — เพิงหมาแหงน', 'mono', 'warrenv'],
+  ['trappratt', 'คางหมู Pratt (Trapezoid)', 'trap', 'pratt'], ['traphowe', 'คางหมู Howe (Trapezoid)', 'trap', 'howe'], ['trapwarren', 'คางหมู Warren (Trapezoid)', 'trap', 'warren'],
+  ['parpratt', 'คอร์ดขนาน Pratt (Parallel chord)', 'par', 'pratt'], ['parhowe', 'คอร์ดขนาน Howe', 'par', 'howe'], ['parwarren', 'คอร์ดขนาน Warren', 'par', 'warren'], ['parwarrenv', 'คอร์ดขนาน Warren มีเสาตั้ง', 'par', 'warrenv'], ['parx', 'คอร์ดขนาน ค้ำไขว้ X (Double diagonal)', 'par', 'x'], ['park', 'K-Truss (คอร์ดขนาน)', 'par', 'k'],
+  ['bowstring', 'Bowstring (คันศร) — คอร์ดบนโค้ง', 'arc', 'warrenv'], ['tiedarch', 'Tied Arch (โค้งผูกยึด) — Pratt', 'arc', 'pratt'], ['arch', 'Arch Truss (โค้งคันธนู) — โค้งทั้งสองคอร์ด', 'arch', 'warren'] ];
+const TRUSS_T = Object.fromEntries(TRUSS_TYPES.map(t => [t[0], t]));
+function trussGeo(type, L, H, n, h0, D) {
+  const T = TRUSS_T[type] || TRUSS_T.howe, fam = T[2], pat = T[3]; h0 = Math.max(0, Math.min(+h0 || 0, H * 0.9)); n = Math.max(2, Math.round(n) || 2); if (fam !== 'mono' && n % 2) n++;
+  const tri = u => 1 - Math.abs(2 * u / L - 1), par4 = u => 4 * u * (L - u) / (L * L); let top, bot = () => 0;
+  if (fam === 'pitch') top = type === 'gambrel' ? u => { const x = Math.min(u, L - u) / (L / 2); return h0 + (H - h0) * (x < 0.5 ? x * 1.4 : 0.7 + (x - 0.5) * 0.6); } : u => h0 + (H - h0) * tri(u);
+  else if (fam === 'mono') top = u => Math.max(h0, 0.3) + (H - Math.max(h0, 0.3)) * u / L;
+  else if (fam === 'trap') top = u => { const a = L / n; return u < a ? h0 + (H - h0) * u / a : u > L - a ? h0 + (H - h0) * (L - u) / a : H; };
+  else if (fam === 'par') top = () => H;
+  else if (fam === 'arc') top = u => h0 + (H - h0) * par4(u);
+  else { top = u => H * par4(u); const d = Math.max(0.3, Math.min(+D || H / 3, H * 0.8)); bot = u => (H - d) * par4(u); }
+  if (type === 'scissor') bot = u => 0.45 * (H - h0) * tri(u);
+  const N = [], K = new Map(), nd = (u, v) => { const k = Math.round(u * 1000) + ',' + Math.round(v * 1000); if (!K.has(k)) { K.set(k, N.length); N.push([u, v]); } return K.get(k); }, S = [], seen = new Set();
+  const seg = (r, i, j) => { if (i === j) return; const k = Math.min(i, j) + '-' + Math.max(i, j); if (seen.has(k)) return; const a = N[i], b = N[j]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.02) return; seen.add(k); S.push({ r, i, j }); };
+  const chain = (r, ids) => { for (let q = 0; q < ids.length - 1; q++) seg(r, ids[q], ids[q + 1]); };
+  if (pat === 'custom') {
+    const U = f => f * L, Tn = fs => fs.map(f => nd(U(f), top(U(f)))), Bn = fs => fs.map(f => nd(U(f), bot(U(f))));
+    let tf, bf, W;
+    if (type === 'kingpost') { tf = [0, .25, .5, .75, 1]; bf = [0, .5, 1]; W = [[1, 2], [1, 1], [1, 3]]; }
+    else if (type === 'queenpost') { tf = [0, 1 / 3, .5, 2 / 3, 1]; bf = [0, 1 / 3, 2 / 3, 1]; W = [[1, 1], [1, 2], [2, 2], [2, 3]]; }
+    else if (type === 'fink') { tf = [0, .25, .5, .75, 1]; bf = [0, 1 / 3, 2 / 3, 1]; W = [[1, 1], [1, 2], [2, 2], [2, 3]]; }
+    else if (type === 'dfink') { tf = [0, 1 / 6, 2 / 6, .5, 4 / 6, 5 / 6, 1]; bf = [0, .2, .4, .6, .8, 1]; W = [[1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5]]; }
+    else if (type === 'fan') { tf = [0, 1 / 6, 2 / 6, .5, 4 / 6, 5 / 6, 1]; bf = [0, 1 / 3, 2 / 3, 1]; W = [[1, 1], [1, 2], [1, 3], [2, 3], [2, 4], [2, 5]]; }
+    else { tf = [0, .25, .5, .75, 1]; bf = [0, .25, .75, 1]; W = [[1, 1], [2, 3], [1, 2], [2, 2]]; }   // attic: ห้องกลางระหว่างเสาตั้ง ¼–¾ (ขื่อห้องที่ระดับยอดเสาตั้ง)
+    const ti = Tn(tf), bi = Bn(bf); chain('trTC', ti); chain('trBC', bi);
+    if (type === 'attic') { const hR = top(L * 0.25), a = nd(L * 0.25, hR), b = nd(L * 0.75, hR); seg('trBC', bi[1], ti[1]); seg('trBC', bi[2], ti[3]); seg('trBC', a, b); seg('trW', bi[1], nd(L * 0.125, top(L * 0.125))); seg('trW', bi[2], nd(L * 0.875, top(L * 0.875))); chain('trTC', [ti[0], nd(L * 0.125, top(L * 0.125)), ti[1]]); chain('trTC', [ti[3], nd(L * 0.875, top(L * 0.875)), ti[4]]); seg('trW', a, ti[2]); seg('trW', b, ti[2]); }
+    else for (const [b, t] of W) seg('trW', bi[b], ti[t]);
+    if (h0 > 0.02) { seg('trWE', bi[0], ti[0]); seg('trWE', bi[bi.length - 1], ti[ti.length - 1]); }
+  } else {
+    const u = k => L * k / n, t = [], b = [], mdn = [];
+    for (let k = 0; k <= n; k++) { t.push(nd(u(k), top(u(k)))); b.push(nd(u(k), bot(u(k)))); }
+    chain('trTC', t); chain('trBC', b);
+    const hasV = ['pratt', 'howe', 'warrenv', 'x', 'k'].includes(pat), endV = fam === 'par' || fam === 'mono' || h0 > 0.02 || fam === 'trap' && h0 > 0.02;
+    for (let k = 0; k <= n; k++) { const end = k === 0 || k === n; if (end ? !endV : !hasV) { mdn.push(null); continue; }
+      if (pat === 'k' && !end) { const m = nd(u(k), (top(u(k)) + bot(u(k))) / 2); mdn.push(m); seg('trW', b[k], m); seg('trW', m, t[k]); } else { mdn.push(null); seg(end ? 'trWE' : 'trW', b[k], t[k]); } }
+    const mid = L / 2 + 1e-9, mono = fam === 'mono';
+    for (let k = 0; k < n; k++) { const left = mono || u(k + 1) <= mid;
+      if (pat === 'pratt') mono ? seg('trW', t[k + 1], b[k]) : left ? seg('trW', t[k], b[k + 1]) : seg('trW', t[k + 1], b[k]);
+      else if (pat === 'howe') mono ? seg('trW', b[k + 1], t[k]) : left ? seg('trW', b[k], t[k + 1]) : seg('trW', b[k + 1], t[k]);
+      else if (pat === 'warren' || pat === 'warrenv') k % 2 === 0 ? seg('trW', b[k], t[k + 1]) : seg('trW', t[k], b[k + 1]);
+      else if (pat === 'x') { seg('trW', t[k], b[k + 1]); seg('trW', b[k], t[k + 1]); }
+      else if (pat === 'k') { if (left) { const m = mdn[k + 1]; if (m != null) { seg('trW', m, t[k]); seg('trW', m, b[k]); } else { seg('trW', b[k], t[k + 1]); } } else { const m = mdn[k]; if (m != null) { seg('trW', m, t[k + 1]); seg('trW', m, b[k + 1]); } else seg('trW', b[k + 1], t[k]); } } }
+  }
+  // ทแยงที่ซ้อนแนวคอร์ด (เช่น ปลายจั่วที่คอร์ดบน = คอร์ดล่าง) → ตัดทิ้ง
+  const onC = new Set(); for (const q of S) if (q.r === 'trTC' || q.r === 'trBC') { onC.add(q.i + ':' + q.r); onC.add(q.j + ':' + q.r); }
+  const out = S.filter(q => !(q.r === 'trW' && ((onC.has(q.i + ':trTC') && onC.has(q.j + ':trTC') && Math.abs(N[q.i][1] - top(N[q.i][0])) < 1e-3 && Math.abs(N[q.j][1] - top(N[q.j][0])) < 1e-3 && N[q.i][1] > bot(N[q.i][0]) + 1e-3 === false) || (onC.has(q.i + ':trBC') && onC.has(q.j + ':trBC') && Math.abs(N[q.i][1] - bot(N[q.i][0])) < 1e-3 && Math.abs(N[q.j][1] - bot(N[q.j][0])) < 1e-3))));
+  return { N, S: out, n, sup: [nd(0, bot(0)), nd(L, bot(L))] }; }
+function trussSvg(type, L, H, n, h0, D, w, h) { w = w || 220; h = h || 90; const G = trussGeo(type, L, H, n, h0, D), sc = Math.min((w - 20) / L, (h - 20) / Math.max(H, 0.1)), X = u => 10 + u * sc + (w - 20 - L * sc) / 2, Y = v => h - 10 - v * sc;
+  const col = { trTC: '#2563eb', trBC: '#2563eb', trW: '#d97706', trWE: '#d97706' }; return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;background:#f8fafc;border-radius:6px">${G.S.map(q => `<line x1="${X(G.N[q.i][0]).toFixed(1)}" y1="${Y(G.N[q.i][1]).toFixed(1)}" x2="${X(G.N[q.j][0]).toFixed(1)}" y2="${Y(G.N[q.j][1]).toFixed(1)}" stroke="${col[q.r]}" stroke-width="${q.r === 'trW' || q.r === 'trWE' ? 1.4 : 2.4}" stroke-linecap="round"/>`).join('')}${G.sup.map(i => `<path d="M${X(G.N[i][0]) - 5},${Y(G.N[i][1]) + 7} L${X(G.N[i][0])},${Y(G.N[i][1])} L${X(G.N[i][0]) + 5},${Y(G.N[i][1]) + 7}Z" fill="#64748b"/>`).join('')}</svg>`; }
+// แนววางโครงถัก (ตามแกน U ตั้งฉากกับช่วง): แนวกริด/เสาในช่วง + แบ่งเพิ่มให้ระยะห่าง ≤ sp
+function trussStations(t) { const sy = t.span === 'y', U1 = sy ? t.x1 : t.y1, U2 = sy ? t.x2 : t.y2, sp = Math.max(0.6, +t.sp || 3); let base = [U1, U2];
+  if (t.grid !== false) base = base.concat((sy ? M.grid.x : M.grid.y).filter(g => g > U1 + 0.05 && g < U2 - 0.05)); base = [...new Set(base.map(v => +v.toFixed(3)))].sort((a, b) => a - b); const out = [];
+  for (let i = 0; i < base.length - 1; i++) { const a = base[i], b = base[i + 1], k = Math.max(1, Math.ceil((b - a) / sp - 1e-6)); for (let j = 0; j < k; j++) out.push(+(a + (b - a) * j / k).toFixed(3)); } out.push(base[base.length - 1]); return out; }
+function onRCBeam(A1, B1) { const on = (p, e) => { const d = [e.b[0] - e.a[0], e.b[1] - e.a[1], e.b[2] - e.a[2]], L2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]; if (L2 < 1e-9) return false; const w = [p[0] - e.a[0], p[1] - e.a[1], p[2] - e.a[2]], t = (w[0] * d[0] + w[1] * d[1] + w[2] * d[2]) / L2; if (t < -1e-6 || t > 1 + 1e-6) return false; return Math.hypot(w[0] - d[0] * t, w[1] - d[1] * t, w[2] - d[2] * t) < 0.01; };
+  const RB = M.members.filter(e => e.kind === 'B' && KS.parseRC(e.sec)); return [0, 0.25, 0.5, 0.75, 1].every(f => { const p = A1.map((v, i) => v + (B1[i] - v) * f); return RB.some(e => on(p, e)); }); }
+function trussBuild(t) { const sy = t.span === 'y', V1 = sy ? t.y1 : t.x1, V2 = sy ? t.y2 : t.x2, L = V2 - V1, G = trussGeo(t.type, L, t.H, t.n, t.h0, t.D), us = trussStations(t), out = [];
+  const P = (u, s, hh) => (sy ? [u, V1 + s, t.z + hh] : [V1 + s, u, t.z + hh]).map(v => Math.round(v * 1000) / 1000), sup = new Set(G.sup);
+  us.forEach((u, qi) => { const w = us.length === 1 ? (+t.sp || 3) : qi === 0 ? (us[1] - us[0]) / 2 : qi === us.length - 1 ? (us[qi] - us[qi - 1]) / 2 : (us[qi + 1] - us[qi - 1]) / 2;
+    for (const q of G.S) { const a = G.N[q.i], b = G.N[q.j]; if (q.r === 'trBC' && onRCBeam(P(u, a[0], a[1]), P(u, b[0], b[1]))) continue;   /* คอร์ดล่างทับคาน คสล. แนวเดียวกัน → ใช้คาน คสล. เป็นตัวยึด (ไม่ซ้อนชิ้น) */
+      const rel = q.r === 'trW' ? { i: true, j: true } : (sup.has(q.i) || sup.has(q.j)) ? { i: sup.has(q.i), j: sup.has(q.j) } : null;
+      out.push({ kind: 'S', role: q.r, tr: t.id, trW: +w.toFixed(3), sec: q.r === 'trTC' ? t.secTC : q.r === 'trBC' ? t.secBC : t.secW,   /* trWE = เสาตั้งปลาย ยึดแข็ง (กันโครงถักเอียงนอกระนาบ) */ a: P(u, a[0], a[1]), b: P(u, b[0], b[1]), rel }); } });
+  if (t.purlin !== false && us.length > 1) { const tops = G.N.map((p, i) => i).filter(i => G.S.some(q => q.r === 'trTC' && (q.i === i || q.j === i)) && !sup.has(i));   // แปเหล็กยึดคอร์ดบนทุกจุดต่อ (ค้ำนอกระนาบ)
+    for (const i of tops) for (let k = 0; k < us.length - 1; k++) out.push({ kind: 'S', role: 'trP', tr: t.id, sec: t.secP, a: P(us[k], G.N[i][0], G.N[i][1]), b: P(us[k + 1], G.N[i][0], G.N[i][1]), rel: { i: true, j: true } }); }
+  return out; }
+function trussApply(t) { M.members = M.members.filter(e => e.tr !== t.id); for (const e of trussBuild(t)) { e.id = KS.nid(M); M.members.push(e); } }
+function dlgTruss(t0) { M.trusses = M.trusses || []; const X = M.grid.x, Y = M.grid.y, top = M.grid.z[M.grid.z.length - 1].z;
+  const t = Object.assign({ type: 'howe', x1: X[0], x2: X[X.length - 1], y1: Y[0], y2: Y[Y.length - 1], z: top, span: 'auto', H: 0, h0: 0, n: 0, D: 0, sp: 3.0, grid: true, purlin: true, secTC: '2C-100x50x20x3.2', secBC: '2C-100x50x20x3.2', secW: 'C-75x45x15x2.3', secP: 'C-100x50x20x2.3', roofing: 'metal', dl: 10, ll: 50 }, t0 || {});
+  const steel = Object.keys(KS.STEEL), so = c => steel.map(x => `<option ${x === c ? 'selected' : ''}>${x}</option>`).join(''), fams = { pitch: 'หลังคาจั่ว', mono: 'เพิงหมาแหงน', trap: 'คางหมู', par: 'คอร์ดขนาน', arc: 'คอร์ดบนโค้ง', arch: 'โค้ง' };
+  const tsel = Object.entries(fams).map(([f, nm]) => `<optgroup label="${nm}">${TRUSS_TYPES.filter(x => x[2] === f).map(x => `<option value="${x[0]}" ${x[0] === t.type ? 'selected' : ''}>${x[1]}</option>`).join('')}</optgroup>`).join('');
+  const d = dlg(t0 ? `แก้ไขโครงถัก T${t0.id}` : 'Add Truss — สร้างโครงหลังคาโครงถัก', `<div class="grid2">
+    <label>รูปแบบโครงถัก</label><select id="tt">${tsel}</select>
+    <label>พื้นที่ X1–X2 (ม.)</label><span><input id="tx1" type="number" step="0.05" value="${t.x1}" style="width:4.5em"> – <input id="tx2" type="number" step="0.05" value="${t.x2}" style="width:4.5em"></span>
+    <label>Y1–Y2 (ม.)</label><span><input id="ty1" type="number" step="0.05" value="${t.y1}" style="width:4.5em"> – <input id="ty2" type="number" step="0.05" value="${t.y2}" style="width:4.5em"></span>
+    <label>ระดับที่รองรับ Z (ม.)</label><input id="tz" type="number" step="0.05" value="${t.z}">
+    <label>ทิศช่วงโครงถัก</label><select id="tsp"><option value="auto" ${t.span === 'auto' ? 'selected' : ''}>อัตโนมัติ (พาดด้านสั้น)</option><option value="x" ${t.span === 'x' ? 'selected' : ''}>พาดตามแกน X</option><option value="y" ${t.span === 'y' ? 'selected' : ''}>พาดตามแกน Y</option></select>
+    <label>ความสูงโครงถัก H (ม.)</label><span><input id="tH" type="number" step="0.05" value="${t.H || ''}" placeholder="อัตโนมัติ" style="width:5em"> <small id="tPitch"></small></span>
+    <label>ความสูงปลาย (Heel) h₀ (ม.)</label><input id="th0" type="number" step="0.05" value="${t.h0 || 0}">
+    <label>จำนวนช่องแบ่ง (Panels)</label><input id="tn" type="number" value="${t.n || ''}" placeholder="อัตโนมัติ">
+    <label class="tD">ความลึกโค้ง (Arch) (ม.)</label><input id="tD" class="tD" type="number" step="0.05" value="${t.D || ''}" placeholder="H/3">
+    <label>ระยะห่างโครงถักสูงสุด (ม.)</label><span><input id="tS" type="number" step="0.1" value="${t.sp}" style="width:5em"> <label style="font-weight:normal"><input type="checkbox" id="tG" ${t.grid !== false ? 'checked' : ''}> วางตรงแนวกริด/เสาด้วย</label></span>
+    <label>คอร์ดบน / คอร์ดล่าง</label><span><select id="sTC">${so(t.secTC)}</select> <select id="sBC">${so(t.secBC)}</select></span>
+    <label>เหล็กโครงใน (Web)</label><select id="sW">${so(t.secW)}</select>
+    <label>แปยึดคอร์ดบน</label><span><select id="sP">${so(t.secP)}</select> <label style="font-weight:normal"><input type="checkbox" id="tP" ${t.purlin !== false ? 'checked' : ''}> สร้างแป</label></span>
+    <label>วัสดุมุง</label><select id="tm">${Object.entries(KS.ROOFING).map(([k, x]) => `<option value="${k}" ${k === t.roofing ? 'selected' : ''}>${x[0]} (${x[1]} kg/m²)</option>`).join('')}</select>
+    <label>DL เพิ่ม (ฝ้า/งานระบบ) / LL (kg/m²)</label><span><input id="tdl" type="number" value="${t.dl}" style="width:5em"> <input id="tll" type="number" value="${t.ll}" style="width:5em"></span></div>
+    <div id="tPrev" style="margin-top:8px"></div><p class="note" id="tInfo"></p>
+    <p class="note">โครงใน (Web) ต่อแบบหมุด (pin) ทั้งสองปลาย · คอร์ดต่อเนื่อง · ปลายโครงถักยึดหมุดกับที่รองรับ · แปต่อหมุด ทำหน้าที่ค้ำคอร์ดบนนอกระนาบ · น้ำหนักหลังคาลงคอร์ดบนตามระยะห่างโครงถัก (รวมแรงยกลมเมื่อเปิดลม) · หลังวิเคราะห์ ตรวจผลออกแบบเหล็กแต่ละชิ้นได้ที่ Design · ที่รองรับต้องเป็นคาน/หัวเสา</p>`, () => {
+    const n = t0 || { id: Math.max(0, ...M.trusses.map(x => x.id)) + 1 }; snapshot(); Object.assign(n, cur()); if (!t0) M.trusses.push(n); trussApply(n); changed(); toast(`สร้างโครงถัก T${n.id} ${TRUSS_T[n.type][1].split(' — ')[0]} · ${trussStations(n).length} ชุด`, 0, 5000); }, t0 ? 'บันทึก' : 'สร้างโครงถัก', true);
+  const cur = () => { const x1 = nv('tx1'), x2 = nv('tx2'), y1 = nv('ty1'), y2 = nv('ty2'), sp0 = v('tsp'), span = sp0 === 'auto' ? (Math.abs(x2 - x1) <= Math.abs(y2 - y1) ? 'x' : 'y') : sp0, L = Math.abs(span === 'y' ? y2 - y1 : x2 - x1), ty = v('tt'), fam = TRUSS_T[ty][2];
+    const H = +$('#tH').value || +(fam === 'par' || fam === 'trap' ? Math.max(0.6, L / 10) : fam === 'arc' || fam === 'arch' ? Math.max(0.8, L / 6) : fam === 'mono' ? Math.max(0.8, L * 0.27) : Math.max(0.6, L * 0.2)).toFixed(2), n = +$('#tn').value || Math.max(2, Math.ceil(L / 1.2));
+    return { type: ty, x1: Math.min(x1, x2), x2: Math.max(x1, x2), y1: Math.min(y1, y2), y2: Math.max(y1, y2), z: nv('tz'), span, spanSel: sp0, H, h0: +$('#th0').value || 0, n, nAuto: !$('#tn').value, HAuto: !$('#tH').value, D: +$('#tD').value || 0, sp: nv('tS') || 3, grid: $('#tG').checked, purlin: $('#tP').checked, secTC: v('sTC'), secBC: v('sBC'), secW: v('sW'), secP: v('sP'), roofing: v('tm'), dl: nv('tdl') || 0, ll: $('#tll').value === '' ? 50 : nv('tll'), L }; };
+  const upd = () => { const c = cur(), G = trussGeo(c.type, c.L, c.H, c.n, c.h0, c.D), fam = TRUSS_T[c.type][2]; $$('#dlg .tD').forEach(e => e.style.display = fam === 'arch' ? '' : 'none');
+    $('#tPitch').textContent = fam === 'pitch' ? `≈ ${fmt(Math.atan((c.H - c.h0) / (c.L / 2)) * 180 / Math.PI, 1)}°` : fam === 'mono' ? `≈ ${fmt(Math.atan(c.H / c.L) * 180 / Math.PI, 1)}°` : `ช่วง ${fmt(c.L, 2)} ม. · L/H = ${fmt(c.L / c.H, 1)}`;
+    $('#tPrev').innerHTML = trussSvg(c.type, c.L, c.H, G.n, c.h0, c.D, 460, 150); const st = trussStations(c), pl = c.L / G.n;
+    $('#tInfo').innerHTML = `ช่วง ${fmt(c.L, 2)} ม. · สูง ${fmt(c.H, 2)} ม. · ${G.n} ช่อง (ช่องละ ${fmt(pl, 2)} ม.) · วาง ${st.length} ชุด ที่ ${st.map(u => fmt(u, 2)).join(', ')} ม. · ${G.S.length} ชิ้น/ชุด${c.L / c.H > 12 && fam !== 'par' ? ' · <b style="color:#dc2626">⚠ L/H > 12 โครงถักเตี้ยเกิน แอ่นตัวมาก — เพิ่มความสูง</b>' : ''}${pl > 2.0 ? ' · <b style="color:#d97706">⚠ ช่องละ > 2 ม. คอร์ดบนรับโมเมนต์จากแปมาก — เพิ่มจำนวนช่อง</b>' : ''}`; };
+  ['tt', 'tx1', 'tx2', 'ty1', 'ty2', 'tsp', 'tH', 'th0', 'tn', 'tD', 'tS', 'tG'].forEach(id => $('#' + id).addEventListener('input', upd)); $('#tt').addEventListener('change', upd); $('#tsp').addEventListener('change', upd);
+  if (t0) { if (t0.HAuto) $('#tH').value = ''; if (t0.nAuto) $('#tn').value = ''; if (t0.spanSel) $('#tsp').value = t0.spanSel; } upd(); }
+function trussDelete(id) { snapshot(); M.members = M.members.filter(e => e.tr !== id); M.trusses = (M.trusses || []).filter(t => t.id !== id); sel = { t: null, ids: [] }; changed(); toast(`ลบโครงถัก T${id}`); }
 function dlgRoof(r, preset) {
   const top = M.grid.z[M.grid.z.length - 1].z, X = M.grid.x, Y = M.grid.y;
   const o = r ? Object.assign({}, r, preset || {}) : Object.assign({ type: 'hip', x1: X[0], y1: Y[0], x2: X[X.length - 1], y2: Y[Y.length - 1], z: top, pitch: 30, overhang: 1.0, rafterSp: 1.0, purlinSp: 0.5, roofing: 'cpac', secRafter: 'C-100x50x20x3.2', secRidge: 'C-150x50x20x3.2', secHip: 'C-150x50x20x3.2', secPost: '□100x100x3.2', secPurlin: 'C-75x45x15x2.3', secFascia: 'C-150x50x20x3.2' }, preset || {});
@@ -8543,14 +8659,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 357</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 358</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 357 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 358 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -9577,7 +9693,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 357;
+const KC_VER = 358;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
