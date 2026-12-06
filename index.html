@@ -8234,14 +8234,14 @@ function wallDoorSvg(w, d, hs) {
   // เหล็กข้างช่อง (เสาปลาย) — เส้นตั้งเข้ม
   for (const x of [x1 - 0.045, x1 - 0.045 - (d.col.Lc / 100 - 0.09), x2 + 0.045, x2 + 0.045 + (d.col.Lc / 100 - 0.09)]) if (x > 0.02 && x < Wf - 0.02) o += `<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(hs)}" stroke="#7f1d1d" stroke-width="2.2"/>`;
   // เหล็กกันแตกทแยงมุม 45° ที่มุมบนของช่องเปิด (ตั้งฉากกับแนวร้าว)
-  const Ld = D.diag.L / 100, h2 = Ld / 2 / Math.SQRT2; for (const [xc, sg] of [[x1, -1], [x2, 1]]) for (const off of [0.05, 0.10, 0.15].slice(0, D.diag.n)) { const cx = xc + sg * off * 0.7071, cz = dh + off * 0.7071; o += `<line class="dg" x1="${X(cx - sg * h2)}" y1="${Y(cz - h2)}" x2="${X(cx + sg * h2)}" y2="${Y(cz + h2)}"/>`; }
+  const Ld = D.diag.L / 100, h2 = Ld / 2 / Math.SQRT2; for (const [xc, sg] of [[x1, -1], [x2, 1]]) for (let kk = 0; kk < D.diag.n; kk++) { const off = 0.07 + kk * 0.05, cx = xc + sg * off * 0.7071, cz = dh + off * 0.7071; o += `<line class="dg" x1="${X(cx - h2)}" y1="${Y(cz + sg * h2)}" x2="${X(cx + h2)}" y2="${Y(cz - sg * h2)}"/>`; }   /* v364: เหล็กกันแตกตั้งฉากแนวร้าว 45° ที่มุมช่อง (แนวร้าววิ่งเฉียงออกจากมุม) วางขนานกัน @5 ซม. คร่อมแนวร้าว */
   // ระยะ
   const yb = Y(0) + 26; o += dimH(X(0), X(x1), yb, cm(lip)) + dimH(X(x1), X(x2), yb, cm(dw)) + dimH(X(x2), X(Wf), yb, cm(lip)) + dimV(X(0) - 30, Y(dh), Y(0), cm(dh)) + dimV(X(0) - 30, Y(hs), Y(dh), cm(hs - dh)) + dimH(X(xa), X(x1), Y(dh) + 22, cm(x1 - xa));
   o = o.replace(/class="dt"/g, 'class="dt" style="font-size:13px"');
   // ป้าย
   const tx = X(Wf) + 60, L = [
     [X((x1 + x2) / 2), Y(dh + 0.05), `${D.nT}-DB${D.dbT} ต่อชั้น × 2 ชั้น เหนือช่องประตู`, `ยื่นเลยขอบช่องข้างละ ≥ ℓ_d = ${D.ldT} ซม. (ACI 11.7.5.1 + แทนเหล็กนอนที่ถูกตัดครึ่งหนึ่ง)`],
-    [X(x2 + 0.1), Y(dh + 0.1), `เหล็กกันแตกทแยงมุม ${D.diag.n}-DB${D.diag.db} ต่อชั้น × 2 ชั้น`, `ทำมุม 45° ที่มุมบนช่องเปิดทุกมุม ยาว ${D.diag.L} ซม.`],
+    [X(x2 + 0.07 * 0.7071 + 0.12), Y(dh + 0.07 * 0.7071 - 0.12), `เหล็กกันแตกทแยงมุม ${D.diag.n}-DB${D.diag.db} ต่อชั้น × 2 ชั้น`, `45° ตั้งฉากแนวร้าว คร่อมมุมบนช่องเปิดทุกมุม @5 ซม. ยาว ${D.diag.L} ซม.`],
     [X(x2 + 0.045), Y(dh * 0.45), `เสาปลายข้างประตู ${d.col.nE}-DB${d.col.dbE || d.col.db}`, `รับเหล็กตั้งที่ถูกตัด (A_s ข้างละ ≥ ${fmt(D.AsCut / 2, 2)} ซม.²) ✓ ${fmt(D.AsJamb, 2)} ซม.²`],
     [X(x1 + dw * 0.3), Y((dh + hs) / 2), `ผนังเหนือประตู สูง ${cm(hs - dh)} ซม.`, `เหล็กตั้ง DB${d.V.db}@${(sV).toFixed(2)} + เหล็กนอน DB${d.H.db}@${(sH).toFixed(2)} ม. × 2 ชั้น ต่อเนื่อง`]];
   let yp = -1e9; for (const [px, py, t1, t2] of L.sort((a, b) => a[1] - b[1])) { const ty = Math.max(py, yp + 46); yp = ty; o += `<polyline class="ld" points="${px},${py} ${tx - 8},${ty} ${tx - 2},${ty}" style="stroke-width:.8"/><circle cx="${px}" cy="${py}" r="2.3" fill="#111"/><text class="wd" x="${tx + 2}" y="${ty + 4}" font-weight="700">${t1}</text><text class="wds" x="${tx + 2}" y="${ty + 20}">${t2}</text>`; }
