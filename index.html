@@ -3501,7 +3501,7 @@ function drawCore(target, vwIn) {
   const C = dark ? { bg: '#16191d', grid: '#3a4048', gt: '#8b97a5', txt: '#e6e9ee', slab: 'rgba(226,203,150,0.30)', slabE: '#b8a36c', node: '#9aa5b1' } : { bg: '#ffffff', grid: '#c9d1da', gt: '#5c6b7a', txt: '#1d2733', slab: 'rgba(240,225,180,0.55)', slabE: '#c2a868', node: '#5b6773' };
   if (!target) { const SK = skinCanvas(); if (SK) Object.assign(C, SK); }   /* v369: สีพื้นที่วาดตามธีม */
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-  const PJl = proj(W, H, vw), P = PJl.f; if (!target) { PJ = PJl; PICK = []; }
+  const PJl = proj(W, H, vw); let P = PJl.f; if (!target) { PJ = PJl; PICK = []; }
   const SC = secColor(), cs = A ? curSet() : null;
   const show = target ? (vwIn.show || 'model') : vw.show;
   const prims = [], GL = [];   // {d, fn} · GL = ป้ายกลุ่ม (วาดทับสุดท้าย)
@@ -3520,6 +3520,7 @@ function drawCore(target, vwIn) {
     for (let k = 0; k < Z.length; k++) { const a = pt(hz[0] - 0.5, Z[k]), b = pt(hz[hz.length - 1] + 0.5, Z[k]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(`${M.grid.z[k].n} (${fmt(Z[k], 2)})`, a[0] - 4, a[1] + 4); ctx.textAlign = 'center'; }
   }
   ctx.setLineDash([]);
+  const P0 = P; if (SECX) P = secPC(P0);   /* v376: ตัดพิกัดด้านที่ถูกตัดให้อยู่บนระนาบ */
   // slabs
   if (vw.slabs) for (const s of M.slabs) {
     const gS = isoOut(vw, 'slab', s.id); if (gS && !V.isoGhost) continue; if (vw.view === 'xy' && Math.abs(s.z - zOf(vw.lvl)) > 1e-3) continue; if (vw.view === 'xz' || vw.view === 'yz') continue; const k0S = prims.length;
@@ -3550,7 +3551,7 @@ function drawCore(target, vwIn) {
     const g = KS.stairGeom(st), segs = stairShape(st, g), isSel = selHas('stair', st.id);
     if (vw.view !== 'xy') { const base = isSel ? [255, 190, 40] : hiT ? [255, 106, 0] : [150, 90, 210], Ld = [0.35, -0.5, 0.8], ln = Math.hypot(...Ld);
       const rbS = vw.rebar && DES && DES.stair && DES.stair[st.id] && !isSel, RS = RBC(dark); if (rbS) stairRebar(st, g, DES.stair[st.id], P, prims, dark, vw);   // v196: โหมดเหล็กเสริม → บันไดโปร่ง + เหล็ก
-      for (const F of stairSolid(st, g)) { const W3 = F.q, q = W3.map(p => P(...p)), d = q.reduce((s, p) => s + p[2], 0) / q.length; let nx = 0, ny = 0, nz = 0;
+      for (const F of secStairFaces(stairSolid(st, g))) { const W3 = F.q, q = W3.map(p => P(...p)), d = q.reduce((s, p) => s + p[2], 0) / q.length; let nx = 0, ny = 0, nz = 0;
         for (let i = 0; i < W3.length; i++) { const p = W3[i], r = W3[(i + 1) % W3.length]; nx += (p[1] - r[1]) * (p[2] + r[2]); ny += (p[2] - r[2]) * (p[0] + r[0]); nz += (p[0] - r[0]) * (p[1] + r[1]); }
         const nl = Math.hypot(nx, ny, nz) || 1, k = 0.5 + 0.5 * Math.abs((nx * Ld[0] + ny * Ld[1] + nz * Ld[2]) / nl / ln), fc = `rgb(${base.map(c => Math.min(255, c * k) | 0).join(',')})`;
         prims.push({ d, fn: () => { if (FACEREC && !target) FACES.push(['stair:' + st.id, q]); ctx.beginPath(); q.forEach((p, n2) => n2 ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = rbS ? RS.fill : fc; ctx.fill(); ctx.strokeStyle = rbS ? RS.edge : dark ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0.35)'; ctx.lineWidth = rbS ? 0.5 : 0.6; ctx.stroke(); } }); }
@@ -3623,13 +3624,13 @@ function drawCore(target, vwIn) {
   // purlins
   if (vw.purlins && (vw.view === '3d' || vw.view === 'xy')) for (const r of M.roofs) {
     const gR = isoOut(vw, 'roof', r.id); if (gR && !V.isoGhost) continue; if (vw.view === 'xy' && Math.abs(r.z - zOf(vw.lvl)) > 1e-3 && zOf(vw.lvl) < r.z) continue; const k0R = prims.length;
-    for (const [a, b] of KS.purlins(r)) { const pa = P(...a), pb = P(...b); prims.push({ d: (pa[2] + pb[2]) / 2 - 0.001, fn: () => { ctx.strokeStyle = dark ? 'rgba(120,200,220,0.6)' : 'rgba(30,130,160,0.55)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke(); } }); }
+    for (const [a, b] of secSegs(KS.purlins(r))) { const pa = P(...a), pb = P(...b); prims.push({ d: (pa[2] + pb[2]) / 2 - 0.001, fn: () => { ctx.strokeStyle = dark ? 'rgba(120,200,220,0.6)' : 'rgba(30,130,160,0.55)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke(); } }); }
     if (gR) isoGhostWrap(prims, k0R);
   }
   // footings
   const gF = isoOut(vw, 'found'), k0F = prims.length;
   const fLv = vw.view !== 'xy' || zOf(vw.lvl) <= Math.min(...M.grid.z.map(l => l.z)) + 1e-3;   // v190: แปลน XY แสดงฐานรากเฉพาะระดับล่างสุด (หลังฐานราก) · ชั้น 1-3/หลังคา ไม่แสดง
-  if (vw.found && fLv && DES && !(gF && !V.isoGhost)) for (const i in DES.found) { if (SECX && A && A.nodes[i] && !secKeep([A.nodes[i].x, A.nodes[i].y, A.nodes[i].z])) continue;
+  if (vw.found && fLv && DES && !(gF && !V.isoGhost)) for (const i in DES.found) { if (SECX && !secFootKeep(i)) continue;
     const f = DES.found[i], n = A.nodes[i], bx = (f.B || f.Bx) / 2, by = (f.B || f.By) / 2, z = n.z, zb = z - f.h / 100; if (f.slave) continue; if (vw.rebar && (vw.view === 'xz' || vw.view === 'yz') && !inPlane([n.x, n.y, n.z], vw)) continue;   // v337: รูปด้าน Rebar View — เฉพาะฐานรากบนแนวที่ดู (ไม่ซ้อนทุกแนว)   // v268: ฐานรากร่วม วาดครั้งเดียวที่เสาต้นแรก
     if (vw.view === '3d') { const fp = KS.footPoly(f), ex = Math.max(...fp.map(p => Math.abs(p[0]))), ey = Math.max(...fp.map(p => Math.abs(p[1]))), dz = P(n.x, n.y, z)[2] - 0.002, ga = P(n.x - ex, n.y, z), gb = P(n.x + ex, n.y, z), gc = P(n.x, n.y - ey, z), gd = P(n.x, n.y + ey, z);   // เส้นกริดผ่านกลางฐานราก (บนผิวบนฐาน)
       prims.push({ d: dz, fn: () => { ctx.save(); ctx.setLineDash([5, 4]); ctx.lineWidth = 1; ctx.strokeStyle = dark ? 'rgba(220,225,232,0.7)' : 'rgba(40,50,60,0.55)'; ctx.beginPath(); ctx.moveTo(ga[0], ga[1]); ctx.lineTo(gb[0], gb[1]); ctx.moveTo(gc[0], gc[1]); ctx.lineTo(gd[0], gd[1]); ctx.stroke(); ctx.restore(); } }); }
@@ -3722,7 +3723,7 @@ function drawCore(target, vwIn) {
     const dG = MV && MV.base && !MV.copy ? mvDelta() : null;   /* v159: ระหว่างย้าย จุดจับไปพร้อมชิ้น */
     for (const o of gripList()) { const q = GD && GD.id === o.id && GD.end === o.end && GD.np ? P(...GD.np) : dG ? P(...o.p.map((v, i) => v + dG[i])) : P(...o.p); if (o.end === 'mid') { gripDia(ctx, q, '#ff6a00'); continue; } if (o.end === 'face') { gripMark(ctx, q, 2); continue; } ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.fillRect(q[0] - 6, q[1] - 6, 12, 12); ctx.strokeRect(q[0] - 6, q[1] - 6, 12, 12); } }
   if (!target && (sel.t === 'node' || sel.t === 'mix') && sel.p) for (const sp of (sel.pts || [sel.p])) { const p = P(...sp); ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, 7); ctx.stroke(); }
-  if (!target && vw === V && vw.view === '3d') { if (SECX) secAddCuts(null, P, ctx, dark); secDrawPlane(ctx, P, dark); }   /* v370 */
+  if (!target && vw === V && vw.view === '3d') { if (SECX) secAddCuts(null, P0, ctx, dark); secDrawPlane(ctx, P0, dark); }   /* v370 */
   // axis triad + view cube text
   if (!target) { const o = [44, H - 40], ax = [[1, 0, 0, 'X', '#e5484d'], [0, 1, 0, 'Y', '#30a46c'], [0, 0, 1, 'Z', '#3e8ef7']]; const P0 = proj(W, H, Object.assign({}, vw, { zoom: 1, panX: 0, panY: 0 })), b0 = P0.f(0, 0, 0);
     for (const [x, y, z, t, cl] of ax) { const p = P0.f(x, y, z), dx = p[0] - b0[0], dy = p[1] - b0[1], l = Math.hypot(dx, dy) || 1; if (l < 1e-3) continue; ctx.strokeStyle = cl; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(o[0] + dx / l * 26, o[1] + dy / l * 26); ctx.stroke(); ctx.fillStyle = cl; ctx.font = '700 11px system-ui'; ctx.fillText(t, o[0] + dx / l * 34, o[1] + dy / l * 34 + 4); }
@@ -5036,30 +5037,57 @@ function secSnaps(ax) { const s = ax === 'x' ? M.grid.x : ax === 'y' ? M.grid.y 
 function secDefaultPos(ax) { const L = secSnaps(ax); if (ax === 'z') { const Z = levels(); return Z.length > 2 ? r3(Z[Math.floor(Z.length / 2)] + 1.2) : r3((Z[0] + Z[Z.length - 1]) / 2); } return r3(L.length > 2 ? (L[Math.floor(L.length / 2) - 1] + L[Math.floor(L.length / 2)]) / 2 : (L[0] + L[L.length - 1]) / 2); }
 function secClipSeg(a, b, S) { const k = SEC_K[S.ax], ka = secKeep(a, S), kb = secKeep(b, S); if (ka && kb) return [a, b, null]; if (!ka && !kb) return null; const t = (S.pos - a[k]) / (b[k] - a[k]), c = a.map((v, i) => i === k ? S.pos : v + (b[i] - v) * t); return ka ? [a, c, c] : [c, b, c]; }
 function secClipPoly(pts, S) { const k = SEC_K[S.ax], ins = p => S.flip ? p[k] >= S.pos - 1e-6 : p[k] <= S.pos + 1e-6, out = []; for (let i = 0; i < pts.length; i++) { const p1 = pts[i], p2 = pts[(i + 1) % pts.length], i1 = ins(p1), i2 = ins(p2); if (i1) out.push(p1); if (i1 !== i2) { const t = (S.pos - p1[k]) / (p2[k] - p1[k]); out.push(p1.map((v, j) => j === k ? S.pos : v + (p2[j] - v) * t)); } } return out; }
-// ชิ้นส่วน (เสา/คาน/โครงหลังคา): ตัดเฉพาะโหมดโมเดล/อัตราส่วน · โหมดอื่นซ่อนทั้งชิ้นตามจุดกึ่งกลาง
-function secClipMems(mems, show, vw) { if (!SECX) return mems; const geo = !vw.rebar && !(A && DEFSHOW.includes(show)), out = [];
-  for (const e of mems) { if (!geo) { if (secKeep(e.a.map((v, i) => (v + e.b[i]) / 2))) out.push(e); continue; } const c = secClipSeg(e.a, e.b, SECX); if (!c) continue; if (!c[2]) { out.push(e); continue; } const o = Object.assign({}, e, { a: c[0], b: c[1], arc: undefined, arcS: false }); out.push(o); SEC_CUTS.push({ t: 'mem', e: o, p: c[2] }); }
+// v376: ตัดเซคชั่นแบบค่อย ๆ หายทุกชิ้นทุกแกน — ตัดเรขาคณิตจริงตามความหนา/ความกว้างของชิ้น (ไม่ใช่ตามเส้นแกน)
+//   ① ตัวฉาย (projector) ตัดพิกัดด้านที่ถูกตัดออกให้อยู่บนระนาบ → กล่อง/ปริซึมตามแกน (เสา คาน ผนัง ฐานราก เข็ม พื้น) ถูกตัดพอดี
+//   ② ชิ้นที่อยู่เลยระนาบทั้งชิ้น (รวมความหนา) ไม่วาด · ชิ้นเอียง (บันได แป) ตัดหน้ารูป/เส้นจริงแบบ Sutherland–Hodgman
+//   ③ หน้าตัดสีแดง = ส่วนของชิ้นที่อยู่บนระนาบ
+const secKV = v => { const S = SECX || V.sec; return S.flip ? v >= S.pos - 1e-6 : v <= S.pos + 1e-6; };
+function secPC(P0) { const S = SECX, k = SEC_K[S.ax], pos = S.pos; return (x, y, z) => { const p = [x, y, z]; if (!secKV(p[k])) p[k] = pos; return P0(p[0], p[1], p[2]); }; }
+function memCorners(e) { let bw = 0.1, hd = 0.1; try { [bw, hd] = secDims(e.sec); } catch (er) { } const d = e.b.map((v, i) => v - e.a[i]), L = Math.hypot(...d) || 1, x = d.map(v => v / L); let y, z, off = [0, 0, 0];
+  if (Math.abs(x[2]) > 0.99) { y = [1, 0, 0]; z = [0, 1, 0]; } else { y = [-x[1], x[0], 0]; const n = Math.hypot(...y) || 1; y = y.map(v => v / n); z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]; try { const oc = secOff(e, hd); off = z.map(v => v * oc); } catch (er) { } }
+  const C = []; for (const p of [e.a, e.b]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) C.push([0, 1, 2].map(k => p[k] + y[k] * sy * bw / 2 + z[k] * sz * hd / 2 + off[k])); return C; }
+function secClipMems(mems, show, vw) { if (!SECX) return mems; const S = SECX, k = SEC_K[S.ax], geo = !vw.rebar && !(A && DEFSHOW.includes(show)), out = [];
+  for (const e of mems) { if (!geo) { if (secKeep(e.a.map((v, i) => (v + e.b[i]) / 2))) out.push(e); continue; }
+    const C0 = memCorners(e); if (!C0.some(c => secKV(c[k]))) continue;   /* เลยระนาบทั้งชิ้น (รวมหน้าตัด) */
+    const c = secClipSeg(e.a, e.b, S); let o = e; if (c && c[2]) o = Object.assign({}, e, { a: c[0], b: c[1], arc: undefined, arcS: false }); out.push(o);
+    if (C0.some(q => !secKV(q[k]))) SEC_CUTS.push({ t: 'mem', e: o, p: c && c[2] ? c[2] : null }); }
   return out; }
-// โมเดลชั่วคราวสำหรับวาด: พื้นถูกตัด (x/y) หรือซ่อน (z) · ผนังรับแรงเฉือนถูกตัดตามความสูง (z) · บันได/หลังคา ซ่อนตามจุดกึ่งกลาง
+function hull2(P) { const p = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (const q of p.reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); } return lo.slice(0, -1).concat(up.slice(0, -1)); }
+function secClip3(poly, cuts) { const S = SECX, k = SEC_K[S.ax], out = [], on = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], ia = secKV(a[k]), ib = secKV(b[k]); if (ia) out.push(a); if (ia !== ib) { const t = (S.pos - a[k]) / (b[k] - a[k]), c = a.map((v, j) => j === k ? S.pos : v + (b[j] - v) * t); out.push(c); on.push(c); } } if (cuts && on.length === 2) cuts.push({ t: 'seg', a: on[0], b: on[1] }); return out; }
+function secStairFaces(F) { if (!SECX) return F; const out = []; for (const f of F) { const q = secClip3(f.q, SEC_CUTS); if (q.length >= 3) out.push(Object.assign({}, f, { q })); } return out; }
+function secSegs(L) { if (!SECX) return L; const out = []; for (const [a, b] of L) { const c = secClipSeg(a, b, SECX); if (c) out.push([c[0], c[1]]); } return out; }
+function swPieces(w) { const G = KS.swLegs(w), t = (+w.t || 15) / 100, out = G.legs.map(([a, b]) => ({ Q: swLegQuad(a, b, t), z0: w.z0, z1: w.z1 }));
+  if (w.shape === 'D') { const pa = G.pts[0], pb = G.pts[G.pts.length - 1], Q = swLegQuad(pa, pb, t), lv = [...new Set((M.grid.z || []).map(q => +q.z))].filter(z => z > w.z0 + 1e-6 && z < w.z1 - 1e-6).sort((a, b) => a - b), dh = +w.dh || 2.2; let zc = w.z0; for (const z of lv) { if (z > zc + 1e-6) out.push({ Q, z0: zc, z1: z }); zc = Math.min(z + dh, w.z1); } if (w.z1 > zc + 1e-6) out.push({ Q, z0: zc, z1: w.z1 }); }
+  return out; }
+function secPieceCut(Q, z0, z1) { const S = SECX, k = SEC_K[S.ax]; if (k === 2) { if (S.pos > z0 + 1e-6 && S.pos < z1 - 1e-6) SEC_CUTS.push({ t: 'poly3', pts: Q.map(p => [p[0], p[1], S.pos]) }); return; }
+  const on = []; for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length]; if ((a[k] - S.pos) * (b[k] - S.pos) < 0) { const t = (S.pos - a[k]) / (b[k] - a[k]); on.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } if (on.length === 2) SEC_CUTS.push({ t: 'poly3', pts: [[...on[0], z0], [...on[1], z0], [...on[1], z1], [...on[0], z1]] }); }
+function secBoxKeep(pts) { const k = SEC_K[SECX.ax]; return pts.some(p => secKV(p[k])); }
+function secFootKeep(i) { const f = DES.found[i], n = A && A.nodes[i]; if (!f || !n) return true; let fp; try { fp = KS.footPoly(f); } catch (e) { fp = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; } const zb = n.z - (f.h || 50) / 100, zp = zb - (+((M.found || {}).pileL) || 0) - 0.5, B = [];
+  for (const p of fp) for (const z of [n.z, zb, zp]) B.push([n.x + p[0], n.y + p[1], z]); if (!secBoxKeep(B)) return false;
+  const k = SEC_K[SECX.ax], box = []; for (const p of fp) for (const z of [n.z, zb]) box.push([n.x + p[0], n.y + p[1], z]); if (box.some(c => !secKV(c[k])) && box.some(c => secKV(c[k]))) SEC_CUTS.push({ t: 'clamp', pts: box }); return true; }
+// โมเดลชั่วคราว: พื้น (ตามความหนา) · ผนังลิฟต์/บันได/หลังคา/น้ำหนัก ซ่อนเฉพาะที่เลยระนาบทั้งชิ้น
 function secModel(M0, S) { const C = Object.assign({}, M0), k = SEC_K[S.ax];
-  C.slabs = M0.slabs.flatMap(s => { if (S.ax === 'z') return secKeep([0, 0, +s.z], S) ? [s] : []; const pts = s.poly || [[s.x1, s.y1], [s.x2, s.y1], [s.x2, s.y2], [s.x1, s.y2]], q = secClipPoly(pts, S); if (q.length < 3) return [];
-    const on = q.filter(p => Math.abs(p[k] - S.pos) < 1e-6); if (on.length < 2) return [s]; const a = on[0], b = on[on.length - 1]; SEC_CUTS.push({ t: 'slab', a: [a[0], a[1], +s.z], b: [b[0], b[1], +s.z], th: (+s.t || 12) / 100 }); return [Object.assign({}, s, { poly: q })]; });
-  C.stairs = (M0.stairs || []).filter(st => secKeep([(st.x1 + st.x2) / 2, (st.y1 + st.y2) / 2, (st.z1 + st.z2) / 2], S));
-  C.roofs = (M0.roofs || []).filter(r => { try { const b = KS.roofBounds(r); return secKeep([(b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2, (r.z + b.ztop) / 2], S); } catch (e) { return true; } });
-  C.swalls = (M0.swalls || []).flatMap(w => { if (S.ax === 'z') { if (!S.flip) { if (w.z0 >= S.pos - 1e-6) return []; if (w.z1 <= S.pos) return [w]; SEC_CUTS.push({ t: 'swall', w, z: S.pos }); return [Object.assign({}, w, { z1: S.pos })]; } if (w.z1 <= S.pos + 1e-6) return []; if (w.z0 >= S.pos) return [w]; SEC_CUTS.push({ t: 'swall', w, z: S.pos }); return [Object.assign({}, w, { z0: S.pos })]; }
-    let G; try { G = KS.swLegs(w); } catch (e) { return [w]; } const xs = G.pts.map(p => p[0]), ys = G.pts.map(p => p[1]); return secKeep([(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, (w.z0 + w.z1) / 2], S) ? [w] : []; });
+  C.slabs = M0.slabs.flatMap(s => { const pts = s.poly || [[s.x1, s.y1], [s.x2, s.y1], [s.x2, s.y2], [s.x1, s.y2]];
+    if (S.ax === 'z') { const zt = +s.z, zb = zt - (+s.t || 12) / 100, kt = secKV(zt), kb = secKV(zb); if (!kt && !kb) return []; if (kt !== kb) SEC_CUTS.push({ t: 'poly3', pts: pts.map(p => [p[0], p[1], S.pos]) }); return [s]; }
+    const q = secClipPoly(pts, S); if (q.length < 3) return []; const on = q.filter(p => Math.abs(p[k] - S.pos) < 1e-6); if (on.length < 2) return [s]; const a = on[0], b = on[on.length - 1]; SEC_CUTS.push({ t: 'slab', a: [a[0], a[1], +s.z], b: [b[0], b[1], +s.z], th: (+s.t || 12) / 100 }); return [Object.assign({}, s, { poly: q })]; });
+  C.stairs = (M0.stairs || []).filter(st => secBoxKeep([[st.x1 - 0.3, st.y1 - 0.3, st.z1 - 0.3], [st.x2 + 0.3, st.y2 + 0.3, st.z2 + 0.3], [st.x1 - 0.3, st.y2 + 0.3, st.z1 - 0.3], [st.x2 + 0.3, st.y1 - 0.3, st.z2 + 0.3]]));
+  C.swalls = (M0.swalls || []).filter(w => { let P2; try { P2 = swPieces(w); } catch (e) { return true; } const pts = []; for (const p of P2) for (const q of p.Q) for (const z of [p.z0, p.z1]) pts.push([q[0], q[1], z]); if (!secBoxKeep(pts)) return false; for (const p of P2) secPieceCut(p.Q, p.z0, p.z1); return true; });
+  C.loads = (M0.loads || []).filter(q => { const e = M0.members.find(x => x.id === q.mid); return !e || secKeep(e.a) || secKeep(e.b); });
   return C; }
-// หน้าตัด (ส่วนที่ถูกตัด) — ใส่ในลำดับความลึกเดียวกับชิ้นส่วนอื่น
-function secAddCuts(prims, P, ctx, dark) { if (!SECX || SECX.fill === false) return; const F = dark ? 'rgba(239,68,68,0.92)' : 'rgba(220,38,38,0.9)', E = dark ? '#fecaca' : '#7f1d1d';
-  const L = [], poly = (Q, d) => L.push({ d, fn: () => { ctx.beginPath(); Q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = F; ctx.fill(); ctx.strokeStyle = E; ctx.lineWidth = 1; ctx.stroke(); } });
+function secAddCuts(prims, P, ctx, dark) { if (!SECX || SECX.fill === false) return; const S = SECX, k = SEC_K[S.ax], F = dark ? 'rgba(239,68,68,0.92)' : 'rgba(220,38,38,0.9)', E = dark ? '#fecaca' : '#7f1d1d', L = [];
+  const poly = Q => { if (Q.length < 3) return; L.push({ d: Q.reduce((s, p) => s + p[2], 0) / Q.length, fn: () => { ctx.beginPath(); Q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = F; ctx.fill(); ctx.strokeStyle = E; ctx.lineWidth = 1; ctx.stroke(); } }); };
+  const onPlane = pts => { const q = pts.map(c => { const r = c.slice(); if (!secKV(r[k])) r[k] = S.pos; return r; }).filter(r => Math.abs(r[k] - S.pos) < 1e-6); if (q.length < 3) return null; const pr = q.map(r => P(...r)), h = hull2(pr.map(p => [p[0], p[1], p[2]])); return h.length >= 3 ? h : null; };
   for (const c of SEC_CUTS) {
-    if (c.t === 'mem') { const e = c.e; let bw = 0.1, hd = 0.1; try { [bw, hd] = secDims(e.sec); } catch (er) { } const d = [e.b[0] - e.a[0], e.b[1] - e.a[1], e.b[2] - e.a[2]], L = Math.hypot(...d) || 1, x = d.map(v => v / L); let y, z, off = [0, 0, 0];
+    if (c.t === 'mem') { const h = onPlane(memCorners(c.e)); if (h) { poly(h); continue; } if (!c.p) continue; const e = c.e; let bw = 0.1, hd = 0.1; try { [bw, hd] = secDims(e.sec); } catch (er) { } const d = [e.b[0] - e.a[0], e.b[1] - e.a[1], e.b[2] - e.a[2]], Ln = Math.hypot(...d) || 1, x = d.map(v => v / Ln); let y, z, off = [0, 0, 0];
       if (Math.abs(x[2]) > 0.99) { y = [1, 0, 0]; z = [0, 1, 0]; } else { y = [-x[1], x[0], 0]; const n = Math.hypot(...y) || 1; y = y.map(v => v / n); z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]; try { const oc = secOff(e, hd); off = z.map(v => v * oc); } catch (er) { } }
-      const Dc = KS.circD && KS.circD(e.sec); let Q; if (Dc && Math.abs(x[2]) > 0.99) Q = Array.from({ length: 16 }, (_, i) => P(c.p[0] + Dc / 200 * Math.cos(i * Math.PI / 8), c.p[1] + Dc / 200 * Math.sin(i * Math.PI / 8), c.p[2]));
-      else Q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sy, sz]) => P(...[0, 1, 2].map(k => c.p[k] + y[k] * sy * bw / 2 + z[k] * sz * hd / 2 + off[k]))); poly(Q, Q.reduce((s, p) => s + p[2], 0) / Q.length); }
-    else if (c.t === 'slab') { const Q = [c.a, c.b, [c.b[0], c.b[1], c.b[2] - c.th], [c.a[0], c.a[1], c.a[2] - c.th]].map(p => P(...p)); poly(Q, Q.reduce((s, p) => s + p[2], 0) / 4); }
-    else if (c.t === 'swall') { let G; try { G = KS.swLegs(c.w); } catch (er) { continue; } const t = (+c.w.t || 15) / 100; for (const [a, b] of G.legs) { const Q = swLegQuad(a, b, t).map(p => P(p[0], p[1], c.z)); poly(Q, Q.reduce((s, p) => s + p[2], 0) / Q.length); } } }
-  L.sort((a, b) => b.d - a.d).forEach(o => o.fn()); }   /* วาดทับหลังชิ้นส่วน (หน้าตัดอยู่บนระนาบด้านที่ถูกตัดออก) */
+      poly([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sy, sz]) => P(...[0, 1, 2].map(j => c.p[j] + y[j] * sy * bw / 2 + z[j] * sz * hd / 2 + off[j])))); }
+    else if (c.t === 'slab') poly([c.a, c.b, [c.b[0], c.b[1], c.b[2] - c.th], [c.a[0], c.a[1], c.a[2] - c.th]].map(p => P(...p)));
+    else if (c.t === 'poly3') poly(c.pts.map(p => P(...p)));
+    else if (c.t === 'clamp') { const h = onPlane(c.pts); if (h) poly(h); }
+    else if (c.t === 'seg') { const a = P(...c.a), b = P(...c.b); L.push({ d: (a[2] + b[2]) / 2, fn: () => { ctx.strokeStyle = F; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }); } }
+  L.sort((a, b) => b.d - a.d).forEach(o => o.fn()); }
+
 // ระนาบตัด (สีส้ม) + ลูกศรด้านที่มองเห็น + ป้ายตำแหน่ง
 function secDrawPlane(ctx, P, dark) { const S = V.sec; SEC_QUAD = null; if (!S || !S.on || V.tool !== 'section') return; const B = secBox(), k = S.ax, act = V.tool === 'section';
   const C3 = k === 'z' ? [[B.x[0], B.y[0]], [B.x[1], B.y[0]], [B.x[1], B.y[1]], [B.x[0], B.y[1]]].map(([x, y]) => [x, y, S.pos]) : k === 'x' ? [[B.y[0], B.z[0]], [B.y[1], B.z[0]], [B.y[1], B.z[1]], [B.y[0], B.z[1]]].map(([y, z]) => [S.pos, y, z]) : [[B.x[0], B.z[0]], [B.x[1], B.z[0]], [B.x[1], B.z[1]], [B.x[0], B.z[1]]].map(([x, z]) => [x, S.pos, z]);
@@ -9788,14 +9816,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 375</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 376</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 375 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 376 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -10840,7 +10868,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 375;
+const KC_VER = 376;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
