@@ -6853,18 +6853,18 @@ function tiaParse(raw) {
 function tiaChat(s) {
   const h = new Date().getHours(), nm = 'น้องเตี้ย';
   const R = [
-    [/^(สวัสดี|หวัดดี|ดีจ้า|ดีครับ|ดีค่ะ|hello|hi)/i, () => `สวัสดีค่ะ${h < 12 ? ' อรุณสวัสดิ์นะคะ' : h < 17 ? '' : ' ทำงานดึกเลยนะคะ'} วันนี้จะให้${nm}ช่วยออกแบบอะไรดีคะ`],
-    [/ชื่ออะไร|เป็นใคร|คือใคร/, () => `${nm}เป็นผู้ช่วย AI ของ KenCon Structure 3D ค่ะ ช่วยสร้างโมเดล วิเคราะห์ ออกแบบ และตอบคำถามเรื่องโครงสร้างได้ค่ะ`],
-    [/ขอบคุณ|ขอบใจ|thank/i, () => 'ยินดีค่ะ มีอะไรให้ช่วยอีกบอกได้เลยนะคะ'],
-    [/เก่ง|เยี่ยม|ดีมาก|สุดยอด|น่ารัก/, () => 'ขอบคุณค่ะ ดีใจที่ช่วยได้ 😊'],
-    [/เหนื่อย|ง่วง|ท้อ/, () => 'พักสักนิดนะคะ เดี๋ยวงานคำนวณ น้องเตี้ยช่วยรันให้เองค่ะ'],
-    [/^(น้องเตี้ย\s*)?(สบายดี|เป็นไงบ้าง|เป็นยังไงบ้าง)/, () => 'สบายดีค่ะ พร้อมช่วยงานเต็มที่ แล้วงานโครงการนี้เป็นยังไงบ้างคะ'],
-    [/ทำอะไรอยู่/, () => `ตอนนี้เปิดโมเดล "${M.name || 'ไม่มีชื่อ'}" อยู่ค่ะ ${A && DES ? (countFails() ? `ยังไม่ผ่าน ${countFails()} รายการ` : 'วิเคราะห์แล้วผ่านทุกรายการ') : 'ยังไม่ได้วิเคราะห์'}`],
-    [/^(ใช่|โอเค|ok|ได้|ครับ|ค่ะ|คับ|จ้า)$/i, () => 'รับทราบค่ะ สั่งงานต่อได้เลยนะคะ'],
-    [/ลาก่อน|บาย|bye|ไปก่อน/i, () => 'แล้วเจอกันค่ะ อย่าลืมบันทึกโมเดลด้วยนะคะ'],
-    [/(f'?c|กำลังอัด).*(คือ|หมายถึง)/i, () => "f'c คือกำลังอัดประลัยของคอนกรีตทรงกระบอกที่อายุ 28 วัน หน่วย ksc ค่ะ บ้านทั่วไปใช้ 210–240 ksc"],
-    [/sdm.*wsd|wsd.*sdm/i, () => 'SDM คิดที่สภาวะประลัยด้วยแฟกเตอร์น้ำหนักและ φ มักประหยัดกว่า ส่วน WSD คิดหน่วยแรงใช้งานไม่เกินค่าที่ยอมให้ค่ะ กฎกระทรวงยอมรับทั้งสองวิธีค่ะ'],
-    [/ปลอกถี่|เบิ้ลปลอก/, () => 'ปลอกถี่ช่วยให้ปลายคานและปลายเสาเหนียวขึ้นเวลาเกิดแผ่นดินไหวค่ะ ตั้งค่าได้ที่ DESIGN › ปลอกถี่/ทาบสลับ หรือสั่งว่า "ใช้ความเหนียวจำกัด" ก็ได้ค่ะ'],
+    [/^(สวัสดี|หวัดดี|ดีจ้า|ดีครับ|ดีค่ะ|ดีคะ|hello|hi)/i, () => `สวัสดีครับ${h < 12 ? ' อรุณสวัสดิ์นะครับ' : h < 17 ? '' : ' ทำงานดึกเลยนะครับ'} วันนี้จะให้${nm}ช่วยออกแบบอะไรดีครับ`],
+    [/ชื่ออะไร|เป็นใคร|คือใคร/, () => `${nm}เป็นผู้ช่วย AI ของ KenCon Structure 3D ครับ ช่วยสร้างโมเดล วิเคราะห์ ออกแบบ และตอบคำถามเรื่องโครงสร้างได้ครับ`],
+    [/ขอบคุณ|ขอบใจ|thank/i, () => 'ยินดีครับ มีอะไรให้ช่วยอีกบอกได้เลยนะครับ'],
+    [/เก่ง|เยี่ยม|ดีมาก|สุดยอด|น่ารัก/, () => 'ขอบคุณครับ ดีใจที่ช่วยได้ 😊'],
+    [/เหนื่อย|ง่วง|ท้อ/, () => 'พักสักนิดนะครับ เดี๋ยวงานคำนวณ น้องเตี้ยช่วยรันให้เองครับ'],
+    [/^(น้องเตี้ย\s*)?(สบายดี|เป็นไงบ้าง|เป็นยังไงบ้าง)/, () => 'สบายดีครับ พร้อมช่วยงานเต็มที่ แล้วงานโครงการนี้เป็นยังไงบ้างครับ'],
+    [/ทำอะไรอยู่/, () => `ตอนนี้เปิดโมเดล "${M.name || 'ไม่มีชื่อ'}" อยู่ครับ ${A && DES ? (countFails() ? `ยังไม่ผ่าน ${countFails()} รายการ` : 'วิเคราะห์แล้วผ่านทุกรายการ') : 'ยังไม่ได้วิเคราะห์'}`],
+    [/^(ใช่|โอเค|ok|ได้|ครับ|ค่ะ|คะ|คับ|จ้า)$/i, () => 'รับทราบครับ สั่งงานต่อได้เลยนะครับ'],
+    [/ลาก่อน|บาย|bye|ไปก่อน/i, () => 'แล้วเจอกันครับ อย่าลืมบันทึกโมเดลด้วยนะครับ'],
+    [/(f'?c|กำลังอัด).*(คือ|หมายถึง)/i, () => "f'c คือกำลังอัดประลัยของคอนกรีตทรงกระบอกที่อายุ 28 วัน หน่วย ksc ครับ บ้านทั่วไปใช้ 210–240 ksc"],
+    [/sdm.*wsd|wsd.*sdm/i, () => 'SDM คิดที่สภาวะประลัยด้วยแฟกเตอร์น้ำหนักและ φ มักประหยัดกว่า ส่วน WSD คิดหน่วยแรงใช้งานไม่เกินค่าที่ยอมให้ครับ กฎกระทรวงยอมรับทั้งสองวิธีครับ'],
+    [/ปลอกถี่|เบิ้ลปลอก/, () => 'ปลอกถี่ช่วยให้ปลายคานและปลายเสาเหนียวขึ้นเวลาเกิดแผ่นดินไหวครับ ตั้งค่าได้ที่ DESIGN › ปลอกถี่/ทาบสลับ หรือสั่งว่า "ใช้ความเหนียวจำกัด" ก็ได้ครับ'],
   ];
   for (const [re, f] of R) if (re.test(s)) return f();
   return null;
@@ -6890,13 +6890,13 @@ function tiaExec(a) {
   const allLv = Z.map((z, k) => k).filter(k => k >= 1);
   if (typeof PC !== 'undefined' && PC.on && !/^(collapse|say|hello|help)$/.test(a.a)) { try { pcClose(); } catch (e) { } }
   switch (a.a) {
-    case 'hello': return 'สวัสดีค่ะ น้องเตี้ยพร้อมช่วยแล้ว สั่งได้เลย เช่น "กริด x 3 ช่วง ช่วงละ 4 เมตร y 2 ช่วง ช่วงละ 5 เมตร 2 ชั้น สูง 3 เมตร"';
+    case 'hello': return 'สวัสดีครับ น้องเตี้ยพร้อมช่วยแล้ว สั่งได้เลย เช่น "กริด x 3 ช่วง ช่วงละ 4 เมตร y 2 ช่วง ช่วงละ 5 เมตร 2 ชั้น สูง 3 เมตร"';
     case 'help': return TIA_HELP;
-    case 'undo': undo(); return 'ย้อนกลับให้แล้วค่ะ';
-    case 'redo': redo(); return 'ทำซ้ำให้แล้วค่ะ';
-    case 'new': snapshot(); M = KS.emptyModel(); sel = { t: null, ids: [] }; changed(); return 'เริ่มโมเดลใหม่แล้วค่ะ บอกขนาดกริดได้เลย';
-    case 'demo': snapshot(); M = KS.demoModel(); sel = { t: null, ids: [] }; changed(); return 'เปิดโมเดลบ้านตัวอย่างให้แล้วค่ะ';
-    case 'save': RIBH().save(); return 'บันทึกไฟล์โมเดล (.kencon.json) แล้วค่ะ';
+    case 'undo': undo(); return 'ย้อนกลับให้แล้วครับ';
+    case 'redo': redo(); return 'ทำซ้ำให้แล้วครับ';
+    case 'new': snapshot(); M = KS.emptyModel(); sel = { t: null, ids: [] }; changed(); return 'เริ่มโมเดลใหม่แล้วครับ บอกขนาดกริดได้เลย';
+    case 'demo': snapshot(); M = KS.demoModel(); sel = { t: null, ids: [] }; changed(); return 'เปิดโมเดลบ้านตัวอย่างให้แล้วครับ';
+    case 'save': RIBH().save(); return 'บันทึกไฟล์โมเดล (.kencon.json) แล้วครับ';
     case 'grid': {
       const sp = a => a.slice(1).map((x, i) => r(x - a[i]));
       const gx = a.x || (X.length > 1 ? sp(X) : [4, 4]), gy = a.y || (Y.length > 1 ? sp(Y) : [4, 4]);
@@ -6905,17 +6905,17 @@ function tiaExec(a) {
       const z = [{ n: 'หลังฐานราก', z: zf }, { n: 'ชั้น 1 (คานคอดิน)', z: 0 }]; for (let k = 1; k <= n; k++) z.push({ n: k === n ? 'หลังคา' : `ชั้น ${k + 1}`, z: r(k * h) });
       snapshot(); M.grid = { x: cum(gx), y: cum(gy), z }; M.members = M.members.filter(() => false); M.slabs = []; M.stairs = []; M.roofs = []; M.loads = []; M.nloads = []; M.sup = {};
       V.lvl = Math.min(V.lvl, z.length - 1); setView('3d'); changed();
-      return `สร้างกริดแล้วค่ะ แนว x ${gx.length} ช่วง (${gx.join(', ')} ม.) แนว y ${gy.length} ช่วง (${gy.join(', ')} ม.) สูง ${n} ชั้น ชั้นละ ${h} ม. ระดับหลังฐานราก ${zf} ม.`;
+      return `สร้างกริดแล้วครับ แนว x ${gx.length} ช่วง (${gx.join(', ')} ม.) แนว y ${gy.length} ช่วง (${gy.join(', ')} ม.) สูง ${n} ชั้น ชั้นละ ${h} ม. ระดับหลังฐานราก ${zf} ม.`;
     }
     case 'columns': {
       const sec = a.sec || 'RC 20x20', Ls = a.levels || allLv; let n = 0; snapshot();
       for (const k of Ls) for (const x of X) for (const y of Y) n += tiaAddMem([x, y, Z[k - 1]], [x, y, Z[k]], sec, 'C');
-      changed(); return n ? `สร้างเสา ${sec.replace('RC ', '')} ซม. ${n} ต้น${Ls.length < allLv.length ? ' (' + Ls.map(k => M.grid.z[k].n).join(', ') + ')' : ' ทุกชั้น'} แล้วค่ะ` : 'มีเสาครบทุกตำแหน่งแล้วค่ะ';
+      changed(); return n ? `สร้างเสา ${sec.replace('RC ', '')} ซม. ${n} ต้น${Ls.length < allLv.length ? ' (' + Ls.map(k => M.grid.z[k].n).join(', ') + ')' : ' ทุกชั้น'} แล้วครับ` : 'มีเสาครบทุกตำแหน่งแล้วครับ';
     }
     case 'beams': {
       const sec = a.sec || 'RC 20x40', Ls = a.levels || allLv; let n = 0; snapshot();
       for (const k of Ls) { const z = Z[k]; for (const y of Y) for (let i = 0; i < X.length - 1; i++) n += tiaAddMem([X[i], y, z], [X[i + 1], y, z], sec, 'B'); for (const x of X) for (let j = 0; j < Y.length - 1; j++) n += tiaAddMem([x, Y[j], z], [x, Y[j + 1], z], sec, 'B'); }
-      changed(); return n ? `สร้างคาน ${sec.replace('RC ', '')} ซม. ${n} ชิ้นแล้วค่ะ` : 'มีคานครบทุกแนวกริดแล้วค่ะ';
+      changed(); return n ? `สร้างคาน ${sec.replace('RC ', '')} ซม. ${n} ชิ้นแล้วครับ` : 'มีคานครบทุกแนวกริดแล้วครับ';
     }
     case 'slabs': {
       const use = a.levels || allLv.slice(0, -1); let n = 0; snapshot();
@@ -6923,46 +6923,46 @@ function tiaExec(a) {
         if (M.slabs.some(s => Math.abs(s.z - Z[k]) < 1e-6 && s.x1 <= X[i] + 1e-6 && s.x2 >= X[i + 1] - 1e-6 && s.y1 <= Y[j] + 1e-6 && s.y2 >= Y[j + 1] - 1e-6)) continue;
         const o = { id: KS.nid(M), z: Z[k], x1: X[i], y1: Y[j], x2: X[i + 1], y2: Y[j + 1], t: a.t || (a.kind === 'pc' ? 10 : 12), sdl: 100, ll: a.ll || 200 };
         if (a.kind === 'pc') Object.assign(o, { kind: 'pc', top: 5, dir: X[i + 1] - X[i] <= Y[j + 1] - Y[j] ? 'x' : 'y', t: 10 }); M.slabs.push(o); n++; }
-      changed(); return n ? `สร้างพื้น${a.kind === 'pc' ? 'สำเร็จรูป + topping 5 ซม.' : ' คสล. หนา ' + (a.t || 12) + ' ซม.'} ${n} แผ่นแล้วค่ะ` : 'มีพื้นครบทุกช่องแล้วค่ะ';
+      changed(); return n ? `สร้างพื้น${a.kind === 'pc' ? 'สำเร็จรูป + topping 5 ซม.' : ' คสล. หนา ' + (a.t || 12) + ' ซม.'} ${n} แผ่นแล้วครับ` : 'มีพื้นครบทุกช่องแล้วครับ';
     }
     case 'roof': {
-      if (X.length < 2 || Y.length < 2) return 'ต้องสร้างกริดก่อนค่ะ';
+      if (X.length < 2 || Y.length < 2) return 'ต้องสร้างกริดก่อนครับ';
       const o = { id: KS.nid(M), type: a.type || 'hip', x1: X[0], y1: Y[0], x2: X[X.length - 1], y2: Y[Y.length - 1], z: Z[Z.length - 1], pitch: a.pitch || 30, overhang: a.overhang != null ? a.overhang : 1.0, rafterSp: 1.0, purlinSp: 0.5, roofing: a.roofing || 'cpac', secRafter: 'C-100x50x20x3.2', secRidge: 'C-150x50x20x3.2', secHip: 'C-150x50x20x3.2', secPost: '□100x100x3.2', secPurlin: 'C-75x45x15x2.3', secFascia: 'C-150x50x20x3.2' };
       if (o.type === 'dutch') o.dutch = 0.5; delete o.id;
-      dlgRoof(M.roofs[0] || null, o); tiaModeless(); return `เปิดหน้าต่าง Add Roof ให้แล้วค่ะ ตั้งค่าเป็นหลังคา${{ hip: 'ปั้นหยา', gable: 'จั่ว', dutch: 'ปั้นหยาจั่ว' }[o.type]} ลาด ${o.pitch}° ชายคา ${o.overhang} ม. ตรวจแล้วกด "สร้างหลังคา" ได้เลย (หรือพิมพ์ "ยืนยัน")`;
+      dlgRoof(M.roofs[0] || null, o); tiaModeless(); return `เปิดหน้าต่าง Add Roof ให้แล้วครับ ตั้งค่าเป็นหลังคา${{ hip: 'ปั้นหยา', gable: 'จั่ว', dutch: 'ปั้นหยาจั่ว' }[o.type]} ลาด ${o.pitch}° ชายคา ${o.overhang} ม. ตรวจแล้วกด "สร้างหลังคา" ได้เลย (หรือพิมพ์ "ยืนยัน")`;
     }
-    case 'stair': setTool('stair4'); return 'เปิดเครื่องมือวาดบันไดให้แล้วค่ะ คลิก 4 จุดในแปลน: ต้นบันได → ปลายช่วง → ความกว้าง → ปลายชานพัก';
+    case 'stair': setTool('stair4'); return 'เปิดเครื่องมือวาดบันไดให้แล้วครับ คลิก 4 จุดในแปลน: ต้นบันได → ปลายช่วง → ความกว้าง → ปลายชานพัก';
     case 'section': {
-      const sec = a.sec; if (!sec) return 'บอกขนาดด้วยนะคะ เช่น "เปลี่ยนเสาทั้งหมดเป็น 25x25"';
-      const T = tiaSecTargets(a); if (!T.length) return `ไม่พบ${a.kind === 'C' ? 'เสา' : 'คาน'}ที่ตรงเงื่อนไขค่ะ`; snapshot();
-      for (const e of T) e.sec = sec; changed(); return `เปลี่ยน${a.kind === 'C' ? 'เสา' : 'คาน'}${a.mark ? ' ' + a.mark : ''} ${T.length} ชิ้นเป็น ${sec.replace('RC ', '')} ซม. แล้วค่ะ`;
+      const sec = a.sec; if (!sec) return 'บอกขนาดด้วยนะครับ เช่น "เปลี่ยนเสาทั้งหมดเป็น 25x25"';
+      const T = tiaSecTargets(a); if (!T.length) return `ไม่พบ${a.kind === 'C' ? 'เสา' : 'คาน'}ที่ตรงเงื่อนไขครับ`; snapshot();
+      for (const e of T) e.sec = sec; changed(); return `เปลี่ยน${a.kind === 'C' ? 'เสา' : 'คาน'}${a.mark ? ' ' + a.mark : ''} ${T.length} ชิ้นเป็น ${sec.replace('RC ', '')} ซม. แล้วครับ`;
     }
     case 'wall': {
       const per = b => { const xs = [X[0], X[X.length - 1]], ys = [Y[0], Y[Y.length - 1]]; return (Math.abs(b.a[0] - b.b[0]) < 1e-6 && xs.some(x => Math.abs(x - b.a[0]) < 1e-6)) || (Math.abs(b.a[1] - b.b[1]) < 1e-6 && ys.some(y => Math.abs(y - b.a[1]) < 1e-6)); };
       snapshot(); let n = 0; const top = Z[Z.length - 1];
       for (const b of M.members) { if (b.kind !== 'B' || b.a[2] >= top - 1e-6) continue; if (a.where !== 'all' && !per(b)) continue; const k = Z.findIndex(z => Math.abs(z - b.a[2]) < 1e-6), h = Math.max(1, (Z[k + 1] || b.a[2] + 3) - b.a[2] - 0.4), w = Math.round(a.w * h);
         M.loads = M.loads.filter(l => !(l.mid === b.id && /ผนัง/.test(l.note || ''))); M.loads.push({ mid: b.id, c: 'D', w1: w, w2: w, note: `ผนัง ${a.w} กก./ตร.ม. สูง ${h.toFixed(2)} ม.` }); n++; }
-      changed(); return n ? `ใส่น้ำหนักผนัง ${a.w} กก./ตร.ม. บนคาน${a.where === 'all' ? 'ทุกตัว' : 'รอบนอก'} ${n} ชิ้นแล้วค่ะ` : 'ยังไม่มีคานให้ใส่ผนังค่ะ';
+      changed(); return n ? `ใส่น้ำหนักผนัง ${a.w} กก./ตร.ม. บนคาน${a.where === 'all' ? 'ทุกตัว' : 'รอบนอก'} ${n} ชิ้นแล้วครับ` : 'ยังไม่มีคานให้ใส่ผนังครับ';
     }
-    case 'll': snapshot(); M.slabs.forEach(s => { if (s.kind !== 'none') s.ll = a.v; }); changed(); return `ตั้งน้ำหนักจรพื้นทุกแผ่นเป็น ${a.v} กก./ตร.ม. แล้วค่ะ`;
-    case 'sdl': snapshot(); M.slabs.forEach(s => { if (s.kind !== 'none') s.sdl = a.v; }); changed(); return `ตั้ง SDL พื้นทุกแผ่นเป็น ${a.v} กก./ตร.ม. แล้วค่ะ`;
-    case 'support': snapshot(); M.supType = a.fix; for (const k in M.sup) M.sup[k] = a.fix; changed(); return `ตั้งจุดรองรับที่ฐานเป็น ${a.fix} แล้วค่ะ`;
-    case 'mat': snapshot(); if (a.fc) M.fc = a.fc; if (a.fy) M.fy = a.fy; changed(); return `ตั้งวัสดุแล้วค่ะ: f'c = ${M.fc} ksc, fy = ${M.fy} ksc`;
-    case 'std': snapshot(); M.std = a.v; changed(); renderRibbon(); return `เปลี่ยนมาตรฐานเป็น ${stdName()} แล้วค่ะ กดวิเคราะห์ใหม่ได้เลย`;
-    case 'found': snapshot(); if (a.type) M.found.type = a.type; if (a.qa) M.found.qa = a.qa; if (a.np != null) { M.found.np = Math.max(0, Math.min(8, a.np)); if (a.np) M.found.type = 'pile'; } changed(); return `ตั้งฐานราก${M.found.type === 'pile' ? 'เสาเข็ม' + (M.found.np ? ` ${M.found.np} ต้นต่อฐาน` : ' (จำนวนต้นอัตโนมัติ)') : M.found.type === 'spread' ? 'แผ่' : 'อัตโนมัติ'}${a.qa ? ` ดินรับได้ ${a.qa} ตัน/ตร.ม.` : ''} แล้วค่ะ`;
-    case 'wind': { snapshot(); M.wind.on = a.on !== false; if (a.prov && PROVINCES[a.prov]) { M.wind.zone = +PROVINCES[a.prov]; M.project.loc = M.project.loc || a.prov; } changed(); return M.wind.on ? `คิดแรงลม มยผ. 1311-50${a.prov ? ` จังหวัด${a.prov} (กลุ่ม ${M.wind.zone})` : ''} แล้วค่ะ` : 'ปิดการคิดแรงลมแล้วค่ะ'; }
-    case 'run': { if (!M.members.length) return 'ยังไม่มีชิ้นส่วนให้วิเคราะห์ค่ะ'; runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จค่ะ ลองตรวจจุดรองรับหรือชิ้นส่วนที่ไม่ต่อกัน'; const f = countFails(); return `วิเคราะห์เสร็จแล้วค่ะ ${A.mem.length} ชิ้นส่วน ${f ? `ไม่ผ่าน ${f} รายการ ลองสั่ง "แก้ให้ผ่าน" ได้ค่ะ` : 'ผ่านทุกรายการ'}`; }
-    case 'design': if (!DES) runFEM(); if (!DES) return 'วิเคราะห์ไม่สำเร็จค่ะ'; dlgDesign(); return `เปิดสรุปผลการออกแบบแล้วค่ะ ${countFails() ? 'ไม่ผ่าน ' + countFails() + ' รายการ' : 'ผ่านทั้งหมด'}`;
-    case 'autofix': if (!A) runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จค่ะ'; autoFix(); return countFails() ? `ปรับแล้วยังไม่ผ่าน ${countFails()} รายการค่ะ` : 'ปรับหน้าตัดจนผ่านทุกรายการแล้วค่ะ';
-    case 'optimize': if (!A) runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จค่ะ'; optimize(); return 'ลดหน้าตัดเหล็กที่ใช้งานน้อยให้แล้วค่ะ';
-    case 'report': if (!A) runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จค่ะ'; openReport(); return 'เปิดรายการคำนวณ A4 ให้แล้วค่ะ กดปุ่ม "📄 บันทึก PDF" ด้านบนได้เลย';
-    case 'compare': dlgCompare(); return 'เปิดหน้าเปรียบเทียบการออกแบบแล้วค่ะ';
+    case 'll': snapshot(); M.slabs.forEach(s => { if (s.kind !== 'none') s.ll = a.v; }); changed(); return `ตั้งน้ำหนักจรพื้นทุกแผ่นเป็น ${a.v} กก./ตร.ม. แล้วครับ`;
+    case 'sdl': snapshot(); M.slabs.forEach(s => { if (s.kind !== 'none') s.sdl = a.v; }); changed(); return `ตั้ง SDL พื้นทุกแผ่นเป็น ${a.v} กก./ตร.ม. แล้วครับ`;
+    case 'support': snapshot(); M.supType = a.fix; for (const k in M.sup) M.sup[k] = a.fix; changed(); return `ตั้งจุดรองรับที่ฐานเป็น ${a.fix} แล้วครับ`;
+    case 'mat': snapshot(); if (a.fc) M.fc = a.fc; if (a.fy) M.fy = a.fy; changed(); return `ตั้งวัสดุแล้วครับ: f'c = ${M.fc} ksc, fy = ${M.fy} ksc`;
+    case 'std': snapshot(); M.std = a.v; changed(); renderRibbon(); return `เปลี่ยนมาตรฐานเป็น ${stdName()} แล้วครับ กดวิเคราะห์ใหม่ได้เลย`;
+    case 'found': snapshot(); if (a.type) M.found.type = a.type; if (a.qa) M.found.qa = a.qa; if (a.np != null) { M.found.np = Math.max(0, Math.min(8, a.np)); if (a.np) M.found.type = 'pile'; } changed(); return `ตั้งฐานราก${M.found.type === 'pile' ? 'เสาเข็ม' + (M.found.np ? ` ${M.found.np} ต้นต่อฐาน` : ' (จำนวนต้นอัตโนมัติ)') : M.found.type === 'spread' ? 'แผ่' : 'อัตโนมัติ'}${a.qa ? ` ดินรับได้ ${a.qa} ตัน/ตร.ม.` : ''} แล้วครับ`;
+    case 'wind': { snapshot(); M.wind.on = a.on !== false; if (a.prov && PROVINCES[a.prov]) { M.wind.zone = +PROVINCES[a.prov]; M.project.loc = M.project.loc || a.prov; } changed(); return M.wind.on ? `คิดแรงลม มยผ. 1311-50${a.prov ? ` จังหวัด${a.prov} (กลุ่ม ${M.wind.zone})` : ''} แล้วครับ` : 'ปิดการคิดแรงลมแล้วครับ'; }
+    case 'run': { if (!M.members.length) return 'ยังไม่มีชิ้นส่วนให้วิเคราะห์ครับ'; runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จครับ ลองตรวจจุดรองรับหรือชิ้นส่วนที่ไม่ต่อกัน'; const f = countFails(); return `วิเคราะห์เสร็จแล้วครับ ${A.mem.length} ชิ้นส่วน ${f ? `ไม่ผ่าน ${f} รายการ ลองสั่ง "แก้ให้ผ่าน" ได้ครับ` : 'ผ่านทุกรายการ'}`; }
+    case 'design': if (!DES) runFEM(); if (!DES) return 'วิเคราะห์ไม่สำเร็จครับ'; dlgDesign(); return `เปิดสรุปผลการออกแบบแล้วครับ ${countFails() ? 'ไม่ผ่าน ' + countFails() + ' รายการ' : 'ผ่านทั้งหมด'}`;
+    case 'autofix': if (!A) runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จครับ'; autoFix(); return countFails() ? `ปรับแล้วยังไม่ผ่าน ${countFails()} รายการครับ` : 'ปรับหน้าตัดจนผ่านทุกรายการแล้วครับ';
+    case 'optimize': if (!A) runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จครับ'; optimize(); return 'ลดหน้าตัดเหล็กที่ใช้งานน้อยให้แล้วครับ';
+    case 'report': if (!A) runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จครับ'; openReport(); return 'เปิดรายการคำนวณ A4 ให้แล้วครับ กดปุ่ม "📄 บันทึก PDF" ด้านบนได้เลย';
+    case 'compare': dlgCompare(); return 'เปิดหน้าเปรียบเทียบการออกแบบแล้วครับ';
     case 'seis': { const o = KS.seisOpt(M); if (a.duct != null) o.duct = a.duct; if (a.stagger != null) o.stagger = a.stagger; if (a.lapN) o.lapN = a.lapN; snapshot(); M.seis = o; changed(); if (A) { DES = KS.designAll(A); refresh(); }
-      return `ตั้งรายละเอียดแผ่นดินไหว: ${DUCT_NAME[o.duct]} · เหล็กเสา${o.stagger ? 'ทาบสลับ 2 ตำแหน่ง' : 'ทาบระดับเดียวกัน'} ระยะทาบ ${o.lapN}d แล้วค่ะ${o.duct ? ' (คานปลอกถี่ช่วง 2h, เสาปลอกถี่ช่วง l_o บน-ล่าง)' : ''}`; }
+      return `ตั้งรายละเอียดแผ่นดินไหว: ${DUCT_NAME[o.duct]} · เหล็กเสา${o.stagger ? 'ทาบสลับ 2 ตำแหน่ง' : 'ทาบระดับเดียวกัน'} ระยะทาบ ${o.lapN}d แล้วครับ${o.duct ? ' (คานปลอกถี่ช่วง 2h, เสาปลอกถี่ช่วง l_o บน-ล่าง)' : ''}`; }
     case 'collapse': progCollapse(); return null;
-    case 'colorBy': V.colorBy = a.v; renderLegend(); draw(); return 'เปลี่ยนสีแล้วค่ะ';
-    case 'view': if (a.v === 'xy') setView('xy', a.lvl ? Math.min(a.lvl, M.grid.z.length - 1) : V.lvl || 1); else setView(a.v); return a.v === '3d' ? 'มุมมอง 3 มิติค่ะ' : a.v === 'xy' ? 'แปลน' + (a.lvl ? 'ชั้น ' + a.lvl : '') + 'ค่ะ' : 'รูปด้านค่ะ';
-    case 'show': { if (a.v !== 'model' && !A) runFEM(); if (!A && a.v !== 'model') return 'วิเคราะห์ไม่สำเร็จค่ะ'; V.show = a.v; renderRibbon(); draw(); return { M: 'แสดงโมเมนต์ดัดค่ะ', V: 'แสดงแรงเฉือนค่ะ', P: 'แสดงแรงตามแนวแกนค่ะ', def: 'แสดงการเสียรูปค่ะ', react: 'แสดงแรงปฏิกิริยาค่ะ', ratio: 'แสดงอัตราส่วนการออกแบบค่ะ', model: 'แสดงโมเดลค่ะ' }[a.v] || 'เรียบร้อยค่ะ'; }
+    case 'colorBy': V.colorBy = a.v; renderLegend(); draw(); return 'เปลี่ยนสีแล้วครับ';
+    case 'view': if (a.v === 'xy') setView('xy', a.lvl ? Math.min(a.lvl, M.grid.z.length - 1) : V.lvl || 1); else setView(a.v); return a.v === '3d' ? 'มุมมอง 3 มิติครับ' : a.v === 'xy' ? 'แปลน' + (a.lvl ? 'ชั้น ' + a.lvl : '') + 'ครับ' : 'รูปด้านครับ';
+    case 'show': { if (a.v !== 'model' && !A) runFEM(); if (!A && a.v !== 'model') return 'วิเคราะห์ไม่สำเร็จครับ'; V.show = a.v; renderRibbon(); draw(); return { M: 'แสดงโมเมนต์ดัดครับ', V: 'แสดงแรงเฉือนครับ', P: 'แสดงแรงตามแนวแกนครับ', def: 'แสดงการเสียรูปครับ', react: 'แสดงแรงปฏิกิริยาครับ', ratio: 'แสดงอัตราส่วนการออกแบบครับ', model: 'แสดงโมเดลครับ' }[a.v] || 'เรียบร้อยครับ'; }
     case 'ask': return tiaAnswer(a.q || '');
     case 'say': return a.text || '';
   }
@@ -6979,55 +6979,55 @@ function tiaLoc(id) {
 function tiaShow(v) { try { V.show = v; renderRibbon(); draw(); } catch (e) { } }
 function tiaAnswer(q) {
   const nC = M.members.filter(e => e.kind === 'C').length, nB = M.members.filter(e => e.kind === 'B').length, t = v => (v / 1000).toFixed(2);
-  if (/(เสา)/.test(q) && /กี่ต้น|กี่ตัว|จำนวน/.test(q)) return `มีเสา ${nC} ต้นค่ะ`;
-  if (/คาน/.test(q) && /กี่|จำนวน/.test(q)) return `มีคาน ${nB} ชิ้นค่ะ`;
-  if (/พื้น/.test(q) && /กี่|จำนวน/.test(q)) return `มีพื้น ${M.slabs.length} แผ่นค่ะ`;
-  if (/ชั้น/.test(q) && /กี่ชั้น/.test(q)) return `โมเดลนี้มี ${Math.max(0, M.grid.z.length - 2)} ชั้น (ไม่นับระดับฐานราก) ระดับ ${M.grid.z.map(l => l.n + ' ' + l.z + ' ม.').join(', ')} ค่ะ`;
-  if (/มาตรฐาน|วิธีออกแบบ|ใช้วิธี/.test(q)) return `ตอนนี้ใช้ ${stdName()} ค่ะ`;
-  if (/f'?c|กำลังอัด|คอนกรีต.*(กำลัง|ksc)/i.test(q) && !/ปริมาณ|ลบ/.test(q)) return `คอนกรีต f'c = ${M.fc} ksc · เหล็กเสริม fy = ${M.fy} ksc (ปลอก ${M.fys || 2400} ksc) ค่ะ`;
-  if (/fy|เกรดเหล็ก|sd\s*\d/i.test(q)) return `เหล็กเสริม fy = ${M.fy} ksc · ปลอก fys = ${M.fys || 2400} ksc ค่ะ`;
-  if (/ระยะหุ้ม|คอนกรีตหุ้ม|covering/i.test(q)) return 'ระยะหุ้มที่ใช้: คาน/เสา 3 ซม. · พื้น 2 ซม. · ฐานราก 7.5 ซม. (ผิวสัมผัสดิน) ตามมาตรฐาน วสท. ค่ะ';
-  if (/ทาบ|ต่อเหล็ก|lap/i.test(q) && !/[CBcb]\d/.test(q)) { const o = M.seis || {}; return `ระยะทาบที่ตั้งไว้ ${o.lapN || 40}d ${o.stagger === 0 ? 'ทาบระดับเดียว' : 'ทาบสลับ'} ต่อที่${(o.lapAt || 'mid') === 'mid' ? 'ช่วงกลางเสา' : 'เหนือพื้น'} เหล็กยาวท่อนละ ${o.stock || 10} ม. ค่ะ ปรับได้ที่เมนูรายละเอียดแผ่นดินไหว`; }
-  if (!M.members.length) return 'ยังไม่มีโมเดลเลยค่ะ เริ่มจากบอกขนาดกริดได้เลย เช่น "กริด x 3 ช่วง ช่วงละ 4 เมตร y 2 ช่วง ช่วงละ 4 เมตร 2 ชั้น"';
-  if (!A || !DES) { try { runFEM(); } catch (e) { } if (!A || !DES) return 'วิเคราะห์ไม่สำเร็จค่ะ ลองตรวจโมเดลอีกครั้งนะคะ'; }
+  if (/(เสา)/.test(q) && /กี่ต้น|กี่ตัว|จำนวน/.test(q)) return `มีเสา ${nC} ต้นครับ`;
+  if (/คาน/.test(q) && /กี่|จำนวน/.test(q)) return `มีคาน ${nB} ชิ้นครับ`;
+  if (/พื้น/.test(q) && /กี่|จำนวน/.test(q)) return `มีพื้น ${M.slabs.length} แผ่นครับ`;
+  if (/ชั้น/.test(q) && /กี่ชั้น/.test(q)) return `โมเดลนี้มี ${Math.max(0, M.grid.z.length - 2)} ชั้น (ไม่นับระดับฐานราก) ระดับ ${M.grid.z.map(l => l.n + ' ' + l.z + ' ม.').join(', ')} ครับ`;
+  if (/มาตรฐาน|วิธีออกแบบ|ใช้วิธี/.test(q)) return `ตอนนี้ใช้ ${stdName()} ครับ`;
+  if (/f'?c|กำลังอัด|คอนกรีต.*(กำลัง|ksc)/i.test(q) && !/ปริมาณ|ลบ/.test(q)) return `คอนกรีต f'c = ${M.fc} ksc · เหล็กเสริม fy = ${M.fy} ksc (ปลอก ${M.fys || 2400} ksc) ครับ`;
+  if (/fy|เกรดเหล็ก|sd\s*\d/i.test(q)) return `เหล็กเสริม fy = ${M.fy} ksc · ปลอก fys = ${M.fys || 2400} ksc ครับ`;
+  if (/ระยะหุ้ม|คอนกรีตหุ้ม|covering/i.test(q)) return 'ระยะหุ้มที่ใช้: คาน/เสา 3 ซม. · พื้น 2 ซม. · ฐานราก 7.5 ซม. (ผิวสัมผัสดิน) ตามมาตรฐาน วสท. ครับ';
+  if (/ทาบ|ต่อเหล็ก|lap/i.test(q) && !/[CBcb]\d/.test(q)) { const o = M.seis || {}; return `ระยะทาบที่ตั้งไว้ ${o.lapN || 40}d ${o.stagger === 0 ? 'ทาบระดับเดียว' : 'ทาบสลับ'} ต่อที่${(o.lapAt || 'mid') === 'mid' ? 'ช่วงกลางเสา' : 'เหนือพื้น'} เหล็กยาวท่อนละ ${o.stock || 10} ม. ครับ ปรับได้ที่เมนูรายละเอียดแผ่นดินไหว`; }
+  if (!M.members.length) return 'ยังไม่มีโมเดลเลยครับ เริ่มจากบอกขนาดกริดได้เลย เช่น "กริด x 3 ช่วง ช่วงละ 4 เมตร y 2 ช่วง ช่วงละ 4 เมตร 2 ชั้น"';
+  if (!A || !DES) { try { runFEM(); } catch (e) { } if (!A || !DES) return 'วิเคราะห์ไม่สำเร็จครับ ลองตรวจโมเดลอีกครั้งนะครับ'; }
   const T = typeof takeoff === 'function' ? (() => { try { return takeoff(); } catch (e) { return null; } })() : null;
   const mem = (re) => Object.keys(DES.mem).filter(id => re.test(DES.mem[id].type));
   const argmax = (ids, f) => { let w = null, v = -Infinity; for (const id of ids) { const x = f(DES.mem[id]); if (x > v) { v = x; w = id; } } return w; };
   // specific member by mark  e.g. "เสา C1 ใช้เหล็กอะไร", "คาน B2"
   const mk = (q.match(/\b([CBFcbf]\d{1,2}[A-Za-z]?)\b/) || [])[1];
   if (mk) { const K = mk.toUpperCase();
-    if (K[0] === 'F') { const f = Object.values(DES.found || {}).find(f => f.mark === K); if (f) return `${K}: ${f.type} ${f.label} เหล็ก ${f.bars} · น้ำหนักบรรทุก ${t(f.P)} ตัน · ${f.ok ? 'ผ่าน' : 'ไม่ผ่าน'}ค่ะ`; }
+    if (K[0] === 'F') { const f = Object.values(DES.found || {}).find(f => f.mark === K); if (f) return `${K}: ${f.type} ${f.label} เหล็ก ${f.bars} · น้ำหนักบรรทุก ${t(f.P)} ตัน · ${f.ok ? 'ผ่าน' : 'ไม่ผ่าน'}ครับ`; }
     const ids = Object.keys(DES.mem).filter(id => DES.mem[id].mark === K);
     if (ids.length) { const d = DES.mem[ids[0]], w = argmax(ids, d => d.ratio);
       const rb = d.top ? `เหล็กบน ${d.gTop || d.top} เหล็กล่าง ${d.gBot || d.bot} ปลอก ${d.gStir || d.stir}` : `เหล็กยืน ${d.bars} ปลอก ${d.stir}`;
-      return `${K} (${d.type} ${d.sec.replace('RC ', '')} ซม.) มี ${ids.length} ชิ้น · ${rb} · ratio สูงสุด ${DES.mem[w].ratio.toFixed(2)} ${DES.mem[w].ok ? 'ผ่าน' : 'ไม่ผ่าน'} (${w}) ค่ะ`; }
-    return `ไม่พบชิ้นส่วน ${K} ค่ะ`; }
-  if (/ทำไม/.test(q) && /ไม่ผ่าน|พัง|เกิน/.test(q)) { const bad = Object.keys(DES.mem).filter(id => !DES.mem[id].ok); if (!bad.length) return 'ตอนนี้ผ่านทุกรายการค่ะ';
+      return `${K} (${d.type} ${d.sec.replace('RC ', '')} ซม.) มี ${ids.length} ชิ้น · ${rb} · ratio สูงสุด ${DES.mem[w].ratio.toFixed(2)} ${DES.mem[w].ok ? 'ผ่าน' : 'ไม่ผ่าน'} (${w}) ครับ`; }
+    return `ไม่พบชิ้นส่วน ${K} ครับ`; }
+  if (/ทำไม/.test(q) && /ไม่ผ่าน|พัง|เกิน/.test(q)) { const bad = Object.keys(DES.mem).filter(id => !DES.mem[id].ok); if (!bad.length) return 'ตอนนี้ผ่านทุกรายการครับ';
     const w = argmax(bad, d => d.ratio), d = DES.mem[w], g = typeof d.gov === 'object' ? d.gov.c : d.gov;
-    return `${w} ${d.mark || ''} (${d.type} ${d.sec}) ratio ${d.ratio.toFixed(2)} เกินกำลังภายใต้ ${g || 'กรณีวิกฤต'} ${/เสา/.test(d.type) ? 'เพราะแรงอัดร่วมโมเมนต์สูงเทียบกับหน้าตัด' : /คาน/.test(d.type) ? 'เพราะโมเมนต์/แรงเฉือนสูงเกินหน้าตัด' : ''} แนะนำขยายหน้าตัดหรือสั่ง "แก้ให้ผ่าน" ได้เลยค่ะ`; }
-  if (/ไม่ผ่าน|ผ่านไหม|ผ่านมั้ย|ผ่านหมด|ผ่านทุก|ผ่านหรือ/.test(q)) { const f = countFails(); if (!f) return 'ผ่านทุกรายการค่ะ ✓'; const bad = Object.keys(DES.mem).filter(id => !DES.mem[id].ok).sort((a, b) => DES.mem[b].ratio - DES.mem[a].ratio).slice(0, 5).map(id => `${id} ${DES.mem[id].mark || ''} (${DES.mem[id].sec.replace('RC ', '')}, ratio ${DES.mem[id].ratio.toFixed(2)})`); tiaShow('ratio'); return `ไม่ผ่าน ${f} รายการค่ะ ได้แก่ ${bad.join(', ')}${f > 5 ? ' …' : ''} สั่ง "แก้ให้ผ่าน" ได้เลยนะคะ`; }
-  if (/เสา/.test(q) && /แรง|รับ|หนัก|ตัน|โหลด/.test(q)) { const ids = mem(/เสา/); if (!ids.length) return 'ยังไม่มีผลออกแบบเสาค่ะ'; const w = argmax(ids, d => Math.abs(d.gov && d.gov.P || 0)), d = DES.mem[w]; tiaShow('P');
-    return `เสาที่รับแรงอัดมากสุดคือ ${w} ${d.mark || ''} ${d.sec.replace('RC ', '')} ซม. ${tiaLoc(w)} รับ Pu ≈ ${t(Math.abs(d.gov.P))} ตัน (${d.gov.c}) ratio ${d.ratio.toFixed(2)} ค่ะ`; }
-  if (/โมเมนต์|moment|ดัด/i.test(q)) { const ids = mem(/คาน/); if (!ids.length) return 'ยังไม่มีคาน คสล. ค่ะ'; const f = d => Math.max(Math.abs(d.Mp || 0), Math.abs(d.Mn || 0)), w = argmax(ids, f), d = DES.mem[w]; tiaShow('M');
-    return `โมเมนต์คานสูงสุดที่ ${w} ${d.mark || ''} ${d.sec.replace('RC ', '')} ซม. ${tiaLoc(w)} Mu ≈ ${t(f(d))} ตัน·ม. (บวก ${t(Math.abs(d.Mp))} / ลบ ${t(Math.abs(d.Mn))}) ใช้เหล็กบน ${d.top} ล่าง ${d.bot} ค่ะ`; }
-  if (/เฉือน|shear/i.test(q)) { const ids = mem(/คาน/); if (!ids.length) return 'ยังไม่มีคาน คสล. ค่ะ'; const w = argmax(ids, d => Math.abs(d.Vu || 0)), d = DES.mem[w]; tiaShow('V');
-    return `แรงเฉือนสูงสุดที่คาน ${w} ${d.mark || ''} ${tiaLoc(w)} Vu ≈ ${t(Math.abs(d.Vu))} ตัน ใช้ปลอก ${d.stir} ค่ะ`; }
-  if (/drift|โยก|เซ|ด้านข้าง|แนวราบ/i.test(q)) { let D = []; try { D = KS.drifts(A) || []; } catch (e) { } if (!D.length) return 'ยังไม่มีผลการเคลื่อนตัวด้านข้างค่ะ (ต้องเปิดแรงลม/แผ่นดินไหว)'; const w = D.reduce((a, b) => b.r > a.r ? b : a); tiaShow('def');
-    return `การเคลื่อนตัวด้านข้างสูงสุด ${(w.d * 1000).toFixed(1)} มม. ที่ระดับ +${w.z} ม. (${w.c}) Δ/h = 1/${Math.round(1 / Math.max(w.r, 1e-9))} ${w.r <= 1 / 500 ? 'ผ่านเกณฑ์ h/500' : 'เกินเกณฑ์ h/500 ควรเพิ่มความแข็งเสา'} ค่ะ`; }
+    return `${w} ${d.mark || ''} (${d.type} ${d.sec}) ratio ${d.ratio.toFixed(2)} เกินกำลังภายใต้ ${g || 'กรณีวิกฤต'} ${/เสา/.test(d.type) ? 'เพราะแรงอัดร่วมโมเมนต์สูงเทียบกับหน้าตัด' : /คาน/.test(d.type) ? 'เพราะโมเมนต์/แรงเฉือนสูงเกินหน้าตัด' : ''} แนะนำขยายหน้าตัดหรือสั่ง "แก้ให้ผ่าน" ได้เลยครับ`; }
+  if (/ไม่ผ่าน|ผ่านไหม|ผ่านมั้ย|ผ่านหมด|ผ่านทุก|ผ่านหรือ/.test(q)) { const f = countFails(); if (!f) return 'ผ่านทุกรายการครับ ✓'; const bad = Object.keys(DES.mem).filter(id => !DES.mem[id].ok).sort((a, b) => DES.mem[b].ratio - DES.mem[a].ratio).slice(0, 5).map(id => `${id} ${DES.mem[id].mark || ''} (${DES.mem[id].sec.replace('RC ', '')}, ratio ${DES.mem[id].ratio.toFixed(2)})`); tiaShow('ratio'); return `ไม่ผ่าน ${f} รายการครับ ได้แก่ ${bad.join(', ')}${f > 5 ? ' …' : ''} สั่ง "แก้ให้ผ่าน" ได้เลยนะครับ`; }
+  if (/เสา/.test(q) && /แรง|รับ|หนัก|ตัน|โหลด/.test(q)) { const ids = mem(/เสา/); if (!ids.length) return 'ยังไม่มีผลออกแบบเสาครับ'; const w = argmax(ids, d => Math.abs(d.gov && d.gov.P || 0)), d = DES.mem[w]; tiaShow('P');
+    return `เสาที่รับแรงอัดมากสุดคือ ${w} ${d.mark || ''} ${d.sec.replace('RC ', '')} ซม. ${tiaLoc(w)} รับ Pu ≈ ${t(Math.abs(d.gov.P))} ตัน (${d.gov.c}) ratio ${d.ratio.toFixed(2)} ครับ`; }
+  if (/โมเมนต์|moment|ดัด/i.test(q)) { const ids = mem(/คาน/); if (!ids.length) return 'ยังไม่มีคาน คสล. ครับ'; const f = d => Math.max(Math.abs(d.Mp || 0), Math.abs(d.Mn || 0)), w = argmax(ids, f), d = DES.mem[w]; tiaShow('M');
+    return `โมเมนต์คานสูงสุดที่ ${w} ${d.mark || ''} ${d.sec.replace('RC ', '')} ซม. ${tiaLoc(w)} Mu ≈ ${t(f(d))} ตัน·ม. (บวก ${t(Math.abs(d.Mp))} / ลบ ${t(Math.abs(d.Mn))}) ใช้เหล็กบน ${d.top} ล่าง ${d.bot} ครับ`; }
+  if (/เฉือน|shear/i.test(q)) { const ids = mem(/คาน/); if (!ids.length) return 'ยังไม่มีคาน คสล. ครับ'; const w = argmax(ids, d => Math.abs(d.Vu || 0)), d = DES.mem[w]; tiaShow('V');
+    return `แรงเฉือนสูงสุดที่คาน ${w} ${d.mark || ''} ${tiaLoc(w)} Vu ≈ ${t(Math.abs(d.Vu))} ตัน ใช้ปลอก ${d.stir} ครับ`; }
+  if (/drift|โยก|เซ|ด้านข้าง|แนวราบ/i.test(q)) { let D = []; try { D = KS.drifts(A) || []; } catch (e) { } if (!D.length) return 'ยังไม่มีผลการเคลื่อนตัวด้านข้างครับ (ต้องเปิดแรงลม/แผ่นดินไหว)'; const w = D.reduce((a, b) => b.r > a.r ? b : a); tiaShow('def');
+    return `การเคลื่อนตัวด้านข้างสูงสุด ${(w.d * 1000).toFixed(1)} มม. ที่ระดับ +${w.z} ม. (${w.c}) Δ/h = 1/${Math.round(1 / Math.max(w.r, 1e-9))} ${w.r <= 1 / 500 ? 'ผ่านเกณฑ์ h/500' : 'เกินเกณฑ์ h/500 ควรเพิ่มความแข็งเสา'} ครับ`; }
   if (/แอ่น|เสียรูป|โก่ง|ระยะยุบ|deflect/i.test(q)) { const UD = A.U && A.U.D, UL = A.U && A.U.L; let mx = 0, at = -1; if (UD) for (let i = 0; i * 6 + 2 < UD.length; i++) { const v = Math.abs(UD[i * 6 + 2] + (UL ? UL[i * 6 + 2] : 0)); if (v > mx) { mx = v; at = i; } } tiaShow('def');
-    const n = A.nodes[at]; return `การเสียรูปแนวดิ่งสูงสุด (D+L) ≈ ${(mx * 1000).toFixed(2)} มม.${n ? ` ที่จุด (${+n.x.toFixed(2)}, ${+n.y.toFixed(2)}, ${+n.z.toFixed(2)})` : ''} ${mx * 1000 < 10 ? 'ถือว่าน้อย ไม่น่าห่วงค่ะ' : 'ลองตรวจช่วงคานนั้นอีกครั้งนะคะ'}`; }
-  if (/ฐานราก|ตอม่อ|เข็ม|footing/i.test(q)) { const F = Object.values(DES.found || {}); if (!F.length) return 'ยังไม่มีผลออกแบบฐานรากค่ะ'; const w = F.reduce((a, b) => b.P > a.P ? b : a), g = {}; for (const f of F) g[f.mark + ' ' + f.label] = (g[f.mark + ' ' + f.label] || 0) + 1;
-    return `ฐานราก ${F.length} ตำแหน่ง: ${Object.entries(g).map(([k, n]) => `${k} ×${n}`).join(' · ')} · ตัวที่รับแรงมากสุด ${w.mark} ${t(w.P)} ตัน (q = ${w.q.toFixed(1)} ตัน/ตร.ม. จาก qa ${M.found.qa}) ${F.every(f => f.ok) ? 'ผ่านทั้งหมด' : 'มีตัวไม่ผ่าน'}ค่ะ`; }
-  if (/น้ำหนัก(รวม|อาคาร|ทั้ง)|หนักเท่า|ทั้งหลัง|แรงเฉือนที่ฐาน|base\s*shear/i.test(q)) return `น้ำหนักอาคารรวมประมาณ ${t(A.Wsum)} ตัน${A.Vb ? ` · แรงเฉือนที่ฐาน ${t(A.Vb)} ตัน` : ''} ค่ะ`;
-  if (/วิกฤต|หนักสุด|เสี่ยง|ratio|อัตราส่วน/i.test(q)) { const w = argmax(Object.keys(DES.mem), d => d.ratio), d = DES.mem[w]; tiaShow('ratio'); return `ชิ้นส่วนวิกฤตสุดคือ ${w} ${d.mark || ''} (${d.type} ${d.sec}) ratio ${d.ratio.toFixed(3)} ${tiaLoc(w)} ค่ะ`; }
-  if (T && /เหล็กเสริม/.test(q)) return `เหล็กเสริมประมาณ ${Math.round(T.rebarT).toLocaleString()} กก. ค่ะ`;
-  if (T && /เหล็ก/.test(q)) return `เหล็กรูปพรรณประมาณ ${Math.round(T.steelT).toLocaleString()} กก. เหล็กเสริม ${Math.round(T.rebarT).toLocaleString()} กก. ค่ะ`;
-  if (T && /คอนกรีต|ปูน/.test(q)) return `คอนกรีตประมาณ ${T.concT.toFixed(2)} ลบ.ม. ค่ะ`;
-  if (/พื้นที่|ตารางเมตร|ตร\.?ม/.test(q)) { const ar = M.slabs.reduce((s, b) => s + (KS.slabArea ? KS.slabArea(b) : Math.abs((b.x2 - b.x1) * (b.y2 - b.y1))), 0); return `พื้นที่พื้นรวมประมาณ ${ar.toFixed(1)} ตร.ม. ค่ะ`; }
-  if (!/ผล|สรุป|ออกแบบ|โมเดล|โครงสร้าง|ผ่าน|เท่าไ/.test(q)) return 'เรื่องนี้น้องเตี้ยยังตอบไม่ได้ค่ะ ถามเรื่องแรงในเสา โมเมนต์คาน การโก่ง การโยกตัว ฐานราก ชิ้นที่ไม่ผ่าน เหล็กของ C1/B2 หรือปริมาณวัสดุได้เลยนะคะ';
+    const n = A.nodes[at]; return `การเสียรูปแนวดิ่งสูงสุด (D+L) ≈ ${(mx * 1000).toFixed(2)} มม.${n ? ` ที่จุด (${+n.x.toFixed(2)}, ${+n.y.toFixed(2)}, ${+n.z.toFixed(2)})` : ''} ${mx * 1000 < 10 ? 'ถือว่าน้อย ไม่น่าห่วงครับ' : 'ลองตรวจช่วงคานนั้นอีกครั้งนะครับ'}`; }
+  if (/ฐานราก|ตอม่อ|เข็ม|footing/i.test(q)) { const F = Object.values(DES.found || {}); if (!F.length) return 'ยังไม่มีผลออกแบบฐานรากครับ'; const w = F.reduce((a, b) => b.P > a.P ? b : a), g = {}; for (const f of F) g[f.mark + ' ' + f.label] = (g[f.mark + ' ' + f.label] || 0) + 1;
+    return `ฐานราก ${F.length} ตำแหน่ง: ${Object.entries(g).map(([k, n]) => `${k} ×${n}`).join(' · ')} · ตัวที่รับแรงมากสุด ${w.mark} ${t(w.P)} ตัน (q = ${w.q.toFixed(1)} ตัน/ตร.ม. จาก qa ${M.found.qa}) ${F.every(f => f.ok) ? 'ผ่านทั้งหมด' : 'มีตัวไม่ผ่าน'}ครับ`; }
+  if (/น้ำหนัก(รวม|อาคาร|ทั้ง)|หนักเท่า|ทั้งหลัง|แรงเฉือนที่ฐาน|base\s*shear/i.test(q)) return `น้ำหนักอาคารรวมประมาณ ${t(A.Wsum)} ตัน${A.Vb ? ` · แรงเฉือนที่ฐาน ${t(A.Vb)} ตัน` : ''} ครับ`;
+  if (/วิกฤต|หนักสุด|เสี่ยง|ratio|อัตราส่วน/i.test(q)) { const w = argmax(Object.keys(DES.mem), d => d.ratio), d = DES.mem[w]; tiaShow('ratio'); return `ชิ้นส่วนวิกฤตสุดคือ ${w} ${d.mark || ''} (${d.type} ${d.sec}) ratio ${d.ratio.toFixed(3)} ${tiaLoc(w)} ครับ`; }
+  if (T && /เหล็กเสริม/.test(q)) return `เหล็กเสริมประมาณ ${Math.round(T.rebarT).toLocaleString()} กก. ครับ`;
+  if (T && /เหล็ก/.test(q)) return `เหล็กรูปพรรณประมาณ ${Math.round(T.steelT).toLocaleString()} กก. เหล็กเสริม ${Math.round(T.rebarT).toLocaleString()} กก. ครับ`;
+  if (T && /คอนกรีต|ปูน/.test(q)) return `คอนกรีตประมาณ ${T.concT.toFixed(2)} ลบ.ม. ครับ`;
+  if (/พื้นที่|ตารางเมตร|ตร\.?ม/.test(q)) { const ar = M.slabs.reduce((s, b) => s + (KS.slabArea ? KS.slabArea(b) : Math.abs((b.x2 - b.x1) * (b.y2 - b.y1))), 0); return `พื้นที่พื้นรวมประมาณ ${ar.toFixed(1)} ตร.ม. ครับ`; }
+  if (!/ผล|สรุป|ออกแบบ|โมเดล|โครงสร้าง|ผ่าน|เท่าไ/.test(q)) return 'เรื่องนี้น้องเตี้ยยังตอบไม่ได้ครับ ถามเรื่องแรงในเสา โมเมนต์คาน การโก่ง การโยกตัว ฐานราก ชิ้นที่ไม่ผ่าน เหล็กของ C1/B2 หรือปริมาณวัสดุได้เลยนะครับ';
   return `ตอนนี้ผล: ${countFails() ? 'ไม่ผ่าน ' + countFails() + ' รายการ' : 'ผ่านทั้งหมด'} (${stdName()})${T ? ` · คอนกรีต ${T.concT.toFixed(1)} ลบ.ม. · เหล็กเสริม ${Math.round(T.rebarT)} กก. · เหล็กรูปพรรณ ${Math.round(T.steelT)} กก.` : ''}`;
 }
-const TIA_HELP = `น้องเตี้ยสั่งงานได้แบบนี้ค่ะ (พิมพ์หรือกดไมค์พูด):
+const TIA_HELP = `น้องเตี้ยสั่งงานได้แบบนี้ครับ (พิมพ์หรือกดไมค์พูด):
 • กริด x 3 ช่วง ช่วงละ 4 เมตร y 2 ช่วง ช่วงละ 5 เมตร 2 ชั้น สูง 3 เมตร
 • สร้างเสา 20x20 ทุกชั้น · สร้างคาน 20x40 · สร้างพื้นสำเร็จรูป / พื้นหนา 12
 • ทำหลังคาปั้นหยา 30 องศา ชายคา 1 เมตร · ใส่ผนังอิฐรอบนอก
@@ -7038,7 +7038,7 @@ const TIA_HELP = `น้องเตี้ยสั่งงานได้แ�
 • ถาม: ไม่ผ่านกี่ตัว · ratio สูงสุดเท่าไหร่ · ใช้เหล็กกี่กิโล · คอนกรีตเท่าไหร่
 • สั่งต่อกันได้ด้วย "แล้ว" เช่น "สร้างเสา 20x20 แล้วสร้างคาน 20x40 แล้ววิเคราะห์"`;
 // ---------------------------------------------------------------- smart mode (Claude via artifact sample capability)
-const TIA_SCHEMA = `คุณคือ "น้องเตี้ย" ผู้ช่วยในโปรแกรมออกแบบโครงสร้าง KenCon Structure 3D (ปูนหล่อ เคนก็หล่อ) ตอบภาษาไทยสั้น ๆ สุภาพ ลงท้าย "ค่ะ"
+const TIA_SCHEMA = `คุณคือ "น้องเตี้ย" ผู้ช่วยในโปรแกรมออกแบบโครงสร้าง KenCon Structure 3D (ปูนหล่อ เคนก็หล่อ) ตอบภาษาไทยสั้น ๆ สุภาพ ลงท้าย "ครับ" — น้องเตี้ยเป็นผู้ชาย แทนตัวเองว่า "ผม" หรือ "น้องเตี้ย" ห้ามใช้ "ค่ะ/คะ/ดิฉัน"
 แปลงคำสั่งผู้ใช้เป็น JSON เท่านั้น: {"reply":"ข้อความตอบ","actions":[...]} ใช้ action เหล่านี้ (หน่วย ม., ซม., กก./ตร.ม.):
 {"a":"grid","x":[ช่วงแนวx...],"y":[ช่วงแนวy...],"n":จำนวนชั้น,"h":สูงชั้นละ,"f":ระดับหลังฐานราก(ลบ)}
 {"a":"columns","sec":"RC 20x20","levels":[ดัชนีระดับ]|null} {"a":"beams","sec":"RC 20x40","levels":null} {"a":"slabs","kind":"rc"|"pc","t":12,"ll":200,"levels":null}
@@ -7078,22 +7078,22 @@ async function tiaSmart(text) {
     const out = JSON.parse(m[0]); TIA.diag = ''; tiaDiag(); if (out && (out.actions || out.reply)) return out;
   } catch (e) {
     console.warn('tia smart', e); TIA.diag = 'โหมดฉลาดใช้ไม่ได้: ' + (e && (e.code || '') + ' ' + (e.message || '') || e); tiaDiag();
-    if (!TIA.aiErrShown) { TIA.aiErrShown = 1; tiaPush('ai', '⚠ ต่อ AI ไม่สำเร็จ (' + (e && (e.code || e.message) || 'error') + ') ตอนนี้ตอบด้วยระบบในเครื่องแทนนะคะ' + (e && e.code === 'not_granted' ? ' — กดอนุญาตให้หน้านี้ใช้ Claude ที่เมนู Permissions ของ artifact ก่อนค่ะ' : '')); }
+    if (!TIA.aiErrShown) { TIA.aiErrShown = 1; tiaPush('ai', '⚠ ต่อ AI ไม่สำเร็จ (' + (e && (e.code || e.message) || 'error') + ') ตอนนี้ตอบด้วยระบบในเครื่องแทนนะครับ' + (e && e.code === 'not_granted' ? ' — กดอนุญาตให้หน้านี้ใช้ Claude ที่เมนู Permissions ของ artifact ก่อนครับ' : '')); }
   }
   return null;
 }
 // ---------------------------------------------------------------- conversation
 async function tiaSend(text) {
   text = String(text || '').trim(); if (!text) return; if (TIA.busy || TIA.running) { (TIA.q = TIA.q || []).push(text); return; } tiaPush('me', text);
-  const rd = document.getElementById('dlg'); if (rd && rd.open && /^(ยืนยัน|ตกลง|สร้างเลย|ใช่|ok)/i.test(text) && rd.querySelector('button[value=ok]')) { rd.returnValue = 'ok'; rd.close('ok'); tiaReply('สร้างให้แล้วค่ะ'); return; }
-  if (TIA.pending) { const p = TIA.pending; if (/^(ไม่|ยกเลิก|อย่า|cancel)/i.test(text) ? false : /^(ใช่|ตกลง|ยืนยัน|โอเค|ok|เอาเลย|เอา|ได้|จัดไป|ทำเลย|ถูกต้อง|yes|confirm)/i.test(text)) { TIA.pending = null; return tiaRun(p.acts, true); } if (/^(ไม่|ยกเลิก|ไม่เอา|อย่า|cancel)/i.test(text)) { TIA.pending = null; return tiaReply('ยกเลิกแล้วค่ะ ไม่ได้เปลี่ยนอะไรนะคะ'); } TIA.pending = null; }
+  const rd = document.getElementById('dlg'); if (rd && rd.open && /^(ยืนยัน|ตกลง|สร้างเลย|ใช่|ok)/i.test(text) && rd.querySelector('button[value=ok]')) { rd.returnValue = 'ok'; rd.close('ok'); tiaReply('สร้างให้แล้วครับ'); return; }
+  if (TIA.pending) { const p = TIA.pending; if (/^(ไม่|ยกเลิก|อย่า|cancel)/i.test(text) ? false : /^(ใช่|ตกลง|ยืนยัน|โอเค|ok|เอาเลย|เอา|ได้|จัดไป|ทำเลย|ถูกต้อง|yes|confirm)/i.test(text)) { TIA.pending = null; return tiaRun(p.acts, true); } if (/^(ไม่|ยกเลิก|ไม่เอา|อย่า|cancel)/i.test(text)) { TIA.pending = null; return tiaReply('ยกเลิกแล้วครับ ไม่ได้เปลี่ยนอะไรนะครับ'); } TIA.pending = null; }
   TIA.you = text; TIA.busy = true; tiaState('think');
   let acts = tiaParse(text), reply0 = '';
   if (TIA.smart && tiaHasAI()) { const r = await tiaSmart(text); if (r) { acts = Array.isArray(r.actions) ? r.actions.filter(a => a && a.a) : acts; reply0 = r.reply || ''; } }
   TIA.busy = false;
-  if (!acts.length) { setTimeout(() => { if (TIA.q && TIA.q.length && !TIA.running) tiaSend(TIA.q.shift()); }, 50); tiaReply(reply0 || (TIA.cap.sample ? 'ขอโทษค่ะ น้องเตี้ยยังไม่เข้าใจ ลองพูดใหม่อีกครั้งได้ไหมคะ' : 'ขอโทษค่ะ ประโยคนี้น้องเตี้ยยังไม่เข้าใจ ตอนนี้ยังไม่ได้ต่อ AI เลยคุยได้เฉพาะคำสั่งที่เตรียมไว้ กดปุ่ม 🔑 ใส่ API key เพื่อคุยได้ทุกเรื่อง หรือลองพูดว่า "ทำอะไรได้บ้าง" ค่ะ')); return; }
+  if (!acts.length) { setTimeout(() => { if (TIA.q && TIA.q.length && !TIA.running) tiaSend(TIA.q.shift()); }, 50); tiaReply(reply0 || (TIA.cap.sample ? 'ขอโทษครับ น้องเตี้ยยังไม่เข้าใจ ลองพูดใหม่อีกครั้งได้ไหมครับ' : 'ขอโทษครับ ประโยคนี้น้องเตี้ยยังไม่เข้าใจ ตอนนี้ยังไม่ได้ต่อ AI เลยคุยได้เฉพาะคำสั่งที่เตรียมไว้ กดปุ่ม 🔑 ใส่ API key เพื่อคุยได้ทุกเรื่อง หรือลองพูดว่า "ทำอะไรได้บ้าง" ครับ')); return; }
   const chat = acts.length === 1 && (acts[0].a === 'say' || acts[0].a === 'hello' || acts[0].a === 'help' || acts[0].a === 'ask');
-  if (!chat) TIA.echo = `รับทราบค่ะ “${text.length > 70 ? text.slice(0, 70) + '…' : text}”`;
+  if (!chat) TIA.echo = `รับทราบครับ “${text.length > 70 ? text.slice(0, 70) + '…' : text}”`;
   tiaRun(acts, false, reply0);
 }
 const TIA_LBL = { grid: 'สร้างกริดและระดับชั้น', columns: 'วางเสา', beams: 'วางคาน', section: 'เปลี่ยนขนาดหน้าตัด', slabs: 'สร้างพื้น', roof: 'เตรียมหลังคา', stair: 'สร้างบันได', wall: 'ใส่น้ำหนักผนัง',
@@ -7109,23 +7109,23 @@ function tiaAdvice(acts) {
       if (!nC) tips.push('ขั้นต่อไปวางเสา เช่น "สร้างเสา 20x20 ทุกชั้น"'); else if (!nB) tips.push('ขั้นต่อไปวางคาน เช่น "สร้างคาน 20x40 ทุกชั้น"');
       else if (!M.slabs.length) tips.push('ยังไม่มีพื้น น้ำหนักลงคานจะยังไม่ครบ แนะนำ "สร้างพื้นทุกชั้น"');
       else if (!M.roofs.length) tips.push('ถ้าจะใส่หลังคา สั่ง "ทำหลังคาปั้นหยา 30 องศา" ได้เลย หรือสั่ง "วิเคราะห์" ได้ทันที');
-      else tips.push('โมเดลพร้อมแล้ว สั่ง "วิเคราะห์" ได้เลยค่ะ');
+      else tips.push('โมเดลพร้อมแล้ว สั่ง "วิเคราะห์" ได้เลยครับ');
       const small = M.members.filter(e => e.kind === 'C' && /RC 1[0-5]x/.test(e.sec)).length; if (small) tips.push(`มีเสาขนาดเล็ก (≤15 ซม.) ${small} ต้น ควรตรวจความชะลูดและระยะหุ้มให้ดี`);
     }
     if (A && DES && acts.some(a => /^(run|design|autofix|optimize|ask)$/.test(a.a))) {
       const ids = Object.keys(DES.mem), rc = ids.filter(id => /คสล/.test(DES.mem[id].type)), f = countFails();
       if (f) { const w = ids.filter(id => !DES.mem[id].ok).sort((a, b) => DES.mem[b].ratio - DES.mem[a].ratio)[0]; tips.push(`ยังไม่ผ่าน ${f} รายการ หนักสุด ${w} ${DES.mem[w].mark || ''} ratio ${DES.mem[w].ratio.toFixed(2)} — สั่ง "แก้ให้ผ่าน" ได้เลย`); }
-      const low = rc.filter(id => DES.mem[id].ratio < 0.35).length; if (rc.length && low / rc.length > 0.5 && !has('optimize')) tips.push(`หน้าตัด คสล. ${Math.round(low / rc.length * 100)}% ใช้กำลังไม่ถึง 35% ลองสั่ง "ลดหน้าตัด" เพื่อประหยัดค่ะ`);
+      const low = rc.filter(id => DES.mem[id].ratio < 0.35).length; if (rc.length && low / rc.length > 0.5 && !has('optimize')) tips.push(`หน้าตัด คสล. ${Math.round(low / rc.length * 100)}% ใช้กำลังไม่ถึง 35% ลองสั่ง "ลดหน้าตัด" เพื่อประหยัดครับ`);
       let D = []; try { D = KS.drifts(A) || []; } catch (e) { } if (D.length) { const w = D.reduce((a, b) => b.r > a.r ? b : a); if (w.r > 1 / 500) tips.push(`การโยกตัวจาก${/W/.test(w.c) ? 'แรงลม' : 'แผ่นดินไหว'} Δ/h = 1/${Math.round(1 / w.r)} เกิน h/500 ควรขยายเสาหรือเพิ่มคานยึด`); }
       const F = Object.values(DES.found || {}); if (F.some(x => !x.ok)) tips.push('มีฐานรากไม่ผ่าน ตรวจค่า qa หรือเปลี่ยนเป็นฐานรากเสาเข็ม');
       if (M.seis && M.seis.duct === 0) tips.push('ยังไม่ได้เปิดรายละเอียดปลอกถี่ต้านแผ่นดินไหว แนะนำเปิดสำหรับพื้นที่เสี่ยงภัย');
-      if (!f && !tips.length) tips.push('ผลผ่านทั้งหมด ขั้นต่อไปลอง "วิเคราะห์การพังทลาย" หรือ "ออกรายการคำนวณ" ได้เลยค่ะ');
+      if (!f && !tips.length) tips.push('ผลผ่านทั้งหมด ขั้นต่อไปลอง "วิเคราะห์การพังทลาย" หรือ "ออกรายการคำนวณ" ได้เลยครับ');
     }
   } catch (e) { }
   return tips.slice(0, 3);
 }
 function tiaRun(acts, confirmed, reply0) {
-  if (!confirmed) { const msg = acts.map(tiaNeedConfirm).filter(Boolean); if (msg.length) { TIA.pending = { acts }; const e0 = TIA.echo ? TIA.echo + '\n' : ''; TIA.echo = ''; tiaReply(`${e0}${msg.join(' · ')} — ยืนยันไหมคะ?`, true); return; } }
+  if (!confirmed) { const msg = acts.map(tiaNeedConfirm).filter(Boolean); if (msg.length) { TIA.pending = { acts }; const e0 = TIA.echo ? TIA.echo + '\n' : ''; TIA.echo = ''; tiaReply(`${e0}${msg.join(' · ')} — ยืนยันไหมครับ?`, true); return; } }
   const out = [], quiet = acts.length === 1 && /^(say|hello|help|ask|undo|redo|view|colorBy)$/.test(acts[0].a);
   tiaState('think'); const echo = TIA.echo; TIA.echo = ''; TIA.running = true;
   const fin = () => { TIA.running = false; if (TIA.q && TIA.q.length) { const nx = TIA.q.shift(); setTimeout(() => tiaSend(nx), 50); } };
@@ -7134,7 +7134,7 @@ function tiaRun(acts, confirmed, reply0) {
     if (i >= acts.length) {
       const tips = quiet ? [] : tiaAdvice(acts), res = out.filter(Boolean);
       const rep = (!quiet && acts.length > 1 ? '📋 สรุป: ' : '') + res.join('\n') + (tips.length ? '\n💡 ข้อเสนอแนะ:\n' + tips.map(t => '• ' + t).join('\n') : '');
-      const speak = [echo || '', res.join(' '), tips.length ? 'ข้อเสนอแนะค่ะ ' + tips.join(' ') : ''].filter(Boolean).join(' ');
+      const speak = [echo || '', res.join(' '), tips.length ? 'ข้อเสนอแนะครับ ' + tips.join(' ') : ''].filter(Boolean).join(' ');
       if (!echo && reply0) tiaPush('ai', reply0);
       fin(); if (rep.trim()) { tiaPush('ai', rep.trim()); tiaSay(speak); } else if (echo || reply0) tiaSay([echo, reply0].filter(Boolean).join(' ')); else tiaState(TIA.voice ? 'listen' : 'idle');
       return;
@@ -7158,13 +7158,14 @@ function tiaSay(text) {
   const done = () => { TIA.you = ''; tiaState(TIA.voice ? 'listen' : 'idle'); if (TIA.voice) setTimeout(tiaListen, 300); };
   if (!TIA.speak || !TIA.voice && !TIA.speakAlways) { done(); return; }
   tiaState('speak'); tiaStopListen(true);
-  const go = () => { if (TIA.cap.tts) { TIA.cap.tts.speak(t, { language: 'th' }).then(done, () => browserSay(t, done)); return; } browserSay(t, done); };
+  const go = () => { if (TIA.cap.tts && !tiaMaleVoice()) { TIA.cap.tts.speak(t, { language: 'th' }).then(done, () => browserSay(t, done)); return; } browserSay(t, done); };
   if (TIA.cap.dictation && TIA.dState === 'listening') { TIA.cap.dictation.stop().then(go, go); return; }
   go(); }
+function tiaMaleVoice() { try { const vs = speechSynthesis.getVoices().filter(x => /^th/i.test(x.lang)); return vs.find(x => /niwat/i.test(x.name)) || vs.find(x => /pattara/i.test(x.name)) || vs.find(x => /\bmale\b|ชาย/i.test(x.name) && !/female/i.test(x.name)) || null; } catch (e) { return null; } }
 function browserSay(t, done) {
   let fin = false; const end = () => { if (fin) return; fin = true; clearTimeout(TIA.sayT); clearInterval(TIA.sayK); done(); };
   try { if (!('speechSynthesis' in window)) { TIA.diag = 'อุปกรณ์นี้ไม่มีระบบอ่านออกเสียง'; tiaDiag(); end(); return; }
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'th-TH'; const vs = speechSynthesis.getVoices(), vv = vs.find(x => /^th/i.test(x.lang)); if (vv) u.voice = vv; else if (vs.length) { TIA.diag = 'ไม่พบเสียงภาษาไทยในเครื่อง (ติดตั้งได้ที่ ตั้งค่า › การอ่านออกเสียง)'; tiaDiag(); }
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'th-TH'; const vs = speechSynthesis.getVoices(), mv = tiaMaleVoice(), vv = mv || vs.find(x => /^th/i.test(x.lang)); if (vv) u.voice = vv; u.pitch = mv ? 1.0 : 0.6; if (!mv && vv && !TIA.maleWarn) { TIA.maleWarn = 1; TIA.diag = 'เครื่องนี้ไม่มีเสียงไทยผู้ชาย — ใช้เสียงที่มีแบบทุ้มแทน (เสียงผู้ชายจริง: เปิดใน Microsoft Edge = Niwat หรือติดตั้งเสียงไทย Pattara ใน Windows)'; tiaDiag(); } else if (vs.length) { TIA.diag = 'ไม่พบเสียงภาษาไทยในเครื่อง (ติดตั้งได้ที่ ตั้งค่า › การอ่านออกเสียง)'; tiaDiag(); }
     u.rate = 1.0; u.onend = end; u.onerror = ev => { TIA.diag = 'อ่านออกเสียงไม่ได้: ' + (ev.error || ''); tiaDiag(); end(); };
     setTimeout(() => { try { speechSynthesis.speak(u); speechSynthesis.resume(); } catch (e) { end(); } }, 60);
     TIA.sayK = setInterval(() => { try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { } }, 4000);   // Chrome: กันเสียงค้างกลางประโยค
@@ -7184,24 +7185,24 @@ function tiaListen() {
     if (!TIA.dHook) { TIA.dHook = 1; d.onPartial(({ text }) => { TIA.partial = text; TIA.you = text; tiaRenderVoice(); }); d.onFinal(({ text }) => { TIA.partial = ''; if (String(text).trim()) tiaSend(text); });
       d.onState(({ state }) => { TIA.dState = state; if (state === 'idle' && TIA.voice) { TIA.partial = ''; tiaRenderVoice(); } }); }
     if (TIA.dState === 'listening') return; TIA.needTap = false;
-    d.start().catch(e => { if (e && e.code === 'not_granted') { tiaPush('ai', 'ไม่ได้รับอนุญาตให้ใช้ไมโครโฟนค่ะ พิมพ์แทนได้นะคะ'); tiaVoice(false); } else { TIA.needTap = true; TIA.partial = '👆 แตะวงกลมเพื่อพูดต่อ'; tiaRenderVoice(); } }); return; }
-  if (!SR) { tiaPush('ai', 'เบราว์เซอร์นี้ไม่รองรับการพูดสั่งงานค่ะ ใช้ Chrome หรือ Edge หรือพิมพ์แทนได้'); tiaVoice(false); return; }
+    d.start().catch(e => { if (e && e.code === 'not_granted') { tiaPush('ai', 'ไม่ได้รับอนุญาตให้ใช้ไมโครโฟนครับ พิมพ์แทนได้นะครับ'); tiaVoice(false); } else { TIA.needTap = true; TIA.partial = '👆 แตะวงกลมเพื่อพูดต่อ'; tiaRenderVoice(); } }); return; }
+  if (!SR) { tiaPush('ai', 'เบราว์เซอร์นี้ไม่รองรับการพูดสั่งงานครับ ใช้ Chrome หรือ Edge หรือพิมพ์แทนได้'); tiaVoice(false); return; }
   try { const r = new SR(); r.lang = 'th-TH'; r.interimResults = true; r.continuous = false; TIA.rec = r; let fin = '';
     r.onresult = ev => { let p = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { if (ev.results[i].isFinal) fin += ev.results[i][0].transcript; else p += ev.results[i][0].transcript; } TIA.partial = p || fin; TIA.you = fin + p; tiaRenderVoice(); };
     r.onend = () => { TIA.rec = null; TIA.partial = ''; if (fin.trim()) tiaSend(fin); else if (TIA.voice && TIA.st === 'listen') setTimeout(tiaListen, 300); };
-    r.onerror = ev => { TIA.diag = 'ไมค์: ' + ev.error; tiaDiag(); if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { tiaPush('ai', 'ไม่ได้รับอนุญาตให้ใช้ไมโครโฟนค่ะ'); tiaVoice(false); } };
+    r.onerror = ev => { TIA.diag = 'ไมค์: ' + ev.error; tiaDiag(); if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { tiaPush('ai', 'ไม่ได้รับอนุญาตให้ใช้ไมโครโฟนครับ'); tiaVoice(false); } };
     r.start(); } catch (e) { }
 }
 function tiaStopListen(force) { try { if (TIA.rec) TIA.rec.abort(); } catch (e) { } TIA.rec = null; if (force) try { if (TIA.cap.dictation) TIA.cap.dictation.stop(); } catch (e) { } }
-function tiaVoice(on) { TIA.voice = on; if (on) { tiaRender(); tiaGalaxy(); const h = new Date().getHours(), g = `สวัสดี${h < 12 ? 'ตอนเช้า' : h < 17 ? 'ตอนบ่าย' : 'ตอนค่ำ'}ค่ะ น้องเตี้ยพร้อมช่วยแล้ว สั่งงานได้เลยค่ะ`; TIA.you = ''; tiaReply(g); return; }
+function tiaVoice(on) { TIA.voice = on; if (on) { tiaRender(); tiaGalaxy(); const h = new Date().getHours(), g = `สวัสดี${h < 12 ? 'ตอนเช้า' : h < 17 ? 'ตอนบ่าย' : 'ตอนค่ำ'}ครับ น้องเตี้ยพร้อมช่วยแล้ว สั่งงานได้เลยครับ`; TIA.you = ''; tiaReply(g); return; }
   if (!on) { tiaStopListen(true); try { speechSynthesis.cancel(); } catch (e) { } try { TIA.cap.tts && TIA.cap.tts.stop(); } catch (e) { } tiaState('idle'); } tiaRender(); if (on) { tiaGalaxy(); tiaListen(); } }
 function tiaState(s) { TIA.st = s; tiaRenderVoice(); }
 // ---------------------------------------------------------------- progressive collapse (ถอดเสาทีละต้น)
 function progCollapse() {
-  if (!M.members.length) { tiaReply('ยังไม่มีโมเดลค่ะ'); return; }
+  if (!M.members.length) { tiaReply('ยังไม่มีโมเดลครับ'); return; }
   const Z = M.grid.z.map(l => l.z), cols = M.members.filter(e => e.kind === 'C' && Math.abs(Math.min(e.a[2], e.b[2]) - Z[1]) < 1e-6);
   const list = cols.length ? cols : M.members.filter(e => e.kind === 'C' && Math.abs(Math.min(e.a[2], e.b[2]) - Z[0]) < 1e-6);
-  if (!list.length) { tiaReply('ไม่พบเสาชั้นล่างค่ะ'); return; }
+  if (!list.length) { tiaReply('ไม่พบเสาชั้นล่างครับ'); return; }
   tiaPush('ai', `เริ่มวิเคราะห์การพังทลายต่อเนื่อง: ถอดเสาชั้นล่างทีละต้น ${list.length} กรณี…`); tiaState('think');
   const base = JSON.stringify(M), res = []; let i = 0;
   const one = () => {
@@ -7239,7 +7240,7 @@ function tiaInit() {
   if (!document.getElementById('tiacss')) { const st = document.createElement('style'); st.id = 'tiacss'; st.textContent = TIA_CSS; document.head.appendChild(st); }
   const top = document.getElementById('top'); if (top && !document.getElementById('tiaBtn')) { const b = document.createElement('button'); b.id = 'tiaBtn'; b.type = 'button'; b.innerHTML = '<span class="face"><img src="' + TIA_AV + '" alt=""></span>น้องเตี้ย'; b.title = 'AI ผู้ช่วยสั่งงานด้วยภาษาไทย'; b.onclick = () => tiaToggle(); const run = top.querySelector('.run'); top.insertBefore(b, run); }
   try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => tiaDiag(); } catch (e) { }
-  if (!TIA.log.length) TIA.log.push({ who: 'ai', text: 'สวัสดีค่ะ น้องเตี้ยเป็นผู้ช่วยของ KenCon Structure 3D สั่งงานเป็นภาษาไทยได้เลย พิมพ์หรือกด 🎤 เพื่อพูด เช่น "กริด x 2 ช่วง ช่วงละ 4 เมตร y 3 ช่วง ช่วงละ 4 เมตร 2 ชั้น สูง 3 เมตร"' });
+  if (!TIA.log.length) TIA.log.push({ who: 'ai', text: 'สวัสดีครับ น้องเตี้ยเป็นผู้ช่วยของ KenCon Structure 3D สั่งงานเป็นภาษาไทยได้เลย พิมพ์หรือกด 🎤 เพื่อพูด เช่น "กริด x 2 ช่วง ช่วงละ 4 เมตร y 3 ช่วง ช่วงละ 4 เมตร 2 ชั้น สูง 3 เมตร"' });
 }
 function tiaToggle(on) { TIA.open = on == null ? !TIA.open : on; tiaRender(); if (TIA.open) setTimeout(() => { const i = document.querySelector('#tia input'); i && i.focus(); }, 50); }
 function tiaRender() {
@@ -7259,9 +7260,9 @@ function tiaRender() {
   const lg = el.querySelector('#tiaLog'); if (lg) lg.scrollTop = lg.scrollHeight;
   el.querySelector('#tiaX').onclick = () => { tiaVoice(false); tiaToggle(false); };
   el.querySelector('#tiaRs').onclick = () => { TIA.log = []; TIA.pending = null; tiaInit(); tiaRender(); };
-  el.querySelector('#tiaTs').onclick = () => { TIA.diag = ''; const go = () => { if (TIA.cap.tts) TIA.cap.tts.speak('สวัสดีค่ะ น้องเตี้ยพูดได้แล้วค่ะ', { language: 'th' }).catch(e => { TIA.diag = 'เสียง Claude: ' + (e.code || e.message); tiaDiag(); browserSay('สวัสดีค่ะ น้องเตี้ยพูดได้แล้วค่ะ', () => { }); }); else browserSay('สวัสดีค่ะ น้องเตี้ยพูดได้แล้วค่ะ', () => { }); }; go(); setTimeout(tiaDiag, 800); };
+  el.querySelector('#tiaTs').onclick = () => { TIA.diag = ''; const go = () => { if (TIA.cap.tts) TIA.cap.tts.speak('สวัสดีครับ น้องเตี้ยพูดได้แล้วครับ', { language: 'th' }).catch(e => { TIA.diag = 'เสียง Claude: ' + (e.code || e.message); tiaDiag(); browserSay('สวัสดีครับ น้องเตี้ยพูดได้แล้วครับ', () => { }); }); else browserSay('สวัสดีครับ น้องเตี้ยพูดได้แล้วครับ', () => { }); }; go(); setTimeout(tiaDiag, 800); };
   if (el.querySelector('#tiaKy')) el.querySelector('#tiaKy').onclick = () => { TIA.keyOpen = !TIA.keyOpen; tiaRender(); };
-  if (el.querySelector('#tiaKs')) el.querySelector('#tiaKs').onclick = () => { const v = el.querySelector('#tiaKi').value.trim(); try { localStorage.setItem('kencon_ai_key', v); } catch (e) { } TIA.keyOpen = false; TIA.smart = !!v; TIA.aiErrShown = 0; tiaRender(); tiaReply(v ? 'ต่อ AI แล้วค่ะ ตอนนี้คุยได้ทุกเรื่องแล้วนะคะ ลองถามอะไรก็ได้เลยค่ะ' : 'ยังไม่ได้ใส่ key ค่ะ'); };
+  if (el.querySelector('#tiaKs')) el.querySelector('#tiaKs').onclick = () => { const v = el.querySelector('#tiaKi').value.trim(); try { localStorage.setItem('kencon_ai_key', v); } catch (e) { } TIA.keyOpen = false; TIA.smart = !!v; TIA.aiErrShown = 0; tiaRender(); tiaReply(v ? 'ต่อ AI แล้วครับ ตอนนี้คุยได้ทุกเรื่องแล้วนะครับ ลองถามอะไรก็ได้เลยครับ' : 'ยังไม่ได้ใส่ key ครับ'); };
   if (el.querySelector('#tiaKc')) el.querySelector('#tiaKc').onclick = () => { try { localStorage.removeItem('kencon_ai_key'); } catch (e) { } TIA.keyOpen = false; TIA.smart = false; tiaRender(); };
   el.querySelector('#tiaSp').onclick = () => { TIA.speakAlways = !TIA.speakAlways; tiaRender(); };
   if (el.querySelector('#tiaSm')) el.querySelector('#tiaSm').onclick = () => { TIA.smart = !TIA.smart; tiaRender(); };
@@ -7279,7 +7280,7 @@ function tiaRender() {
 }
 function tiaRenderVoice() {
   const vs = document.getElementById('tiaVs'), vl = document.getElementById('tiaVl'), vy = document.getElementById('tiaVy'); if (!vs) return;
-  vs.textContent = { listen: '🎤 กำลังฟัง… พูดได้เลยค่ะ', think: '⏳ กำลังคิดและทำงาน…', speak: '🔊 น้องเตี้ยกำลังพูด…', idle: 'พร้อม' }[TIA.st] || '';
+  vs.textContent = { listen: '🎤 กำลังฟัง… พูดได้เลยครับ', think: '⏳ กำลังคิดและทำงาน…', speak: '🔊 น้องเตี้ยกำลังพูด…', idle: 'พร้อม' }[TIA.st] || '';
   if (vy) vy.textContent = TIA.you && TIA.st === 'listen' ? `🎤 “${TIA.you}”` : (TIA.needTap ? '👆 แตะวงกลมเพื่อพูด' : '');
   if (vl) { const L = TIA.log.slice(-40); vl.innerHTML = L.map(m => `<div class="vm ${m.who}">${m.who === 'me' ? '<b>คุณ:</b> ' : m.who === 'ai' ? '<b>น้องเตี้ย:</b> ' : ''}${esc(m.text)}${m.ask && m === TIA.log[TIA.log.length - 1] && TIA.pending ? '<div class="yn"><button class="btn sm pri" data-yn="ใช่">ยืนยัน</button><button class="btn sm" data-yn="ไม่">ยกเลิก</button></div>' : ''}</div>`).join('');
     vl.querySelectorAll('[data-yn]').forEach(b => b.onclick = () => tiaSend(b.dataset.yn)); vl.scrollTop = vl.scrollHeight; }
@@ -7318,14 +7319,14 @@ function drPick() { let inp = document.getElementById('drFile'); if (!inp) { inp
   inp.onchange = () => { const fs = [...inp.files]; inp.value = ''; if (fs.length) drFiles(fs); }; inp.click(); }
 async function drFiles(files) {
   files = [...files].filter(f => DR_IMG.test(f.name) || DR_PDF.test(f.name) || DR_DXF.test(f.name));
-  if (!files.length) { tiaReply('น้องเตี้ยอ่านได้เฉพาะไฟล์ PDF, รูป (PNG/JPG/WEBP) และ DXF ค่ะ'); return; }
-  if (TIA.busy || TIA.running) { tiaReply('รอคำสั่งก่อนหน้าเสร็จก่อนนะคะ'); return; }
+  if (!files.length) { tiaReply('น้องเตี้ยอ่านได้เฉพาะไฟล์ PDF, รูป (PNG/JPG/WEBP) และ DXF ครับ'); return; }
+  if (TIA.busy || TIA.running) { tiaReply('รอคำสั่งก่อนหน้าเสร็จก่อนนะครับ'); return; }
   tiaPush('me', '📎 ' + files.map(f => f.name).join(', '));
   const dxf = files.filter(f => DR_DXF.test(f.name)), ai = files.filter(f => !DR_DXF.test(f.name));
   try {
-    if (dxf.length) { if (ai.length) tiaReply('มีทั้ง DXF และ PDF/รูป — น้องเตี้ยใช้ DXF ก่อนนะคะ (แม่นกว่า ไม่เสียค่า API)'); return await drDXF(dxf); }
+    if (dxf.length) { if (ai.length) tiaReply('มีทั้ง DXF และ PDF/รูป — น้องเตี้ยใช้ DXF ก่อนนะครับ (แม่นกว่า ไม่เสียค่า API)'); return await drDXF(dxf); }
     return await drAI(ai);
-  } catch (e) { console.error(e); TIA.busy = false; tiaRender(); tiaReply('อ่านแบบไม่สำเร็จค่ะ: ' + (e && (e.message || e.code) || e)); }
+  } catch (e) { console.error(e); TIA.busy = false; tiaRender(); tiaReply('อ่านแบบไม่สำเร็จครับ: ' + (e && (e.message || e.code) || e)); }
 }
 const drB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(f); });
 
@@ -7358,14 +7359,14 @@ Rules:
 - Write notes in Thai, short.`;
 async function drAI(files) {
   const key = tiaKey(), S = TIA.cap.sample;
-  if (!key && !S) { tiaReply('การอ่านแบบจาก PDF/รูป ต้องต่อ AI ก่อนค่ะ — กดปุ่ม 🔑 ใส่ Anthropic API key (เสียค่าใช้ API ตามจริง) · ถ้ามีไฟล์ DXF จาก CAD ส่ง DXF มาแทนได้เลย ไม่ต้องใช้ AI ค่ะ'); return; }
+  if (!key && !S) { tiaReply('การอ่านแบบจาก PDF/รูป ต้องต่อ AI ก่อนครับ — กดปุ่ม 🔑 ใส่ Anthropic API key (เสียค่าใช้ API ตามจริง) · ถ้ามีไฟล์ DXF จาก CAD ส่ง DXF มาแทนได้เลย ไม่ต้องใช้ AI ครับ'); return; }
   TIA.busy = true; tiaRender(); const t0 = Date.now(); const tick = setInterval(() => { TIA.diag = `กำลังอ่านแบบ ${files.length} ไฟล์ด้วย AI … ${Math.round((Date.now() - t0) / 1000)} วินาที (แบบหลายแผ่นอาจใช้ 1–3 นาที)`; tiaDiag(); }, 1000);
-  tiaReply(`รับแบบแล้วค่ะ กำลังให้ AI อ่านแบบโครงสร้าง ${files.length} ไฟล์ อาจใช้เวลา 1–3 นาทีนะคะ`);
+  tiaReply(`รับแบบแล้วครับ กำลังให้ AI อ่านแบบโครงสร้าง ${files.length} ไฟล์ อาจใช้เวลา 1–3 นาทีนะครับ`);
   let raw = '';
   try {
     if (key) {
       const content = [];
-      const tot = files.reduce((a, f) => a + f.size, 0); if (tot * 1.37 > 30e6) throw new Error(`ไฟล์รวม ${(tot / 1e6).toFixed(1)} MB ใหญ่เกินที่ AI รับได้ (≈ 22 MB) — ส่งเฉพาะแผ่นแบบโครงสร้าง หรือแยกเป็นหลายไฟล์ค่ะ`);
+      const tot = files.reduce((a, f) => a + f.size, 0); if (tot * 1.37 > 30e6) throw new Error(`ไฟล์รวม ${(tot / 1e6).toFixed(1)} MB ใหญ่เกินที่ AI รับได้ (≈ 22 MB) — ส่งเฉพาะแผ่นแบบโครงสร้าง หรือแยกเป็นหลายไฟล์ครับ`);
       for (const f of files) { const d = await drB64(f); if (DR_PDF.test(f.name)) content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: d } }); else content.push({ type: 'image', source: { type: 'base64', media_type: f.type || 'image/png', data: d } }); }
       content.push({ type: 'text', text: DR_PROMPT });
       const res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
@@ -7373,8 +7374,8 @@ async function drAI(files) {
       if (!res.ok) { let m = res.status + ''; try { const j = await res.json(); m += ' ' + (j.error && j.error.message || ''); } catch (e) { } throw new Error('AI ตอบกลับผิดพลาด ' + m); }
       const j = await res.json(); raw = (j.content || []).map(c => c.text || '').join(''); if (j.stop_reason === 'max_tokens') TIA.drTrunc = true;
     } else {
-      if (files.some(f => DR_PDF.test(f.name))) throw new Error('ในหน้านี้ส่ง PDF ให้ AI ไม่ได้ — ส่งเป็นรูป (PNG/JPG) ทีละแผ่น หรือใส่ API key ค่ะ');
-      const lim = S.limits ? await S.limits() : null; if (!lim || !lim.images) throw new Error('ในหน้านี้ AI รับรูปไม่ได้ — ใส่ API key ในไฟล์ HTML แทนค่ะ');
+      if (files.some(f => DR_PDF.test(f.name))) throw new Error('ในหน้านี้ส่ง PDF ให้ AI ไม่ได้ — ส่งเป็นรูป (PNG/JPG) ทีละแผ่น หรือใส่ API key ครับ');
+      const lim = S.limits ? await S.limits() : null; if (!lim || !lim.images) throw new Error('ในหน้านี้ AI รับรูปไม่ได้ — ใส่ API key ในไฟล์ HTML แทนครับ');
       const r = await S(DR_PROMPT, { images: files, modelTier: 'complex', cache: false }); raw = r && r.text || '';
     }
   } finally { clearInterval(tick); TIA.busy = false; TIA.diag = ''; tiaDiag(); tiaRender(); }
@@ -7467,10 +7468,10 @@ function drApply(J, src) {
   snapshot(); try { kcNewGen(); } catch (e) { } M = R.m; sel = { t: null, ids: [] }; try { renderViewbar(); } catch (e) { } try { $('#pname').textContent = 'Project: ' + M.name; } catch (e) { } changed();
   let run = ''; try { runFEM(); run = DES ? (countFails() ? `Run แล้ว: ยังไม่ผ่าน ${countFails()} รายการ (กด "แก้ให้ผ่าน" ได้)` : 'Run แล้ว: ผ่านทุกรายการ') : 'Run ไม่สำเร็จ — โมเดลอาจยังไม่เสถียร ตรวจเสา/คานที่ลอย'; } catch (e) { run = 'Run ไม่สำเร็จ: ' + e.message; }
   try { V.view = '3d'; renderRibbon(); draw(); } catch (e) { }
-  const n = R.n, lines = [`สร้างโมเดลจากแบบแล้วค่ะ (${src})`, `• ระดับ ${n.lv} ระดับ · เสา ${n.col} ต้น · คาน ${n.beam} ช่วง · พื้น ${n.slab} แผ่น · บันได ${n.stair} · หลังคา ${n.roof}`, '• ' + run];
+  const n = R.n, lines = [`สร้างโมเดลจากแบบแล้วครับ (${src})`, `• ระดับ ${n.lv} ระดับ · เสา ${n.col} ต้น · คาน ${n.beam} ช่วง · พื้น ${n.slab} แผ่น · บันได ${n.stair} · หลังคา ${n.roof}`, '• ' + run];
   if (R.fix.length) lines.push('สิ่งที่โปรแกรมจัดให้: ' + R.fix.slice(0, 8).join(' · ') + (R.fix.length > 8 ? ` · …อีก ${R.fix.length - 8}` : ''));
   if (R.notes.length) lines.push('⚠ ส่วนที่ควรตรวจ: ' + R.notes.slice(0, 10).join(' · ') + (R.notes.length > 10 ? ` · …อีก ${R.notes.length - 10}` : ''));
-  lines.push('ตรวจกับแบบแล้วแก้ส่วนที่ไม่ตรงได้เลยค่ะ ถ้าไม่ต้องการ กด Ctrl+Z เพื่อย้อนกลับเป็นโมเดลเดิม');
+  lines.push('ตรวจกับแบบแล้วแก้ส่วนที่ไม่ตรงได้เลยครับ ถ้าไม่ต้องการ กด Ctrl+Z เพื่อย้อนกลับเป็นโมเดลเดิม');
   tiaReply(lines.join('\n')); return R;
 }
 
@@ -7505,7 +7506,7 @@ function dxfClean(s) { return String(s || '').replace(/\\[A-Za-z][^;]*;/g, '').r
 async function drDXF(files) {
   TIA.busy = true; tiaRender(); let D;
   try { const txt = await files[0].text(); D = dxfParse(txt); } finally { TIA.busy = false; tiaRender(); }
-  if (files.length > 1) tiaReply('ใช้ไฟล์ DXF แรกค่ะ (' + files[0].name + ') — ถ้าแบบแต่ละชั้นแยกไฟล์ ให้รวมไว้ในไฟล์เดียว');
+  if (files.length > 1) tiaReply('ใช้ไฟล์ DXF แรกครับ (' + files[0].name + ') — ถ้าแบบแต่ละชั้นแยกไฟล์ ให้รวมไว้ในไฟล์เดียว');
   const J = dxfToJ(D); drApply(J, 'DXF ' + files[0].name);
 }
 function dxfToJ(D) {
@@ -7711,7 +7712,7 @@ function progCollapse() {
   pcPanel(); let i = 0;
   const one = () => {
     if (!PC.on) return;
-    if (i >= PC.list.length) { PC.list.sort((a, b) => b.r - a.r); pcPanel(); pcShow(0); if (typeof tiaPush === 'function' && TIA.open) { const bad = PC.list.filter(o => !o.ok).length; tiaReply(`วิเคราะห์การพังทลายต่อเนื่องเสร็จแล้วค่ะ ถอดเสา ${PC.list.length} กรณี ${bad ? `ไม่ผ่าน ${bad} กรณี กรณีวิกฤตคือเสา (${PC.list[0].x}, ${PC.list[0].y}) DCR ${PC.list[0].r >= 90 ? 'วิบัติ' : PC.list[0].r.toFixed(2)}` : 'โครงสร้างที่เหลือรับแรงได้ทุกกรณี'} ดูทีละกรณีได้ที่หน้าต่าง Progressive Collapse บนโมเดลค่ะ`); } return; }
+    if (i >= PC.list.length) { PC.list.sort((a, b) => b.r - a.r); pcPanel(); pcShow(0); if (typeof tiaPush === 'function' && TIA.open) { const bad = PC.list.filter(o => !o.ok).length; tiaReply(`วิเคราะห์การพังทลายต่อเนื่องเสร็จแล้วครับ ถอดเสา ${PC.list.length} กรณี ${bad ? `ไม่ผ่าน ${bad} กรณี กรณีวิกฤตคือเสา (${PC.list[0].x}, ${PC.list[0].y}) DCR ${PC.list[0].r >= 90 ? 'วิบัติ' : PC.list[0].r.toFixed(2)}` : 'โครงสร้างที่เหลือรับแรงได้ทุกกรณี'} ดูทีละกรณีได้ที่หน้าต่าง Progressive Collapse บนโมเดลครับ`); } return; }
     const o = PC.list[i++], m2 = gsaModel(o);
     try { const A2 = KS.analyze(m2), D2 = KS.designAll(A2); let r = 0, n = 0; const bad = []; for (const id in D2.mem) { const rr = dcrOf(D2.mem[id]); r = Math.max(r, rr); if (rr > GSA.dcr) { n++; bad.push([id, rr]); } } Object.assign(o, { r, n, ok: !n, bad: bad.sort((a, b) => b[1] - a[1]).map(b => b[0]), done: true }); }
     catch (e) { Object.assign(o, { r: 99, n: 1, ok: false, bad: [], done: true, err: e.message }); }
@@ -9817,14 +9818,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 378</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 379</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 378 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 379 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -10869,7 +10870,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 378;
+const KC_VER = 379;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
