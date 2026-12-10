@@ -1783,7 +1783,7 @@ function footEnvelope(A, D) {
   if (!Object.keys(ovAll).length) delete m.found.ov;
 }
 function footOv(m, n) { const o = m.found && m.found.ov && n ? m.found.ov[fkey(n.x, n.y)] : null; return o && Object.keys(o).some(k => k !== 'mesh' && o[k] && o[k] !== 'auto') ? o : null; }
-function designFooting(A, i) { const f = designFooting0(A, i); try { const cw = A.mem.find(e => e.kind === 'C' && e.sw && (e.na == i || e.nb == i)); if (cw && f) f.wallFoot = cw.sw; } catch (e) { } try { footMesh(A.m, f, A.nodes[i]); } catch (e) { } try { if (f && f.wallFoot) liftPitDesign(A, i, f); } catch (e) { console.error(e); } return f; }
+function designFooting(A, i) { const f = designFooting0(A, i); try { const R = A.R[i], env = t => { const o = [0, 0, -Infinity, 0, 0, 0]; for (const c of combos(A.m, t)) { const v = comb(c.f, cc => R[cc], 6); for (let j = 0; j < 6; j++) o[j] = j === 2 ? Math.max(o[j], v[j]) : Math.max(o[j], Math.abs(v[j])); } return o; }; if (f && R) f.R6 = { s: env('S'), u: env('U') }; } catch (e) { }   /* v400 */ try { const cw = A.mem.find(e => e.kind === 'C' && e.sw && (e.na == i || e.nb == i)); if (cw && f) f.wallFoot = cw.sw; } catch (e) { } try { footMesh(A.m, f, A.nodes[i]); } catch (e) { } try { if (f && f.wallFoot) liftPitDesign(A, i, f); } catch (e) { console.error(e); } return f; }
 // v332: ตะแกรงเหล็กฐานราก — หงาย (ตะแกรงล่าง ขางอขึ้น · ค่าเดิม) / คว่ำ (ตะแกรงบน ขางอลง) / หงาย+คว่ำ (สองชุดในฐานเดียว)
 //   ACI 318-19 §13.2.7.1 + §13.3: เหล็กรับโมเมนต์ต้องอยู่ผิวที่รับแรงดึง — ฐานแผ่/ฐานเข็ม แรงดันดินหรือแรงเข็มดันขึ้น → ผิวล่างรับดึงเสมอ ต้องมีตะแกรงล่าง
 //   ตะแกรงบนจำเป็นเมื่อผิวบนรับดึง (แรงถอน · เยื้องศูนย์เกินเคิร์น · ฐานร่วมช่วงระหว่างเสา = ออกแบบแล้วใน designCombined) · ฐานหนา ≥ 1.0 ม. แนะนำตะแกรงบนกันร้าว
@@ -1810,6 +1810,7 @@ function designFooting0(A, i) {
   const tieM = F.mTo === 'tie'; // โมเมนต์ที่โคนเสาถ่ายให้คานคอดิน → ฐานรากรับแรงตามแนวแกนอย่างเดียว
   const svc = combos(m, 'S').map(c => comb(c.f, cc => R[cc], 6)).map(v => tieM ? [v[0], v[1], v[2], 0, 0, v[5]] : v), ult = combos(m, 'U').map(c => comb(c.f, cc => R[cc], 6));
   if (col && col.sw) { const L0 = liftDef((m.swalls || []).find(q => q.id === col.sw)); if (L0) { for (const v of svc) v[2] += L0.Ps; for (const v of ult) v[2] += L0.Pu; } }   /* v368: แรงจากลิฟต์ลงฐาน/เข็ม */
+  svc.ult = ult.map(v => tieM ? [v[0], v[1], v[2], 0, 0, v[5]] : [...v]);   /* v400: ออกแบบฐานจากแรง Ultimate แยกทุกกรณี (P + M) แบบ ETABS/SAFE, MIDAS */
   const P = Math.max(...svc.map(v => v[2])), Pu = Math.max(...ult.map(v => v[2])), Mx = Math.max(...svc.map(v => Math.hypot(v[3], v[4])));
   const usePile = ov && ov.type && ov.type !== 'auto' ? ov.type === 'pile' : F.type === 'pile' || (F.type === 'auto' && P * 1.1 / (F.qa * 1000) > 6.25);
   const c = Math.max(cs[0], cs[1]);
@@ -1824,21 +1825,25 @@ function designFooting0(A, i) {
     const vS = svc.reduce((a, v) => qOf(Bx, By, v) > qOf(Bx, By, a) ? v : a), qmax = qmx(Bx, By), kmax = kmx(Bx, By), vE = svc.reduce((a, v) => kOf(Bx, By, v) > kOf(Bx, By, a) ? v : a);
     const emax = kmax * Math.min(Bx, By), qmin = (vE[2] + Wf(Bx, By)) / (Bx * By) * (1 - 6 * kmax);   // emax = เยื้องศูนย์เทียบเท่า (ตรวจกับ min(Bx,By)/6) · จัตุรัส: = ΣM/(P+W) เท่าเดิม
     const rt = Math.sqrt(F.fc), Bxc = Bx * 100, Byc = By * 100; let h = 25, d, ok = false, k = null;
-    const shear = hh => { h = hh; d = h - 7.5 - 1.2; const qu = Pu / (Bx * By * 1e4), b0 = 4 * (c + d), Vp = Pu - qu * (c + d) ** 2, beta = 1, as_ = 40;
+    const UC = (svc.ult && svc.ult.length ? svc.ult : [[0, 0, Pu, 0, 0, 0]]).filter(u => u[2] > 0);   /* v400 */
+    const strip = (Pq, Mq, L, W, a) => { if (!(Pq > 0) || a >= L / 2) return [0, 0]; const e = Math.min(Math.abs(Mq) / Pq, L / 2 - 1e-6), full = e <= L / 6 + 1e-9, Lp = 3 * (L / 2 - e), xs = L / 2 - Lp, q = x => full ? Pq / (L * W) * (1 + 12 * e * x / (L * L)) : (x < xs ? 0 : 2 * Pq / (W * Lp) * (x - xs) / Lp); const N = 48, dx = (L / 2 - a) / N; let V = 0, Mo = 0; for (let j = 0; j < N; j++) { const x = a + (j + 0.5) * dx, w = q(x) * W * dx; V += w; Mo += w * (x - a); } return [V, Mo]; };   // แถบยื่นจากหน้าตัด a (ม.) ถึงขอบ — แรงดันดินเชิงเส้น (เกินเคิร์น = สามเหลี่ยม) · kg, kg·m
+    const shear = hh => { h = hh; d = h - 7.5 - 1.2; const qu = Pu / (Bx * By * 1e4), b0 = 4 * (c + d), beta = 1, as_ = 40, b1 = c + d, Jc = d * b1 ** 3 / 6 + b1 * d ** 3 / 6 + d * b1 * b1 ** 2 / 2;
+      let vpV = 0, vpM = 0, vpT = 0; for (const u of UC) { const vV = (u[2] - u[2] / (Bx * By * 1e4) * (c + d) ** 2) / (b0 * d), vM = 0.4 * (Math.abs(u[3]) + Math.abs(u[4])) * 100 * (b1 / 2) / Jc; if (vV + vM > vpT) { vpT = vV + vM; vpV = vV; vpM = vM; } }   // v400: v_u = V_u/(b₀d) + γ_v·M_u·c/J_c (γ_v = 0.4 เสาจัตุรัส)
+      const Vp = vpT * b0 * d;
       const vc1 = 1.06 * rt, vc2 = 0.53 * (1 + 2 / beta) * rt, vc3 = 0.27 * (as_ * d / b0 + 2) * rt, vc = Math.min(vc1, vc2, vc3), pVp = phiV(m) * vc * b0 * d;
-      const a1x = (Bxc - c) / 2 - d, V1x = qu * Byc * Math.max(0, a1x), pV1x = phiV(m) * 0.53 * rt * Byc * d, a1y = (Byc - c) / 2 - d, V1y = qu * Bxc * Math.max(0, a1y), pV1y = phiV(m) * 0.53 * rt * Bxc * d;
+      const a1x = (Bxc - c) / 2 - d, V1x = Math.max(0, ...UC.map(u => strip(u[2], u[4], Bx, By, (c / 2 + d) / 100)[0])), pV1x = phiV(m) * 0.53 * rt * Byc * d, a1y = (Byc - c) / 2 - d, V1y = Math.max(0, ...UC.map(u => strip(u[2], u[3], By, Bx, (c / 2 + d) / 100)[0])), pV1y = phiV(m) * 0.53 * rt * Bxc * d;
       const gx = V1x / pV1x >= V1y / pV1y;   // ทิศที่วิกฤตกว่า → ค่า a1/V1/pV1 ที่แสดง (จัตุรัส = ค่าเดิม)
-      k = { qu, b0, Vp, vc1, vc2, vc3, pVp, a1: gx ? a1x : a1y, V1: gx ? V1x : V1y, pV1: gx ? pV1x : pV1y, a1x, V1x, pV1x, a1y, V1y, pV1y }; return Vp <= pVp && V1x <= pV1x && V1y <= pV1y; };
+      k = { qu, b0, Vp, vpV, vpM, Jc, vc1, vc2, vc3, pVp, a1: gx ? a1x : a1y, V1: gx ? V1x : V1y, pV1: gx ? pV1x : pV1y, a1x, V1x, pV1x, a1y, V1y, pV1y }; return Vp <= pVp && V1x <= pV1x && V1y <= pV1y; };
     const hL = wg && wg.lift ? wg.hF : 0;   /* v398: ฐานปล่องลิฟต์ หนาขั้นต่ำ */
     if (ov && ov.h > 0) ok = shear(Math.max(+ov.h, hL)); else { for (h = Math.max(30, hL); h <= Math.max(120, hL); h += 5) if (shear(h)) { ok = true; break; } if (!ok) h = Math.max(125, hL + 5); }
     const qu = Pu / (Bx * By * 1e4), beta = Math.max(Bx, By) / Math.min(Bx, By);
     // ทิศ X: เหล็กวิ่งตามแนว X กระจายตลอดความกว้าง By · ทิศ Y: วิ่งตามแนว Y กระจายตลอด Bx · ฐานผืนผ้า: เหล็กทิศสั้น (วิ่งตามด้านสั้น) ต้องหนาแน่นในแถบกลางกว้าง = ด้านสั้น γs = 2/(β+1) (ACI 13.3.3.3) → ใช้ระยะห่างสม่ำเสมอเท่ากับในแถบ
-    const dir = (Lc, Wc, shortDir) => { const arm = (Lc - c) / 2, Mu = qu * Wc * arm ** 2 / 2 / 100, Asr = asReq(m, Mu, Wc, d) || 0, Asm = 0.0018 * Wc * h, As0 = Math.max(Asm, Asr), As = shortDir && beta > 1 + 1e-6 ? As0 * 2 * beta / (beta + 1) : As0;
+    const dir = (Lc, Wc, shortDir, mi) => { const arm = (Lc - c) / 2, Mu = Math.max(0, ...UC.map(u => strip(u[2], u[mi], Lc / 100, Wc / 100, c / 200)[1])), Asr = asReq(m, Mu, Wc, d) || 0, Asm = 0.0018 * Wc * h, As0 = Math.max(Asm, Asr), As = shortDir && beta > 1 + 1e-6 ? As0 * 2 * beta / (beta + 1) : As0;
       let nb = 0, db = barSet(m, [12])[0]; for (const dd of barSet(m, [12, 16, 20])) { nb = Math.max(Math.ceil(As / AB(dd)), Math.ceil((Wc - 15) / 30) + 1); db = dd; if ((Wc - 15) / Math.max(nb - 1, 1) >= 10) break; }
       let bok = true; if (ov && ov.db > 0) { db = +ov.db; nb = ov.nb > 0 ? +ov.nb : Math.max(Math.ceil(As / AB(db)), Math.ceil((Wc - 15) / 30) + 1); bok = nb * AB(db) >= As * 0.999 && (Wc - 15) / Math.max(nb - 1, 1) <= 30 + 1e-6 && (Wc - 15) / Math.max(nb - 1, 1) >= 7.5; }
       const sp = (Wc - 15) / Math.max(nb - 1, 1), ld = Math.max(30, m.fy / (6.6 * rt) * db / 10), ldh = Math.max(15, 8 * db / 10, 0.075 * m.fy / rt * db / 10), Lav = arm - 7.5;
       return { arm, Mu, Asr, Asm, As, As0, nb, db, sp, ld, ldh, Lav, ok: bok }; };
-    const DX = dir(Bxc, Byc, rect && Bx < By), DY = rect ? dir(Byc, Bxc, By < Bx) : DX, G = DX.Mu >= DY.Mu ? DX : DY, barOK = DX.ok && DY.ok;
+    const DX0 = dir(Bxc, Byc, rect && Bx < By, 4), DY0 = dir(Byc, Bxc, By < Bx, 3), DX = rect ? DX0 : (DY0.Mu > DX0.Mu ? DY0 : DX0), DY = rect ? DY0 : DX, G = DX.Mu >= DY.Mu ? DX : DY, barOK = DX.ok && DY.ok;
     const A1 = cs[0] * cs[1], A2r = Math.min(2, Math.sqrt((Bxc * Byc) / A1)), pBr = 0.65 * 0.85 * F.fc * A1 * A2r, Adw = 0.005 * A1;
     const calc = { qa, qmax, qmin, emax, kmax, B: rect ? null : B, Bx, By, rect, beta, vS, vE, Df, Wf: Wf(Bx, By), d, ...k, arm: G.arm, Mu: G.Mu, Asr: G.Asr, Asm: G.Asm, As: G.As, nb: G.nb, db: G.db, sp: G.sp, ld: G.ld, ldh: G.ldh, Lav: Math.min(DX.Lav, DY.Lav), hookOK: DX.Lav >= DX.ldh && DY.Lav >= DY.ldh, straightOK: DX.Lav >= DX.ld && DY.Lav >= DY.ld, DX, DY, A1, A2r, pBr, Adw, c, cs };
     const out = { type: 'ฐานรากแผ่', node: i, P, Pu, B: rect ? null : B, h, bars: rect ? `X ${DX.nb}DB${DX.db} · Y ${DY.nb}DB${DY.db}` : `${DX.nb}DB${DX.db} ทั้งสองทาง`, bx: { n: DX.nb, d: DX.db, sp: DX.sp }, side: { n: h >= 80 ? 2 : 1, d: Math.max(DX.db, DY.db) },
@@ -1933,25 +1938,25 @@ function pileCapDesign(m, F, i, P, Pu, svc, c, cs, ov, wall) {
   const tri = !layW && (np === 3 || np === 7), poly = tri ? capPoly(lay, e) : null;
   const Bx = tri ? Math.max(...poly.map(p => p[0])) - Math.min(...poly.map(p => p[0])) : ov && ov.Bx > 0 ? +ov.Bx : Bx0, By = tri ? Math.max(...poly.map(p => p[1])) - Math.min(...poly.map(p => p[1])) : ov && ov.By > 0 ? +ov.By : By0, sizeOK = tri || (Bx >= Bx0 - 1e-6 && By >= By0 - 1e-6);
   const area = tri ? polyArea(poly) : Bx * By, wX = xv => tri ? polyChord(poly, 'x', xv) : By, wY = yv => tri ? polyChord(poly, 'y', yv) : Bx; // ความกว้างหน้าตัดวิกฤต (ฐานสามเหลี่ยม = ความยาวคอร์ด)
-  const fu = P > 0 ? Pu / P : 1.5, Ru = lay.map(() => Rmax * fu), cx = cs[0] / 100, cy = cs[1] / 100, rt = Math.sqrt(F.fc);
+  const fu = P > 0 ? Pu / P : 1.5, RU = svc.ult && svc.ult.length ? svc.ult.map(v => pileR(lay, v)) : [lay.map(() => Rmax * fu)], mxU = g => Math.max(...RU.map(g)), Ru = RU.reduce((a, r) => r.map((x, k) => Math.max(a[k], x)), lay.map(() => -Infinity)), cx = cs[0] / 100, cy = cs[1] / 100, rt = Math.sqrt(F.fc);
   const frac = (dist) => Math.max(0, Math.min(1, dist / D + 0.5)); // ส่วนของเข็มที่อยู่นอกหน้าตัด (ACI: เชิงเส้นในช่วง ±D/2)
   let h, d, db = 16, chk = null;
   const hFix = ov && ov.h > 0 ? +ov.h : 0, emb = F.meshDown && np !== 3 ? Math.round(Math.max(D, 0.15) * 100) : 0;   /* v346: เข็ม 3 ต้น = หงายเท่านั้น */   // v332: ตะกร้อคว่ำเดี่ยว — หัวเข็มฝังในฐาน ≥ D (≥ 15 ซม.) · เหล็กพาดวางบนหัวเข็ม → d = h − ฝังเข็ม − d_b/2
   const hS = LIFT ? hMin : hFix; for (h = hS || Math.ceil(Math.max(np === 1 ? 40 : 50, emb ? emb + 1.0 + 30 : 0) / 5) * 5; h <= (hFix ? hS : 200); h += 5) {   /* v398: ปล่องลิฟต์เริ่มที่ความหนาขั้นต่ำ */   // v334: ตะกร้อคว่ำ — d (วัดจากเหล็กพาดบนหัวเข็ม) ≥ 30 ซม. ACI 318-19 §13.4.2.1 → h ≥ ฝังเข็ม + d_b/2 + 30
     d = emb ? h - emb - 1.0 : h - 7.5 - 5 - 1.6; const dm = d / 100;
-    const b0 = 2 * (cs[0] + d) + 2 * (cs[1] + d), Vp = lay.reduce((t, [x, y], k) => t + Ru[k] * Math.max(frac(Math.abs(x) - (cx + dm) / 2), frac(Math.abs(y) - (cy + dm) / 2)), 0), pVp = phiV(m) * 1.06 * rt * b0 * d;
-    const V1x = Math.max(0, ...[1, -1].map(sg => lay.reduce((t, [x], k) => t + Ru[k] * frac(sg * x - (cx / 2 + dm)), 0))), V1y = Math.max(0, ...[1, -1].map(sg => lay.reduce((t, [, y], k) => t + Ru[k] * frac(sg * y - (cy / 2 + dm)), 0)));
+    const b0 = 2 * (cs[0] + d) + 2 * (cs[1] + d), Vp = mxU(Ru => lay.reduce((t, [x, y], k) => t + Ru[k] * Math.max(frac(Math.abs(x) - (cx + dm) / 2), frac(Math.abs(y) - (cy + dm) / 2)), 0)), pVp = phiV(m) * 1.06 * rt * b0 * d;
+    const V1x = mxU(Ru => Math.max(0, ...[1, -1].map(sg => lay.reduce((t, [x], k) => t + Ru[k] * frac(sg * x - (cx / 2 + dm)), 0)))), V1y = mxU(Ru => Math.max(0, ...[1, -1].map(sg => lay.reduce((t, [, y], k) => t + Ru[k] * frac(sg * y - (cy / 2 + dm)), 0))));
     let pV1x = phiV(m) * 0.53 * rt * By * 100 * d, pV1y = phiV(m) * 0.53 * rt * Bx * 100 * d, V1x_ = V1x, V1y_ = V1y;
-    if (tri) { const sx = [1, -1].map(sg => { const V = lay.reduce((t, [x], k) => t + Ru[k] * frac(sg * x - (cx / 2 + dm)), 0), C = phiV(m) * 0.53 * rt * wX(sg * (cx / 2 + dm)) * 100 * d; return [V, C]; }).reduce((a, b) => b[0] / (b[1] || 1e-9) > a[0] / (a[1] || 1e-9) ? b : a);
-      const sy = [1, -1].map(sg => { const V = lay.reduce((t, [, y], k) => t + Ru[k] * frac(sg * y - (cy / 2 + dm)), 0), C = phiV(m) * 0.53 * rt * wY(sg * (cy / 2 + dm)) * 100 * d; return [V, C]; }).reduce((a, b) => b[0] / (b[1] || 1e-9) > a[0] / (a[1] || 1e-9) ? b : a);
+    if (tri) { const sx = [1, -1].map(sg => { const V = mxU(Ru => lay.reduce((t, [x], k) => t + Ru[k] * frac(sg * x - (cx / 2 + dm)), 0)), C = phiV(m) * 0.53 * rt * wX(sg * (cx / 2 + dm)) * 100 * d; return [V, C]; }).reduce((a, b) => b[0] / (b[1] || 1e-9) > a[0] / (a[1] || 1e-9) ? b : a);
+      const sy = [1, -1].map(sg => { const V = mxU(Ru => lay.reduce((t, [, y], k) => t + Ru[k] * frac(sg * y - (cy / 2 + dm)), 0)), C = phiV(m) * 0.53 * rt * wY(sg * (cy / 2 + dm)) * 100 * d; return [V, C]; }).reduce((a, b) => b[0] / (b[1] || 1e-9) > a[0] / (a[1] || 1e-9) ? b : a);
       [V1x_, pV1x] = sx; [V1y_, pV1y] = sy; }
     chk = { d, b0, Vp, pVp, V1x: V1x_, pV1x, V1y: V1y_, pV1y };
     const V1xC = V1x_, V1yC = V1y_;
     if (hFix || (Vp <= pVp && V1xC <= pV1x && V1yC <= pV1y && (np === 1 || wall || h >= Math.max(cs[0], cs[1]) + 15) && d >= 30)) break;   /* v360: ฐานผนัง — ไม่ใช้เกณฑ์ h ≥ ขนาดเสา+15 (ผนังบาง เหล็กยืนฝังตามระยะฝัง) */   // v343: ทุกฐานเข็ม d ≥ 30 ซม. (ACI 318-19 §13.4.2.1)
   }
   const dSegW = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy || 1e-9, u = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L2)); return Math.hypot(p[0] - a[0] - u * vx, p[1] - a[1] - u * vy); };
-  const pitP = wall && wall.legs ? lay.map((p, k) => ({ k, dm: Math.min(...wall.legs.map(([a, b]) => dSegW(p, a, b))) })).filter(o => o.dm > wall.t / 2 + D / 2) : [], MpW = pitP.reduce((t, o) => t + Ru[o.k] * (o.dm - wall.t / 2), 0);   /* v361: เข็มที่ไม่อยู่ใต้ผนัง (กลางบ่อลิฟต์) — ฐานต้องรับโมเมนต์ถ่ายแรงไปผนัง */
-  const Mux = Math.max(MpW, ...[1, -1].map(sg => lay.reduce((t, [x], k) => t + Ru[k] * Math.max(0, sg * x - cx / 2), 0))), Muy = Math.max(MpW, ...[1, -1].map(sg => lay.reduce((t, [, y], k) => t + Ru[k] * Math.max(0, sg * y - cy / 2), 0)));
+  const pitP = wall && wall.legs ? lay.map((p, k) => ({ k, dm: Math.min(...wall.legs.map(([a, b]) => dSegW(p, a, b))) })).filter(o => o.dm > wall.t / 2 + D / 2) : [], MpWf = Ru => pitP.reduce((t, o) => t + Ru[o.k] * (o.dm - wall.t / 2), 0), MpW = mxU(MpWf);   /* v361: เข็มที่ไม่อยู่ใต้ผนัง (กลางบ่อลิฟต์) — ฐานต้องรับโมเมนต์ถ่ายแรงไปผนัง */
+  const Mux = mxU(Ru => Math.max(MpWf(Ru), ...[1, -1].map(sg => lay.reduce((t, [x], k) => t + Ru[k] * Math.max(0, sg * x - cx / 2), 0)))), Muy = mxU(Ru => Math.max(MpWf(Ru), ...[1, -1].map(sg => lay.reduce((t, [, y], k) => t + Ru[k] * Math.max(0, sg * y - cy / 2), 0))));
   const barsOf = (Mu, b, bf) => { bf = bf || b; const As = Math.max(asReq(m, Mu, bf * 100, d) || 0, 0.0018 * bf * 100 * h) * b / bf; /* ฐานสามเหลี่ยม: เหล็กที่ผ่านผิวเสา (คอร์ด bf) ต้องพอ */ if (ov && ov.db > 0) { const dd = +ov.db, n = ov.nb > 0 ? +ov.nb : Math.max(Math.ceil(As / AB(dd)), Math.ceil((b * 100 - 15) / 20) + 1, 3), sp = (b * 100 - 15) / Math.max(n - 1, 1); return { n, d: dd, sp, As, ok: n * AB(dd) >= As * 0.999 && sp >= 7.5 && sp <= 30 + 1e-6 }; } const DSf = barSet(m, [16, 20, 25]); for (const dd of DSf) { const n = Math.max(Math.ceil(As / AB(dd)), Math.ceil((b * 100 - 15) / 20) + 1, 3), sp = (b * 100 - 15) / (n - 1); if (sp >= 10) return { n, d: dd, sp, As }; } const dL = DSf[DSf.length - 1], n = Math.max(Math.ceil(As / AB(dL)), 3); return { n, d: dL, sp: (b * 100 - 15) / (n - 1), As }; };
   const bx = barsOf(emb ? 0 : Mux, By, tri ? Math.min(wX(cx / 2), wX(-cx / 2)) : By), by = barsOf(emb ? 0 : Muy, Bx, tri ? Math.min(wY(cy / 2), wY(-cy / 2)) : Bx); // bx = เหล็กวางแนว X (กระจายตลอดความกว้าง By) · ตะกร้อคว่ำ: ตะกร้อ = เหล็กขั้นต่ำ 0.0018bh (โมเมนต์ให้เหล็กพาดหัวเข็มรับ)
   // v332: เหล็กพาดหัวเข็ม (tie บนหัวเข็ม แบบ strut-and-tie ACI 318 บทที่ 23 / CRSI Pile Cap Guide) — แถบละแนวเข็ม กว้าง D − 5 ซม. · รับ M_u ทั้งหมดด้วย d = h − ฝังเข็ม − d_b/2 · ปลายงอขึ้น 12d ยึดเลยหัวเข็ม
@@ -1963,7 +1968,7 @@ function pileCapDesign(m, F, i, P, Pu, svc, c, cs, ov, wall) {
   const rt2 = Math.sqrt(F.fc), dbm = Math.max(bx.d, by.d), ldh = Math.max(15, 8 * dbm / 10, 0.075 * m.fy / rt2 * dbm / 10), Lav = Math.min(e * 100 - 7.5, (Math.min(Bx, By) * 100 - cs[0]) / 2 - 7.5);
   const A1 = cs[0] * cs[1], A2r = Math.min(2, Math.sqrt(area * 1e4 / A1)), pBr = 0.65 * 0.85 * F.fc * A1 * A2r;
   const per = lay.map(([x, y], k) => ({ x, y, R: Math.max(...svc.map(v => pileR(lay, v)[k])) * WL_(lay) }));
-  const calc = { s, e, W: WL_(lay), Rmax: Rs, Rmin, per, fu, Ru: Ru[0], d, ...chk, Mux, Muy, bx, by, ldh, Lav, hookOK: Lav >= ldh, A1, A2r, pBr, Adw: 0.005 * A1, cs };
+  const calc = { s, e, W: WL_(lay), Rmax: Rs, Rmin, per, fu, Ru: Math.max(...Ru), nU: RU.length, d, ...chk, Mux, Muy, bx, by, ldh, Lav, hookOK: Lav >= ldh, A1, A2r, pBr, Adw: 0.005 * A1, cs };
   if (tie) calc.tie = tie;
   const upl = wall && Rmin < 0 ? (() => { const Tu = -Rmin * 1.2, As = Tu / (0.9 * m.fy); let db = 16, n = Math.max(4, Math.ceil(As / AB(16))); if (n > 8) { db = 20; n = Math.max(4, Math.ceil(As / AB(20))); } return { Qt, T: -Rmin, Tu, As, n, db, ld: Math.ceil(Math.max(30, 0.075 * m.fy / Math.sqrt(F.fc) * db / 10 * 1.3) / 5) * 5 }; })() : null;   /* v360: เหล็กเดือยรับแรงถอนต่อเข็ม T_u ≈ 1.2T, A_s = T_u/(0.9f_y) */
   if (upl) calc.upl = upl;
@@ -8654,7 +8659,7 @@ function stairPlan(st, g) {
 // v244: รายการคำนวณฐานรากแผ่ผืนผ้า Bx × By — ตรวจทั้งสองทิศ
 function rectFootCalc(f, c, F, R, H, t, ok, sdm) { const X = c.DX, Y = c.DY, as = D => D.nb * Math.PI * (D.db / 20) ** 2, shortX = c.Bx < c.By;
   const dirRows = (D, n, Lb, Wb, sh) => `${R(`แขนโมเมนต์ทิศ ${n}`, `ℓ = (${Lb} − c)/2`, fmt(D.arm, 1), 'ซม.')}
-    ${R(`M<sub>u</sub> ทิศ ${n}`, `q<sub>u</sub>·${Wb}·ℓ²/2`, t(D.Mu), 'ตัน·ม.')}
+    ${R(`M<sub>u</sub> ทิศ ${n}`, `∫q<sub>u</sub>(x)·${Wb}·(x − c/2) dx (แรงดันดินเชิงเส้นจาก P<sub>u</sub>, M<sub>u</sub> รายกรณี)`, t(D.Mu), 'ตัน·ม.')}
     ${R(`A<sub>s</sub> ทิศ ${n}`, `max(ตามโมเมนต์ ${fmt(D.Asr, 2)}, 0.0018·${Wb}·h ${fmt(D.Asm, 2)})${sh ? ` × 2β/(β+1) = ${fmt(2 * c.beta / (c.beta + 1), 3)} (เหล็กทิศสั้น แถบกลาง γ<sub>s</sub> = 2/(β+1), ACI 13.3.3.3)` : ''}`, fmt(D.As, 2), 'ซม²')}
     ${R(`เหล็กทิศ ${n}`, `${D.nb}DB${D.db} @ ${fmt(D.sp / 100, 2)} ม. (A<sub>s</sub> = ${fmt(as(D), 2)} ซม²)`, `${D.nb}DB${D.db}`, `วิ่งตามแนว ${n}`, ok(as(D) >= D.As - 1e-6 && D.sp <= Math.min(45, 3 * f.h)))}
     ${R(`ระยะฝังยึดทิศ ${n}`, `ℓ − 7.5 ≥ ℓ<sub>dh</sub> ${fmt(D.ldh, 1)} (ℓ<sub>d</sub> ตรง ${fmt(D.ld, 1)})`, fmt(D.Lav, 1), 'ซม.', ok(D.Lav >= D.ldh))}`;
@@ -8672,10 +8677,11 @@ function rectFootCalc(f, c, F, R, H, t, ok, sdm) { const X = c.DX, Y = c.DY, as 
     <h3>2. ความหนาฐาน — แรงเฉือน</h3>${H}
     ${R('ความลึกประสิทธิผล d', 'd = h − 7.5 − d<sub>b</sub>', fmt(c.d, 1), 'ซม.')}
     ${R('เส้นรอบรูปวิกฤตเฉือนทะลุ b<sub>0</sub>', 'b<sub>0</sub> = 4(c + d)', fmt(c.b0, 1), 'ซม.')}
-    ${R('แรงเฉือนทะลุ V<sub>u</sub>', 'V<sub>u</sub> = P<sub>u</sub> − q<sub>u</sub>(c + d)²', t(c.Vp), 'ตัน')}
+    ${R('หน่วยแรงเฉือนทะลุ v<sub>u</sub>', 'V<sub>u</sub>/(b<sub>0</sub>d) + γ<sub>v</sub>M<sub>u</sub>c/J<sub>c</sub> (γ<sub>v</sub> = 0.4, ACI 318-19 §8.4.4.2)', c.vpV != null ? `${fmt(c.vpV, 2)} + ${fmt(c.vpM, 2)} = ${fmt(c.vpV + c.vpM, 2)}` : '-', 'ksc')}
+    ${R('แรงเฉือนทะลุเทียบเท่า V<sub>u</sub>', 'v<sub>u</sub>·b<sub>0</sub>·d', t(c.Vp), 'ตัน')}
     ${R('กำลังเฉือนทะลุ φV<sub>c</sub>', `φ·v<sub>c</sub>·b<sub>0</sub>·d (v<sub>c</sub> = ${fmt(Math.min(c.vc1, c.vc2, c.vc3), 2)} ksc)`, t(c.pVp), 'ตัน', ok(c.Vp <= c.pVp))}
-    ${R('เฉือนทางเดียว ทิศ X', 'q<sub>u</sub>·B<sub>y</sub>·[(B<sub>x</sub> − c)/2 − d] ≤ φ0.53√f\'c·B<sub>y</sub>·d', t(c.V1x) + ' ≤ ' + t(c.pV1x), 'ตัน', ok(c.V1x <= c.pV1x))}
-    ${R('เฉือนทางเดียว ทิศ Y', 'q<sub>u</sub>·B<sub>x</sub>·[(B<sub>y</sub> − c)/2 − d] ≤ φ0.53√f\'c·B<sub>x</sub>·d', t(c.V1y) + ' ≤ ' + t(c.pV1y), 'ตัน', ok(c.V1y <= c.pV1y))}</table>
+    ${R('เฉือนทางเดียว ทิศ X', '∫q<sub>u</sub>(x)·B<sub>y</sub> dx นอกระยะ d (P<sub>u</sub>, M<sub>u</sub> รายกรณี) ≤ φ0.53√f\'c·B<sub>y</sub>·d', t(c.V1x) + ' ≤ ' + t(c.pV1x), 'ตัน', ok(c.V1x <= c.pV1x))}
+    ${R('เฉือนทางเดียว ทิศ Y', '∫q<sub>u</sub>(y)·B<sub>x</sub> dy นอกระยะ d (P<sub>u</sub>, M<sub>u</sub> รายกรณี) ≤ φ0.53√f\'c·B<sub>x</sub>·d', t(c.V1y) + ' ≤ ' + t(c.pV1y), 'ตัน', ok(c.V1y <= c.pV1y))}</table>
     <h3>3. เหล็กเสริมรับโมเมนต์ (แยกสองทิศ)</h3>${H}
     ${dirRows(X, 'X', 'B<sub>x</sub>', 'B<sub>y</sub>', shortX)}
     ${dirRows(Y, 'Y', 'B<sub>y</sub>', 'B<sub>x</sub>', !shortX)}
@@ -8732,6 +8738,7 @@ function footCalcHTML(f) {
   const R = (a, b, v, u, o) => `<tr><td class="l">${a}</td><td class="l">${b}</td><td>${v}</td><td class="l">${u || ''}</td>${o === undefined ? '<td></td>' : o}</tr>`;
   const H = `<table class="t sm"><thead><tr><th style="width:26%">รายการ</th><th style="width:34%">สูตร / ที่มา</th><th>ค่า</th><th>หน่วย</th><th>ผล</th></tr></thead>`;
   let o = `<p>วัสดุ: f'c = ${fc} ksc, f<sub>y</sub> = ${fy} ksc · ${sdm ? 'วิธีกำลัง (SDM)' : 'วิธีหน่วยแรงใช้งาน (WSD)'} · φ<sub>v</sub> = ${phv} · ระยะหุ้มล่าง 7.5 ซม. · เสา ${c.cs[0]}×${c.cs[1]} ซม.</p>`;
+  if (f.R6) { const q = f.R6, rw = (n, v) => `<tr><td class="l">${n}</td>${v.map(x => `<td>${t(x)}</td>`).join('')}</tr>`; o += `<h3>0. แรงที่โคนเสาลงฐานราก (แรงปฏิกิริยาจากการวิเคราะห์ 3 มิติ — ค่าสูงสุดของทุกกรณี)</h3><table class="t sm"><thead><tr><th>ชุดแรง</th><th>P (ตัน)</th><th>|V<sub>x</sub>| (ตัน)</th><th>|V<sub>y</sub>| (ตัน)</th><th>|M<sub>x</sub>| (ตัน·ม.)</th><th>|M<sub>y</sub>| (ตัน·ม.)</th><th>|M<sub>z</sub>| (ตัน·ม.)</th></tr></thead>${rw('ใช้งาน (Service)', [q.s[2], q.s[0], q.s[1], q.s[3], q.s[4], q.s[5]])}${rw('ประลัย (Ultimate)', [q.u[2], q.u[0], q.u[1], q.u[3], q.u[4], q.u[5]])}</table><p class="note">ใช้ P, M<sub>x</sub>, M<sub>y</sub> ของแต่ละกรณีแยกกัน (ไม่นำค่าสูงสุดต่างกรณีมารวมกัน)${F.mTo === 'tie' ? ' · โหมดคานคอดิน: ฐานรับเฉพาะ P (โมเมนต์ไปคานคอดิน)' : ''} · V<sub>x</sub>, V<sub>y</sub>, M<sub>z</sub> แสดงเพื่อทราบ — ยังไม่ได้ตรวจแรงด้านข้างของเข็ม/การลื่นไถล (เช่นเดียวกับ ETABS/SAFE, MIDAS ที่วิศวกรต้องตรวจแยก)${f.wallFoot ? ' · ฐานปล่องลิฟต์ P ยังไม่รวมน้ำหนักลิฟต์ (รวมในข้อ 1)' : ''}</p>`; }   /* v400 */
   if (!f.np) {
     const B = f.B, Bc = B * 100, RT = !!(c.rect && c.DX && c.DY);   // v244: ฐานผืนผ้า Bx × By
     if (RT) { const X = c.DX, Y = c.DY, nm = (D, dd) => D.nb * Math.PI * (D.db / 20) ** 2; o += rectFootCalc(f, c, F, R, H, t, ok, sdm); } else
@@ -8749,14 +8756,15 @@ function footCalcHTML(f) {
     <h3>2. ความหนาฐาน — แรงเฉือน</h3>${H}
     ${R('ความลึกประสิทธิผล d', 'd = h − 7.5 − d<sub>b</sub>', fmt(c.d, 1), 'ซม.')}
     ${R('เส้นรอบรูปวิกฤตเฉือนทะลุ b<sub>0</sub>', 'b<sub>0</sub> = 4(c + d) ที่ระยะ d/2 จากผิวเสา', fmt(c.b0, 1), 'ซม.')}
-    ${R('แรงเฉือนทะลุ V<sub>u</sub>', 'V<sub>u</sub> = P<sub>u</sub> − q<sub>u</sub>(c + d)²', t(c.Vp), 'ตัน')}
+    ${R('หน่วยแรงเฉือนทะลุ v<sub>u</sub>', 'V<sub>u</sub>/(b<sub>0</sub>d) + γ<sub>v</sub>M<sub>u</sub>c/J<sub>c</sub> (γ<sub>v</sub> = 0.4, ACI 318-19 §8.4.4.2) — กรณีวิกฤต', c.vpV != null ? `${fmt(c.vpV, 2)} + ${fmt(c.vpM, 2)} = ${fmt(c.vpV + c.vpM, 2)}` : '-', 'ksc')}
+    ${R('แรงเฉือนทะลุเทียบเท่า V<sub>u</sub>', 'v<sub>u</sub>·b<sub>0</sub>·d', t(c.Vp), 'ตัน')}
     ${R('v<sub>c</sub> (ค่าน้อยสุดของ 3 สมการ)', `1.06√f'c = ${fmt(c.vc1, 2)} · 0.53(1+2/β)√f'c = ${fmt(c.vc2, 2)} · 0.27(α<sub>s</sub>d/b<sub>0</sub>+2)√f'c = ${fmt(c.vc3, 2)}`, fmt(Math.min(c.vc1, c.vc2, c.vc3), 2), 'ksc')}
     ${R('กำลังเฉือนทะลุ φV<sub>c</sub>', 'φ·v<sub>c</sub>·b<sub>0</sub>·d', t(c.pVp), 'ตัน', ok(c.Vp <= c.pVp))}
-    ${R('แรงเฉือนทางเดียว V<sub>u1</sub>', 'q<sub>u</sub>·B·[(B − c)/2 − d]', t(c.V1), 'ตัน')}
+    ${R('แรงเฉือนทางเดียว V<sub>u1</sub>', '∫q<sub>u</sub>(x)·B dx นอกระยะ d จากผิวเสา (แรงดันดินเชิงเส้นจาก P<sub>u</sub>, M<sub>u</sub> รายกรณี)', t(c.V1), 'ตัน')}
     ${R('กำลังเฉือนทางเดียว φV<sub>c1</sub>', "φ·0.53√f'c·B·d", t(c.pV1), 'ตัน', ok(c.V1 <= c.pV1))}</table>
     <h3>3. เหล็กเสริมรับโมเมนต์ (ทั้งสองทาง)</h3>${H}
     ${R('แขนโมเมนต์ที่ผิวเสา', 'ℓ = (B − c)/2', fmt(c.arm, 1), 'ซม.')}
-    ${R('โมเมนต์ประลัย M<sub>u</sub>', 'M<sub>u</sub> = q<sub>u</sub>·B·ℓ²/2', t(c.Mu), 'ตัน·ม.')}
+    ${R('โมเมนต์ประลัย M<sub>u</sub>', '∫q<sub>u</sub>(x)·B·(x − c/2) dx ที่ผิวเสา (แรงดันดินเชิงเส้นจาก P<sub>u</sub>, M<sub>u</sub> รายกรณี ทิศวิกฤต)', t(c.Mu), 'ตัน·ม.')}
     ${R('A<sub>s</sub> ตามโมเมนต์', sdm ? 'M<sub>u</sub> = φA<sub>s</sub>f<sub>y</sub>(d − a/2), φ = 0.9' : 'A<sub>s</sub> = M/(f<sub>s</sub>·j·d)', fmt(c.Asr, 2), 'ซม²')}
     ${R('A<sub>s,min</sub> (กันร้าว/อุณหภูมิ)', '0.0018·B·h', fmt(c.Asm, 2), 'ซม²')}
     ${R('เหล็กที่ใช้', `${c.nb}DB${c.db} @ ${fmt(c.sp / 100, 2)} ม. (A<sub>s</sub> = ${fmt(c.nb * Math.PI * (c.db / 20) ** 2, 2)} ซม²)`, `${c.nb}DB${c.db}`, 'ทั้งสองทาง', ok(c.nb * Math.PI * (c.db / 20) ** 2 >= c.As - 1e-6 && c.sp <= Math.min(45, 3 * f.h)))}
@@ -8776,7 +8784,7 @@ function footCalcHTML(f) {
     ${R('แรงต่อเข็มสูงสุด R<sub>max</sub>', `${fmt(c.W || 1.08, 3)}·[P/n ± M<sub>x</sub>y/Σy² ± M<sub>y</sub>x/Σx²]`, t(c.Rmax) + ' ≤ ' + t(f.Qp), 'ตัน', ok(c.Rmax <= f.Qp * 1.0001))}
     ${c.upl ? R('แรงต่อเข็มต่ำสุด R<sub>min</sub> (แรงถอน — ฐานผนัง/ปล่องลิฟต์)', '|R<sub>min</sub>| ≤ Q<sub>t</sub> = ΣQ<sub>s</sub>/3 (แรงเสียดทานผิว, FS 3)', t(c.Rmin) + ' · Q<sub>t</sub> = ' + t(c.upl.Qt), 'ตัน', ok(-c.Rmin <= c.upl.Qt * 1.0001)) + R('เหล็กเดือยยึดหัวเข็มรับแรงถอน', 'A<sub>s</sub> = 1.2T/(0.9f<sub>y</sub>) — ฝังในเข็มและฐาน ≥ ' + c.upl.ld + ' ซม. (เข็มต้องรับแรงดึงได้ ตรวจกับผู้ผลิตเข็ม)', fmt(c.upl.As, 2) + ' → ' + c.upl.n + 'DB' + c.upl.db + ' /ต้น', 'ซม²') : R('แรงต่อเข็มต่ำสุด R<sub>min</sub>', 'ต้องไม่เป็นแรงถอน', t(c.Rmin), 'ตัน', ok(c.Rmin >= 0))}
     ${R('ระยะห่างเข็ม', 's ≥ 3D และ ≥ 0.75 ม.', fmt(c.s, 2), 'ม.', ok(c.s >= 3 * f.pileD - 1e-6))}
-    ${R('แรงประลัยต่อเข็ม R<sub>u</sub>', 'R<sub>max</sub>·(P<sub>u</sub>/P)', t(c.Ru), 'ตัน')}</table>
+    ${R('แรงประลัยต่อเข็ม R<sub>u</sub> (สูงสุด)', c.nU > 1 || F.mTo !== 'tie' ? `P<sub>u</sub>/n ± M<sub>ux</sub>y/Σy² ± M<sub>uy</sub>x/Σx² — แยกทุกกรณี Ultimate (${c.nU} กรณี) · ไม่รวมน้ำหนักฐาน (หักล้างกันในตัวฐาน)` : 'R<sub>max</sub>·(P<sub>u</sub>/P)', t(c.Ru), 'ตัน')}</table>
     <table class="t sm"><tr><th>เข็ม</th><th>x (ม.)</th><th>y (ม.)</th><th>R ใช้งาน (ตัน)</th><th>R/Q<sub>a</sub></th></tr>${c.per.map((p, i) => `<tr><td>P${i + 1}</td><td>${fmt(p.x, 3)}</td><td>${fmt(p.y, 3)}</td><td>${t(p.R)}</td><td>${fmt(p.R / f.Qp, 2)}</td></tr>`).join('')}</table>
     <h3>2. ความหนาฐาน — แรงเฉือน (h = ${f.h} ซม., ${c.tie ? `ตะกร้อคว่ำ + เหล็กพาดหัวเข็ม: หัวเข็มฝัง ${c.tie.emb} ซม. → d = h − ${c.tie.emb} − d<sub>b</sub>/2` : 'd = h − 7.5 − 5 − d<sub>b</sub>'} = ${fmt(c.d, 1)} ซม.)</h3>${H}
     ${!c.tie ? R('ความหนาขั้นต่ำ', 'd ≥ 30 ซม. (ACI 318-19 §13.4.2.1) → h ≥ 30 + 7.5 + 5 + d<sub>b</sub>', `h ${f.h} · d ${fmt(c.d, 1)}`, 'ซม.', ok(c.d >= 30 - 1e-6)) : ''}
@@ -9971,14 +9979,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 399</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 400</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 399 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 400 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -11039,7 +11047,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 399;
+const KC_VER = 400;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
