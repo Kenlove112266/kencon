@@ -9955,14 +9955,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 396</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 397</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 396 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 397 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -11023,7 +11023,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 396;
+const KC_VER = 397;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
@@ -11032,7 +11032,7 @@ function plansDXF() {
   ensureDesign();
   const D = dxfWriter({ ltscale: 1000 }), X = M.grid.x.slice().sort((a, b) => a - b), Y = M.grid.y.slice().sort((a, b) => a - b), mm = v => v * 1000;
   D.lay('KC-GRID', 1, 'CENTER'); D.lay('KC-GRID-TAG', 7); D.lay('KC-DIM', 3); D.lay('KC-BEAM', 5); D.lay('KC-COLUMN', 6); D.lay('KC-COLUMN-FILL', 8); D.lay('KC-SLAB', 8, 'DASHED');
-  D.lay('KC-MARK', 2); D.lay('KC-STAIR', 4); D.lay('KC-FOOTING', 3); D.lay('KC-PILE', 8); D.lay('KC-ROOF', 30); D.lay('KC-PURLIN', 8, 'DASHED'); D.lay('KC-TITLE', 7); D.lay('KC-WALL', 9); D.lay('KC-FRAME', 7);
+  D.lay('KC-MARK', 2); D.lay('KC-STAIR', 4); D.lay('KC-FOOTING', 3); D.lay('KC-PILE', 8); D.lay('KC-ROOF', 30); D.lay('KC-PURLIN', 8, 'DASHED'); D.lay('KC-TITLE', 7); D.lay('KC-WALL', 9); D.lay('KC-FRAME', 7); D.lay('KC-LIFT', 6);
   const mk = id => { const d = DES.mem['M' + id] || DES.mem[id]; return d && d.mark ? String(d.mark).split(' (')[0] : ''; };
   const LV = (M.grid.z || []).map(q => ({ n: q.n, z: +q.z })), lvName = z => { const q = LV.find(l => Math.abs(l.z - z) < 1e-3); return q ? q.n : `ระดับ ${(z >= 0 ? '+' : '') + z.toFixed(2)}`; };
   const allX = [...X], allY = [...Y]; for (const e of M.members) { allX.push(e.a[0], e.b[0]); allY.push(e.a[1], e.b[1]); } for (const s of M.slabs) { allX.push(s.x1, s.x2); allY.push(s.y1, s.y2); }
@@ -11065,16 +11065,18 @@ function plansDXF() {
     cell(5, [['แผ่นที่', 180], ['S-' + String(shNo).padStart(2, '0'), 320]]); };
   const drawCols = (T, z) => { const seen = new Set();
     for (const e of M.members.filter(e => e.kind === 'C' && Math.min(e.a[2], e.b[2]) < z + 1e-3 && Math.max(e.a[2], e.b[2]) > z - 1e-3)) {
-      const k = e.a[0].toFixed(3) + ',' + e.a[1].toFixed(3); if (seen.has(k)) continue; seen.add(k); const rc = KS.parseRC(e.sec), Dc = KS.circD(e.sec), [cx, cy] = T(e.a[0], e.a[1]);
+      const k = e.a[0].toFixed(3) + ',' + e.a[1].toFixed(3); if (seen.has(k)) continue; seen.add(k); const rc0 = KS.parseRC(e.sec), rc = rc0 && e.rot ? [rc0[1], rc0[0]] : rc0, Dc = KS.circD(e.sec), [cx, cy] = T(e.a[0], e.a[1]);   /* v397: เสาหมุน 90° */
       if (Dc) { D.circle('KC-COLUMN', cx, cy, Dc * 5, 6); D.dot('KC-COLUMN-FILL', cx, cy, Dc * 5, 8); }
       else { const bx = (rc ? rc[0] : 20) * 5, by = (rc ? rc[1] : 20) * 5, q = [[cx - bx, cy - by], [cx + bx, cy - by], [cx + bx, cy + by], [cx - bx, cy + by]]; D.solid('KC-COLUMN-FILL', q, 8); D.pline('KC-COLUMN', q, true, 6); }
-      const m = mk(e.id); if (m) D.text('KC-MARK', cx + 180, cy + 180, 220, m, 0, 6); } };
+      const m = mk(e.id); if (m) D.text('KC-MARK', cx + 180, cy + 180, 220, m, 0, 6); }
+    for (const w of (M.swalls || []).filter(w => z >= w.z0 - 1e-3 && z <= w.z1 + 1e-3)) { const PDw = KS.pitDef(w), tz = (PDw.t > 0 && z < PDw.zg - 1e-6 ? PDw.t : +w.t || 15) / 100, G = KS.swLegs(w);   /* v397: ผนังลิฟต์ในแปลน DXF */
+      for (const [a, b] of G.legs) { const q = swLegQuad(a, b, tz).map(p => T(p[0], p[1])); D.solid('KC-COLUMN-FILL', q, 8); D.pline('KC-LIFT', q, true, 6); } const pc = KS.swProps(w), [lx, ly] = T(pc.cx, pc.cy); D.text('KC-MARK', lx, ly, 260, `LCW-${w.id} (t=${Math.round(tz * 100)})`, 0, 6, 1); } };
   const onGrid = z => LV.some(l => Math.abs(l.z - z) < 1e-3), lvls = [...new Set(M.members.filter(e => e.kind === 'B' && !e.stairBeam && Math.abs(e.a[2] - e.b[2]) < 1e-3).map(e => +(+e.a[2]).toFixed(3)))].filter(z => onGrid(z) || !LV.length).sort((a, b) => a - b);
   let nP = 0; const H0 = mm(y1 - y0) + 16500, place = () => { const c = nP % 3, r = Math.floor(nP / 3); nP++; return [c * Wp, -r * H0]; };
   // แปลนฐานราก
   if (DES.found && Object.keys(DES.found).length) { const [px, py] = place(), T = (x, y) => [px + mm(x - x0), py + mm(y - y0)]; const g = gridAndDims(T);
     for (const i in DES.found) { if (DES.found[i].slave) continue; const f = DES.found[i], n = A.nodes[i], [cx, cy] = T(n.x, n.y), poly = KS.footPoly(f).map(p => [cx + mm(p[0]), cy + mm(p[1])]); D.pline('KC-FOOTING', poly, true, 3);
-      if (f.layout) for (const [px, py] of f.layout) D.circle('KC-PILE', cx + mm(px), cy + mm(py), mm((M.found && M.found.pileD) || 0.22) / 2, 8);
+      if (f.layout) { const ov = (KS.footOv ? KS.footOv(M, n) : null) || {}, PT = KS.PILES[ov.pileType || (M.found && M.found.pileType)], pd = PT ? PT[1] : (M.found && M.found.pileD) || 0.22, sq = PT && !/Spun|เข็มเจาะ|ไมโครไพล์/.test(PT[4]); for (const [px, py] of f.layout) { const qx = cx + mm(px), qy = cy + mm(py), h = mm(pd) / 2; if (sq) D.pline('KC-PILE', [[qx - h, qy - h], [qx + h, qy - h], [qx + h, qy + h], [qx - h, qy + h]], true, 8); else D.circle('KC-PILE', qx, qy, h, 8); } }   /* v397: ขนาด/รูปเข็มตามชนิดจริง */
       D.text('KC-MARK', cx, cy - mm(Math.max(...KS.footPoly(f).map(p => Math.abs(p[1])))) - 380, 250, f.mark, 0, 2, 1); }
     const zf = Math.min(...M.members.filter(e => e.kind === 'C').map(e => Math.min(e.a[2], e.b[2]))); drawCols(T, zf + 1e-3);
     title(T, g, 'แปลนฐานรากและเสาตอม่อ'); ox += Wp; }
@@ -11170,7 +11172,7 @@ async function sheetsDXF(onProg) {
 function modelDAE(geomOnly) {
   ensureDesign();
   const MAT = { concrete: ['คอนกรีต', [0.72, 0.72, 0.70]], beam: ['คาน', [0.62, 0.70, 0.80]], column: ['เสา', [0.80, 0.62, 0.55]], slab: ['พื้น', [0.80, 0.80, 0.78]], stair: ['บันได', [0.75, 0.68, 0.82]],
-    footing: ['ฐานราก', [0.60, 0.75, 0.60]], pile: ['เสาเข็ม', [0.55, 0.55, 0.55]], steel: ['เหล็กรูปพรรณ', [0.85, 0.55, 0.20]], purlin: ['แป', [0.55, 0.60, 0.65]], roof: ['หลังคา', [0.65, 0.30, 0.25]], wall: ['ผนัง', [0.93, 0.80, 0.68]] };
+    footing: ['ฐานราก', [0.60, 0.75, 0.60]], pile: ['เสาเข็ม', [0.55, 0.55, 0.55]], steel: ['เหล็กรูปพรรณ', [0.85, 0.55, 0.20]], purlin: ['แป', [0.55, 0.60, 0.65]], roof: ['หลังคา', [0.65, 0.30, 0.25]], wall: ['ผนัง', [0.93, 0.80, 0.68]], lift: ['ผนังลิฟต์', [0.62, 0.64, 0.68]], sheet: ['แผ่นมุงหลังคา', [0.45, 0.60, 0.80]] };
   const G = {};   // หมวด → [{name, mat, tris}]
   const add = (cat, name, mat, tris, sub) => { if (tris.length) (G[cat] = G[cat] || []).push({ name, mat, tris, sub }); };
   const lvName = z => { const L = (M.grid.z || []).slice().sort((a, b) => a.z - b.z).filter(q => q.z <= z + 1e-3).pop(); return L ? `${String(L.n).replace(/\s*\([^)]*\)\s*$/, '')} (${(L.z >= 0 ? '+' : '') + (+L.z).toFixed(2)})` : (+z).toFixed(2); };   // v149: กลุ่มย่อยตามชั้น
@@ -11185,13 +11187,21 @@ function modelDAE(geomOnly) {
     return box8([C(0, -1, -1), C(0, 1, -1), C(0, 1, 1), C(0, -1, 1), C(1, -1, -1), C(1, 1, -1), C(1, 1, 1), C(1, -1, 1)]); };
   const mk = e => { const d = DES.mem[e.id]; return d && d.mark ? String(d.mark).split(' (')[0] : ''; };
   // เสา / คาน / เหล็กหลังคา (ชิ้นส่วนจริงทั้งหมดในแบบจำลองวิเคราะห์)
-  for (const e of A.mem) { const rc = KS.parseRC(e.sec), Dc = KS.circD(e.sec), roof = String(e.id).startsWith('R'), nm = `${mk(e) || e.id} ${String(e.sec).replace('RC ', '')}`.trim();
+  for (const e of A.mem) { if (e.sw || e.swRigid || /^SW\d/.test(String(e.sec))) continue;   /* v397: ชิ้นวิเคราะห์ของผนังลิฟต์ → ส่งออกเป็นผนังจริงด้านล่าง */
+    const rc0 = KS.parseRC(e.sec), rc = rc0 && e.kind === 'C' && e.rot ? [rc0[1], rc0[0]] : rc0, Dc = KS.circD(e.sec), tr = e.src && (e.src.tr != null || /^tr/.test(e.src.role || '')), roof = String(e.id).startsWith('R') || tr, nm = `${mk(e) || e.id} ${String(e.sec).replace('RC ', '')}`.trim();
     const zl = lvName(Math.min(e.a[2], e.b[2]));
     if (e.kind === 'C' && Dc) { add('เสา', nm, 'column', prism(Array.from({ length: 16 }, (_, i) => [e.a[0] + Dc / 200 * Math.cos(i * Math.PI / 8), e.a[1] + Dc / 200 * Math.sin(i * Math.PI / 8)]), Math.min(e.a[2], e.b[2]), Math.max(e.a[2], e.b[2])), 'เสา ' + zl); continue; }
     if (rc) { add(e.kind === 'C' ? 'เสา' : 'คาน', nm, e.kind === 'C' ? 'column' : 'beam', memBox(e.a, e.b, rc[0] / 100, rc[1] / 100, (e.src && e.src.zoff != null) ? +e.src.zoff : e.kind === 'B'), (e.kind === 'C' ? 'เสา ' : e.stairBeam ? 'คานรับบันได ' : /^คาน/.test(zl) ? '' : 'คาน ') + zl); continue; }
     const q = String(e.sec).match(/(\d+)x(\d+)/), hd = q ? +q[1] / 1000 : 0.1, bw = q ? +q[2] / 1000 * (/^2C/.test(e.sec) ? 2 : 1) : 0.05;
-    const RN = { ridge: 'อกไก่', hip: 'ตะเฆ่สัน', valley: 'ตะเฆ่ราง', rafter: 'จันทัน', fascia: 'เชิงชาย', post: 'ดั้ง', tie: 'ขื่อ/ค้ำยัน' }, rn = RN[e.role] || 'เหล็ก';
-    add(roof ? 'โครงหลังคาเหล็ก' : 'เหล็กรูปพรรณ', `${rn} ${e.sec}`, 'steel', memBox(e.a, e.b, bw, hd, (e.src && e.src.zoff != null) ? +e.src.zoff : roof ? 'up' : false), roof ? rn : null); }   // v145: โครงหลังคาวางบนแนว (ตรงกับในโปรแกรม)
+    const RN = { ridge: 'อกไก่', hip: 'ตะเฆ่สัน', valley: 'ตะเฆ่ราง', rafter: 'จันทัน', fascia: 'เชิงชาย', post: 'ดั้ง', tie: 'ขื่อ/ค้ำยัน', trTC: 'คอร์ดบนโครงถัก', trBC: 'คอร์ดล่างโครงถัก', trW: 'เอวโครงถัก', trWE: 'เสาตั้งปลายโครงถัก', trP: 'แปโครงถัก' }, rn = RN[e.role || (e.src && e.src.role)] || 'เหล็ก';
+    add(roof ? 'โครงหลังคาเหล็ก' : 'เหล็กรูปพรรณ', `${rn} ${e.sec}`, (e.src && e.src.role === 'trP') ? 'purlin' : 'steel', memBox(e.a, e.b, bw, hd, (e.src && e.src.zoff != null) ? +e.src.zoff : roof && !tr ? 'up' : false), roof ? rn : null); }   // v145: โครงหลังคาวางบนแนว (ตรงกับในโปรแกรม)
+  // v397: ผนังลิฟต์ (รวมช่วงใต้ดินที่หนาแยก + ผนังเหนือประตู)
+  for (const w of (M.swalls || [])) { try { for (const pc of swPieces(w)) add('ผนังลิฟต์', `LCW-${w.id} t${Math.round((+w.t || 15))}`, 'lift', prism(pc.Q, pc.z0, pc.z1), lvName(pc.z0)); } catch (er) { console.error(er); } }
+  // v397: แผ่นมุงบนโครงถัก — ต่อคอร์ดบนระหว่างโครงถักที่อยู่ติดกัน
+  for (const t of (M.trusses || [])) { try { const ax = t.span === 'y' ? 0 : 1, TC = A.mem.filter(e => e.src && e.src.tr === t.id && e.src.role === 'trTC'), by = {}, kO = e => { const o = 1 - ax; return [e.a[o], e.a[2], e.b[o], e.b[2]].map(v => v.toFixed(2)).join('|'); };
+      for (const e of TC) { const u = Math.round(e.a[ax] * 100) / 100; (by[u] = by[u] || {})[kO(e)] = e; } const us = Object.keys(by).map(Number).sort((a, b) => a - b), T = [], lift = 0.08;
+      for (let i = 0; i + 1 < us.length; i++) for (const k in by[us[i]]) { const e0 = by[us[i]][k], e1 = by[us[i + 1]][k]; if (!e1) continue; const up = p => [p[0], p[1], p[2] + lift]; T.push(...quad(up(e0.a), up(e0.b), up(e1.b), up(e1.a))); }
+      add('หลังคา', 'แผ่นมุง ' + ((KS.ROOFING && KS.ROOFING[t.roofing] && KS.ROOFING[t.roofing][0]) || t.roofing || '') + ' (โครงถัก)', 'sheet', T); } catch (er) { console.error(er); } }
   // พื้น
   for (const s of M.slabs) { if (s.kind === 'none') continue; const d = DES.slab[s.id], t = (s.kind === 'pc' ? (d && d.t) || ((+s.top || 5) + 5) : s.t || 10) / 100, m = slabMark(s);
     const poly = s.poly ? s.poly : [[s.x1, s.y1], [s.x2, s.y1], [s.x2, s.y2], [s.x1, s.y2]]; add('พื้น', `${m} t${Math.round(t * 100)}`, 'slab', prism(poly, s.z - t, s.z), 'พื้น ' + lvName(s.z)); }
@@ -11208,7 +11218,8 @@ function modelDAE(geomOnly) {
   for (const st of M.stairs) { try { const g = KS.stairGeom(st), T = []; for (const F of stairSolid(st, g)) T.push(...(F.q.length === 4 && !F.cap ? quad(...F.q) : earcut(F.q))); add('บันได', (DES.stair && DES.stair[st.id] && DES.stair[st.id].mark) || 'ST-' + (M.stairs.indexOf(st) + 1), 'stair', T); } catch (e) { console.error(e); } }
   // ฐานราก + เสาเข็ม
   for (const i in DES.found) { if (DES.found[i].slave) continue; const f = DES.found[i], n = A.nodes[i], zt = n.z, zb = zt - (f.h || 50) / 100; add('ฐานราก', f.mark, 'footing', prism(KS.footPoly(f).map(p => [n.x + p[0], n.y + p[1]]), zb, zt));
-    if (f.layout) { const pd = (M.found && M.found.pileD) || 0.22, Lp = (M.found && M.found.pileL) || 12; for (const [px, py] of f.layout) add('เสาเข็ม', `เข็ม ${f.mark}`, 'pile', prism([[n.x + px - pd / 2, n.y + py - pd / 2], [n.x + px + pd / 2, n.y + py - pd / 2], [n.x + px + pd / 2, n.y + py + pd / 2], [n.x + px - pd / 2, n.y + py + pd / 2]], zb - Lp, zb)); } }
+    if (f.layout) { const ov = (KS.footOv ? KS.footOv(M, n) : null) || {}, PT = KS.PILES[ov.pileType || (M.found && M.found.pileType)] || null, pd = PT ? PT[1] : (M.found && M.found.pileD) || 0.22, Lp = +ov.pileL || (M.found && M.found.pileL) || 12, rnd = PT && /Spun|เข็มเจาะ|ไมโครไพล์/.test(PT[4]);   /* v397: ขนาด/ความยาวตามชนิดเข็มจริง */
+      for (const [px, py] of f.layout) add('เสาเข็ม', `เข็ม ${f.mark} ${PT ? PT[0] : ''} ยาว ${Lp} ม.`, 'pile', prism(rnd ? Array.from({ length: 12 }, (_, k) => [n.x + px + pd / 2 * Math.cos(k * Math.PI / 6), n.y + py + pd / 2 * Math.sin(k * Math.PI / 6)]) : [[n.x + px - pd / 2, n.y + py - pd / 2], [n.x + px + pd / 2, n.y + py - pd / 2], [n.x + px + pd / 2, n.y + py + pd / 2], [n.x + px - pd / 2, n.y + py + pd / 2]], zb - Lp, zb)); } }
   // ผนังบนคาน
   const WT = { b05: 0.10, b10: 0.20, aac: 0.10, blk: 0.10, gyp: 0.10, par: 0.10, cus: 0.10 };
   if (false) for (const e of M.members) if (e.wall && e.kind === 'B') {   // v133: ผนังเป็นน้ำหนักบนคาน — ไม่ส่งออกเป็นชิ้นในโมเดล 3 มิติ
@@ -11439,7 +11450,7 @@ function modelIFC() {
   P(`IFCRELAGGREGATES('${gid()}',${OH},$,$,${BD},(${ST.map(s => s.id).join(',')}))`);
   const stOf = z => { let s = ST[0]; for (const t of ST) if (+t.l.z <= z + 0.02) s = t; return s; };
   const MAT = {}, matOf = k => MAT[k] = MAT[k] || { id: P(`IFCMATERIAL(${S(k)})`), el: [] };
-  const TY = { 'เสา': ['IFCCOLUMN', 'bot'], 'คาน': ['IFCBEAM', 'top'], 'พื้น': ['IFCSLAB', 'top', '.FLOOR.'], 'บันได': ['IFCSTAIRFLIGHT', 'bot'], 'ฐานราก': ['IFCFOOTING', 'low', '.PAD_FOOTING.'], 'เสาเข็ม': ['IFCPILE', 'low', '.DRIVEN.,$'], 'โครงหลังคาเหล็ก': ['IFCMEMBER', 'bot'], 'เหล็กรูปพรรณ': ['IFCMEMBER', 'bot'], 'แป': ['IFCMEMBER', 'bot'], 'หลังคา': ['IFCCOVERING', 'bot', '.ROOFING.'] };
+  const TY = { 'เสา': ['IFCCOLUMN', 'bot'], 'คาน': ['IFCBEAM', 'top'], 'พื้น': ['IFCSLAB', 'top', '.FLOOR.'], 'บันได': ['IFCSTAIRFLIGHT', 'bot'], 'ฐานราก': ['IFCFOOTING', 'low', '.PAD_FOOTING.'], 'เสาเข็ม': ['IFCPILE', 'low', '.DRIVEN.,$'], 'โครงหลังคาเหล็ก': ['IFCMEMBER', 'bot'], 'เหล็กรูปพรรณ': ['IFCMEMBER', 'bot'], 'แป': ['IFCMEMBER', 'bot'], 'หลังคา': ['IFCCOVERING', 'bot', '.ROOFING.'], 'ผนังลิฟต์': ['IFCWALL', 'bot', '.SHEAR.'] };   /* v397 */
   let n = 0;
   for (const cat of Object.keys(G)) { const ty = TY[cat] || ['IFCBUILDINGELEMENTPROXY', 'bot', '$'], mat = /เหล็ก|แป/.test(cat) ? 'Steel' : cat === 'หลังคา' ? 'Roofing' : `Concrete fc'=${M.fc} ksc`;
     for (const o of G[cat]) { const pts = {}, pid = p => { const k = p.map(v => R(v)).join(','); return pts[k] || (pts[k] = P(`IFCCARTESIANPOINT((${k}))`)); };
