@@ -5676,21 +5676,21 @@ function footSuggest(i, T) {   // ลองขยายฐาน/ความห
       const a = tryD(Object.assign({}, base, { Bx: 0, By: 0, h: 0, db: 0, nb: 0 })); if (a && a.ok && (base.h || base.db || base.Bx)) out.push(`💡 หรือปล่อยขนาด/ความหนา/เหล็กเป็นอัตโนมัติ → ${esc(a.label)} · ${esc(a.bars)} ผ่าน`); } }
   finally { if (keep === undefined) delete ov[k]; else ov[k] = keep; }
   return out; }
-function footAutoOne(i) {   /* v403: แก้เฉพาะฐานนี้ — เลือกชนิด/ความยาวเข็ม (ชนิดเดียวกับโครงการ) ที่ผ่านและถูกสุด แล้ววิเคราะห์ใหม่ตรวจซ้ำจนผ่าน */
+function footAutoOne(i, quiet) {   /* v403: แก้เฉพาะฐานนี้ — เลือกชนิด/ความยาวเข็ม (ชนิดเดียวกับโครงการ) ที่ผ่านและถูกสุด แล้ววิเคราะห์ใหม่ตรวจซ้ำจนผ่าน */
   if (!A || !DES) runFEM(); if (!DES || !DES.found[i]) return; const ov = M.found.ov = M.found.ov || {}, k = fKeyOf(i), keep = ov[k] ? Object.assign({}, ov[k]) : undefined, f0 = DES.found[i], mk = f0.mark, F = M.found;
-  if (f0.comb) { toast('ฐานรากร่วม — แก้ที่หน้าต่างฐานรากร่วม', 1); return; }
+  if (f0.comb) { if (quiet) return { ok: false, why: 'ฐานรากร่วม' }; toast('ฐานรากร่วม — แก้ที่หน้าต่างฐานรากร่วม', 1); return; }
   const tryD = t => { ov[k] = t; try { return KS.designFooting(A, i); } catch (e) { return null; } }, C = [];
   try { if (f0.np && F.useSoil && KS.soilNew(F)) { const fam = (KS.PILES[(keep && keep.pileType) || f0.pileType || F.pileType] || [])[4], base = { type: 'pile' }; if (keep && keep.mesh) base.mesh = keep.mesh; if (keep && keep.h) base.h = keep.h;
       const byK = {}; for (const o of KS.pileOpts(F, fam)) (byK[o.k] = byK[o.k] || []).push(o);
       for (const kk in byK) { let n = 0; for (const o of byK[kk]) { const t = Object.assign({}, base, { pileType: kk, pileL: o.L }), f = tryD(t); if (f && f.ok) { C.push({ T: t, f, cost: footCost(f) + f.np * o.c1, txt: `${KS.PILES[kk][0]} ยาว ${o.L} ม. × ${f.np} ต้น · ${f.label}` }); if (++n >= 3) break; } } } }
     else { const b = footFix(i); if (b) C.push({ T: b.T, f: b.f, cost: b.cost, txt: b.f.label }); } }
   finally { if (keep === undefined) delete ov[k]; else ov[k] = keep; }
-  if (!C.length) { dlg('⚡ แก้ฐานราก ' + mk, `<p>ไม่พบเข็มชนิด/ความยาวที่ทำให้ฐานนี้ผ่าน${f0.liftCap ? ' (ฐานปล่องลิฟต์ ≤ 9 ต้น ใต้ผนัง)' : ''}</p><p class="note">ลองเปลี่ยนชนิดเข็ม (เข็มเจาะ/Spun) ที่ ตั้งค่าฐานราก → เลือกเอง หรือตรวจข้อมูลดิน</p>`); return; }
-  C.sort((a, b) => a.cost - b.cost); snapshot(); let done = null;
+  if (!C.length) { if (quiet) return { ok: false, why: `${mk}: ไม่พบเข็มชนิด/ความยาวที่ผ่าน${f0.liftCap ? ' (ฐานลิฟต์ ≤ 9 ต้น ใต้ผนัง)' : ''} — ลองเข็มเจาะ/Spun` }; dlg('⚡ แก้ฐานราก ' + mk, `<p>ไม่พบเข็มชนิด/ความยาวที่ทำให้ฐานนี้ผ่าน${f0.liftCap ? ' (ฐานปล่องลิฟต์ ≤ 9 ต้น ใต้ผนัง)' : ''}</p><p class="note">ลองเปลี่ยนชนิดเข็ม (เข็มเจาะ/Spun) ที่ ตั้งค่าฐานราก → เลือกเอง หรือตรวจข้อมูลดิน</p>`); return; }
+  C.sort((a, b) => a.cost - b.cost); if (!quiet) snapshot(); let done = null;
   for (const c of C.slice(0, 10)) { let t = Object.assign({}, c.T); for (let g = 0; g < 4; g++) { ov[k] = t; changed(); runFEM(); const f = DES && DES.found[i]; if (!f) break; if (f.ok) { done = { c, f, t }; break; }
       const dw = colDowelChk(i); if (dw && !dw.ok) { t = Object.assign({}, t, { h: (f.h || 50) + 10 }); continue; } break; } if (done) break; }
-  if (!done) { if (keep === undefined) delete ov[k]; else ov[k] = keep; changed(); runFEM(); dlg('⚡ แก้ฐานราก ' + mk, `<p>ลอง ${Math.min(10, C.length)} ทางเลือกแล้ว ยังไม่ผ่านเมื่อวิเคราะห์ทั้งอาคาร (เช่น แรงด้านข้าง/ระยะฝังเหล็กเสา) — คืนค่าเดิมแล้ว</p><p class="note">${footWhy(DES.found[i]).join('<br>')}</p>`); return; }
-  const f = done.f; renderToolPanel && renderToolPanel(); draw && draw();
+  if (!done) { if (keep === undefined) delete ov[k]; else ov[k] = keep; changed(); runFEM(); if (quiet) return { ok: false, why: `${mk}: ${footWhy(DES.found[i]).join(' · ').replace(/<[^>]+>/g, '')}` }; dlg('⚡ แก้ฐานราก ' + mk, `<p>ลอง ${Math.min(10, C.length)} ทางเลือกแล้ว ยังไม่ผ่านเมื่อวิเคราะห์ทั้งอาคาร (เช่น แรงด้านข้าง/ระยะฝังเหล็กเสา) — คืนค่าเดิมแล้ว</p><p class="note">${footWhy(DES.found[i]).join('<br>')}</p>`); return; }
+  const f = done.f; if (quiet) return { ok: true, txt: `${mk}: ${KS.PILES[done.t.pileType] ? KS.PILES[done.t.pileType][0] + ' ยาว ' + done.t.pileL + ' ม.' : ''} · ${f.label}` }; renderToolPanel && renderToolPanel(); draw && draw();
   dlg('⚡ แก้ฐานราก ' + mk + ' — ผ่านแล้ว', `<p>ฐานนี้ใช้ <b>${esc(KS.PILES[done.t.pileType] ? KS.PILES[done.t.pileType][0] + ' ยาว ' + done.t.pileL + ' ม.' : '')} ${f.np ? f.np + ' ต้น' : ''}</b> · ${esc(f.label)} · ${esc(f.bars)}</p>
     <p>แรงต่อเข็ม ${f.np ? fmt(f.Rmax / 1000, 1) + ' / Q<sub>a</sub> ' + fmt(f.Qp / 1000, 1) + ' ตัน' : ''} · ราคาฐาน+เข็ม ≈ ${fmt(done.c.cost)} บาท (ถูกสุดที่ผ่าน)</p>
     <p class="note">เปลี่ยนเฉพาะฐานนี้ (เข็มฐานอื่นตามค่าตั้งโครงการเหมือนเดิม) · ย้อนกลับได้ด้วย Undo · แก้เองได้ที่ ✎ แก้ไขฐานราก (ช่องชนิด/ความยาว/จำนวนเข็ม)</p>
@@ -6719,6 +6719,7 @@ function unifySteel(quiet, runMode) {
   const C = cnt(), msg = [...new Set(ows.map(o => o.pick))].sort((a, b) => W(b) - W(a)).map(x => `${x} (${C[x]} ชิ้น: ${ows.filter(o => o.pick === x).map(o => o.name).join('/')})`).join(' · ');
   if (!quiet) toast(`🧩 รวมเบอร์เหล็กรูปพรรณ: ${n0} → ${n1} เบอร์ (รวมแป) · ${msg}${countFails() ? ` · ยังไม่ผ่าน ${countFails()} รายการ` : ''}`, !!countFails(), 12000);
   return { n0, n1, pick: Object.fromEntries(ows.map(o => [o.name, o.pick])) }; }
+let AUTOFIX_FOOT = [];
 function autoFix() {
   if (!A) runFEM(); if (!A) return; snapshot(); let it = 0, changedN = 0; const CF = [];
   if (unifyRoofSecs()) { A = KS.analyze(M); DES = KS.designAll(A); changedN++; }
@@ -6739,6 +6740,7 @@ function autoFix() {
     { const FX = []; for (const i in DES.found) if (!DES.found[i].ok) { const b = footFix(+i); if (b) FX.push([fKeyOf(+i), b, 'ฐานราก ' + (DES.found[i].mark || '') + ' @ ' + nodeName(A.nodes[+i])]); }   // v244: ฐานรากไม่ผ่าน → ขนาด Bx×By/ความหนา/เหล็ก หรือจำนวนเข็ม ที่ผ่านและถูกสุด
       if (FX.length) { const ov = M.found.ov = M.found.ov || {}; for (const [k, b, nm] of FX) { ov[k] = b.T; CF.push({ id: nm, how: b.f.label + ' · ' + b.f.bars, cost: b.cost, old: b.old, alt: b.alt ? [{ how: b.alt.f.label + ' · ' + b.alt.f.bars, cost: b.alt.cost }] : [] }); } ch += FX.length; } }
     if (!ch) break; changedN += ch; unifyArcSecs(); A = null; try { A = KS.analyze(M); DES = KS.designAll(A); } catch (er) { toast(er.message, 1); break; } if (!countFails()) break; }
+  { const FA = []; for (let r = 0; r < 2 && DES; r++) { const bad = Object.keys(DES.found).filter(i => !DES.found[i].ok); if (!bad.length) break; for (const i of bad) { if (!DES.found[i] || DES.found[i].ok) continue; const o = footAutoOne(+i, true); if (o) FA.push(o); if (o && o.ok) { changedN++; CF.push({ id: 'ฐานราก ' + o.txt.split(':')[0], how: o.txt, cost: 0, alt: [] }); } } } AUTOFIX_FOOT = FA; }   /* v406: ฐานรากยังไม่ผ่าน → แก้เข็มเฉพาะฐาน (ชนิด/ความยาว/จำนวน) + วิเคราะห์ซ้ำ */
   CHEAP_LOG = CF;
   const us = unifySteel(true);   /* v165: ชิ้นเหล็กที่ขยายทีละชิ้น → รวมเป็นเบอร์เดียวต่อกลุ่ม */
   try { recordDesign('Auto Fix'); } catch (er) { } save(); MODES = null; setStatus(); refresh(); toast((countFails() ? `Auto Fix: ปรับ ${changedN} ครั้ง ยังไม่ผ่าน ${countFails()} รายการ` : `Auto Fix: ปรับ ${changedN} ครั้ง – ผ่านทุกรายการ`) + (CF.length ? ` · เลือกวิธีถูกสุด ${CF.length} ชิ้น (ดูเหตุผล: Design Summary → 💰)` : '') + (us ? ` · เหล็กรูปพรรณ ${us.n0}→${us.n1} เบอร์` : ''), !!countFails(), 6000);
@@ -7339,7 +7341,9 @@ function tiaExec(a) {
     case 'wind': { snapshot(); M.wind.on = a.on !== false; if (a.prov && PROVINCES[a.prov]) { setProjProv(a.prov); } changed(); return M.wind.on ? `คิดแรงลม มยผ. 1311-50${a.prov ? ` จังหวัด${a.prov} (กลุ่ม ${M.wind.zone})` : ''} แล้วครับ` : 'ปิดการคิดแรงลมแล้วครับ'; }
     case 'run': { if (!M.members.length) return 'ยังไม่มีชิ้นส่วนให้วิเคราะห์ครับ'; runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จครับ ลองตรวจจุดรองรับหรือชิ้นส่วนที่ไม่ต่อกัน'; const f = countFails(); return `วิเคราะห์เสร็จแล้วครับ ${A.mem.length} ชิ้นส่วน ${f ? `ไม่ผ่าน ${f} รายการ ลองสั่ง "แก้ให้ผ่าน" ได้ครับ` : 'ผ่านทุกรายการ'}`; }
     case 'design': if (!DES) runFEM(); if (!DES) return 'วิเคราะห์ไม่สำเร็จครับ'; dlgDesign(); return `เปิดสรุปผลการออกแบบแล้วครับ ${countFails() ? 'ไม่ผ่าน ' + countFails() + ' รายการ' : 'ผ่านทั้งหมด'}`;
-    case 'autofix': if (!A) runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จครับ'; autoFix(); return countFails() ? `ปรับแล้วยังไม่ผ่าน ${countFails()} รายการครับ` : 'ปรับหน้าตัดจนผ่านทุกรายการแล้วครับ';
+    case 'autofix': { if (!A) runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จครับ'; for (let r = 0; r < 3 && countFails(); r++) autoFix(); const okF = (AUTOFIX_FOOT || []).filter(o => o.ok).map(o => o.txt), n = countFails();   /* v406: ทำซ้ำจนผ่าน + บอกว่าแก้อะไร/ค้างเพราะอะไร */
+      if (!n) return 'แก้จนผ่านทุกรายการแล้วครับ ✓' + (okF.length ? ` · ฐานราก: ${okF.join(' · ')}` : '') + ' (Undo ย้อนได้)';
+      const L2 = failList().slice(0, 3).map(x => `${x.name}: ${String(x.why).replace(/<[^>]+>/g, '').slice(0, 140)}`); return `ยังไม่ผ่าน ${n} รายการครับ — ${L2.join(' | ')}${okF.length ? ` · แก้ฐานรากแล้ว: ${okF.join(' · ')}` : ''}`; }
     case 'optimize': if (!A) runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จครับ'; optimize(); return 'ลดหน้าตัดเหล็กที่ใช้งานน้อยให้แล้วครับ';
     case 'report': if (!A) runFEM(); if (!A) return 'วิเคราะห์ไม่สำเร็จครับ'; openReport(); return 'เปิดรายการคำนวณ A4 ให้แล้วครับ กดปุ่ม "📄 บันทึก PDF" ด้านบนได้เลย';
     case 'compare': dlgCompare(); return 'เปิดหน้าเปรียบเทียบการออกแบบแล้วครับ';
@@ -10240,14 +10244,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 405</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 406</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 405 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 406 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -11315,7 +11319,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 405;
+const KC_VER = 406;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
