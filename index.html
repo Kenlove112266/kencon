@@ -2607,7 +2607,7 @@ const RIB = {
   ANALYSIS: [['unlock', '🔓', 'Unlock Model'], ['run', '▶', 'Run FEM Solver'], ['pdelta', 'PΔ', 'P-Delta'], ['modal', '≋', 'Modal Analysis'], ['r:plateMx', '▦', 'Slab FEM'], ['combos', '∑', 'Load Combos'], ['r:react', '⇡', 'Reactions'], ['collapse', '💥', 'การพังทลาย (Collapse)'], ['opts', '⚙', 'Analysis Options']],
   DESIGN: [['dsum', '✔', 'Design Summary'], ['fails', '❌', 'ชิ้นที่ไม่ผ่าน'], ['autofix', '🛠', 'Auto Fix'], ['csug', '💡', 'ข้อเสนอประหยัด'], ['marks', '🔢', 'จำนวนเบอร์'], ['float', '⚠', 'ชิ้นส่วนลอย'], ['torch', '⟳', 'แรงบิด (เลือก/ยกเลิก)'], ['cmp', '📊', 'เปรียบเทียบ'], ['seis', '⛓', 'ปลอกถี่/ทาบสลับ'], ['d:rebar', '⫴', 'Rebar View'], ['d:glabel', 'B1', 'Group Label'], ['found', '⬓', 'Foundation'], ['fcomb', '⧉', 'ฐานรากร่วม'], ['t:fsel', '⬚', 'Select Footing'], ['t:fadd', '⊞', 'Add Footing'], ['fopts', '⚙', 'ตั้งค่าฐานราก'], ['soil', '🪨', 'ข้อมูลดิน']],
   RESULTS: [['r:model', '◇', 'Model'], ['r:M', 'M', 'Moment M3'], ['r:V', 'V', 'Shear V2'], ['r:P', 'P', 'Axial P'], ['r:def', '〜', 'Deflection'], ['r:contour', '🌈', 'Disp. XYZ'], ['r:dispZ', '↧', 'Disp. Z'], ['r:stress', '▥', 'Stress'], ['r:react', '⇡', 'Reactions'], ['r:ratio', '%', 'Design Ratio'], ['r:plateMx', 'Mx', 'Slab Mx (Plate)'], ['r:plateMy', 'My', 'Slab My (Plate)'], ['anim', '▶', 'Animation']],
-  REPORT: [['report', '📄', 'รายการคำนวณ A4'], ['soilrep', '🪨', 'รายงานข้อมูลดิน'], ['boq', '🧮', 'สรุป BOQ'], ['barcut', '🧾', 'แบบบาร์คัตเหล็ก'], ['ckl', '✅', 'Checklist ก่อนเท'], ['pour', '🚚', 'แผนเทคอนกรีต / ไม้แบบ'], ['permit', '🏛', 'ชุดยื่นขออนุญาต'], ['rev', '🔁', 'เทียบฉบับแก้ไข (Rev.)'], ['repone', '🧾', 'แยกรายการคำนวณ'], ['asdrawn', '📐', 'ตามแบบ ↔ โปรแกรม'], ['cadx', '🗂', 'ส่งออก AutoCAD / SketchUp / IFC'], ['proj', '📝', 'ข้อมูลโครงการ / ผู้จัดทำ'], ['cmp', '📊', 'เปรียบเทียบการออกแบบ']],
+  REPORT: [['report', '📄', 'รายการคำนวณ A4'], ['repeq', '🧮', 'รายการคำนวณ + สมการ'], ['soilrep', '🪨', 'รายงานข้อมูลดิน'], ['boq', '🧮', 'สรุป BOQ'], ['barcut', '🧾', 'แบบบาร์คัตเหล็ก'], ['ckl', '✅', 'Checklist ก่อนเท'], ['pour', '🚚', 'แผนเทคอนกรีต / ไม้แบบ'], ['permit', '🏛', 'ชุดยื่นขออนุญาต'], ['rev', '🔁', 'เทียบฉบับแก้ไข (Rev.)'], ['repone', '🧾', 'แยกรายการคำนวณ'], ['asdrawn', '📐', 'ตามแบบ ↔ โปรแกรม'], ['cadx', '🗂', 'ส่งออก AutoCAD / SketchUp / IFC'], ['proj', '📝', 'ข้อมูลโครงการ / ผู้จัดทำ'], ['cmp', '📊', 'เปรียบเทียบการออกแบบ']],
   DISPLAY: [['vm:wire', '⬚', 'Wireframe'], ['d:solid', '◼', 'Solid'], ['d:xray', '◌', 'X-Ray'], ['d:rebar', '⫴', 'Rebar View'], ['d:glabel', 'B1', 'Group Label'], ['d:walls', '▭', 'แนวผนัง (แปลน)'], ['d:loads', '⇣', 'แสดงน้ำหนัก'], ['d:labels', 'Aa', 'ค่าตัวเลข'], ['d:slabs', '▰', 'แสดงพื้น'], ['d:purlins', '≡', 'แสดงแป'], ['d:legend', '▤', 'สีหน้าตัด'], ['d:found', '⬓', 'แสดงฐานราก'], ['section', '✂', 'ตัดเซคชั่น'], ['theme', '🎨', 'ธีมสี'], ['qual', '◈', 'คุณภาพภาพ']],
 };
 let TAB = 'HOME';
@@ -2641,7 +2641,7 @@ function isOn(k) {
   if (k === 'anim') return V.anim;
   return false;
 }
-const KC_HEAVY = new Set(['barcut', 'marks', 'csug', 'report', 'collapse', 'pdelta', 'ckl', 'boq', 'permit', 'repone']);   /* v410: คำสั่งที่ใช้เวลา → ขึ้นแถบ ⏳ ทันทีที่กด แล้วค่อยคำนวณ */
+const KC_HEAVY = new Set(['barcut', 'marks', 'csug', 'report', 'repeq', 'collapse', 'pdelta', 'ckl', 'boq', 'permit', 'repone']);   /* v410: คำสั่งที่ใช้เวลา → ขึ้นแถบ ⏳ ทันทีที่กด แล้วค่อยคำนวณ */
 function cmd(k) {
   if (KC_HEAVY.has(k) && !cmd.go) { if (KC_BUSY) return; let n = k; try { for (const t in RIB) for (const x of RIB[t]) if (x[0] === k) n = x[2]; } catch (e) { } return kcBusyRun(async () => { await KC_TICK('กำลังทำ: ' + n + ' …'); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); cmd.go = 1; try { const x = cmd(k); if (x && x.then) await x; } finally { cmd.go = 0; } }); }
   if (!/^(r:|d:|vm:|s:)/.test(k) && !['collapse', 'iso', 'isoall', 'theme', 'qual', 'rndcol', 'rstcol', 't:select'].includes(k)) pcGuard();
@@ -2667,7 +2667,7 @@ function cmd(k) {
     mload: dlgMemberLoad, unisteel: () => { unifySteel(); try { recordDesign('รวมเบอร์เหล็ก'); } catch (er) { } }, pdelta: () => { snapshot(); M.pdelta = !M.pdelta; changed(); renderRibbon(); runFEM(); toast(M.pdelta ? 'เปิด P-Delta (คิดผลการเซจากแรงอัด)' : 'ปิด P-Delta'); }, verify: dlgVerify, dxf: exportDXF, units: () => dlg('Units — หน่วยแสดงผล', `<div class="grid2"><label>หน่วยแรง / โมเมนต์</label><select id="un">${Object.entries(UNITS).map(([k, u]) => `<option value="${k}" ${(M.units || 'kg') === k ? 'selected' : ''}>${u[1]} , ${u[2]}</option>`).join('')}</select><label>ความยาว</label><b>เมตร (m) · หน้าตัด ซม. · หน่วยแรง ksc</b></div><p class="note">ใช้กับผลวิเคราะห์ แผนภาพ แรงปฏิกิริยา ผลออกแบบ และรายการคำนวณ · ข้อมูลน้ำหนักบรรทุกยังกรอกเป็น kg, kg/m, kg/m²</p>`, () => { M.units = v('un'); save(); refresh(); renderRibbon(); toast('หน่วย: ' + uF() + ', ' + uM()); }), unlock: () => { A = null; DES = null; MODES = null; V.show = 'model'; setStatus(); refresh(); toast('ปลดล็อกโมเดลแล้ว – แก้ไขได้ (ผลวิเคราะห์ถูกล้าง)'); }, dcheck: () => { if (!A) runFEM(); else { DES = KS.designAll(A); setStatus(); refresh(); try { recordDesign('Design Check'); } catch (er) { } } dlgDesign(); }, cmp: () => dlgCompare(), seis: () => dlgSeis(), autofix: () => kcBusyRun(() => autoFixA()), optim: optimize, windflow: () => { V.wflow = !V.wflow; renderRibbon(); if (V.wflow) flowAnim(); else draw(); }, move: dlgMove, mirror: dlgMirror, rotate: dlgRotate, break: breakSel, grp: () => { if (!DES) runFEM(); PTAB = 'Design'; renderProps(); }, aload: dlgAreaLoad, wind: dlgWind, eq: dlgEq, combos: dlgCombos, run: runFEM, modal: runModal, dsum: dlgDesign,
     fcomb: dlgComb, float: dlgFloat, found: () => { if (!A) runFEM(); V.found = true; setView('xy', 0); renderRibbon(); dlgFoundation(); }, fopts: dlgFoundOpts, soil: () => dlgSoil(),
     anim: () => { V.anim = !V.anim; renderRibbon(); if (V.anim) animate(); else draw(); },
-    cadx: dlgExportCAD, report: openReport, repone: dlgRepPick, soilrep: () => openSoilReport(), asdrawn: () => hasDwg() ? dlgAsDrawnResult() : dlgAsDrawn(), theme: () => dlgTheme(), section: () => secTool(),
+    cadx: dlgExportCAD, report: openReport, repeq: () => { REP_EQ = true; openReport(); }, repone: dlgRepPick, soilrep: () => openSoilReport(), asdrawn: () => hasDwg() ? dlgAsDrawnResult() : dlgAsDrawn(), theme: () => dlgTheme(), section: () => secTool(),
   };
   if (F[k]) F[k]();
 }
@@ -9064,6 +9064,34 @@ function combCalcHTML(f) { const c = f.calc, F = M.found, R = (a, b) => `<tr><td
     ${R('เหล็กยาวบน', c.top ? `As = ${fmt(c.top.As, 2)} cm² → ${c.top.n}DB${c.top.d} @${fmt(c.top.sp, 1)} ซม.` : 'ไม่ต้อง (ไม่มีโมเมนต์ลบ)')}
     ${R('เหล็กขวาง (แถบใต้เสา c+d)', `Mu = ${c.tr.map(t => fmt(t.Mu)).join(' / ')} kg-m · As = ${fmt(c.AsT, 2)} cm²/ม. → DB${c.dbT}@${c.spT} ซม. ตลอดความยาวฐาน`)}
   </tbody></table><p class="note">ผล: ${f.ok ? '<b style="color:#15803d">ผ่าน</b>' : '<b style="color:#b91c1c">ไม่ผ่าน</b>'} · แรงดันดินเชิงเส้นตามเยื้องศูนย์ · ออกแบบตามแนวคานกลับหัวรับแรงดันดิน</p>${combSvg(f)}`; }
+
+/* v411: สมการแทนค่า — พื้น */
+function slabEqHTML(s, d, tw, dd) { try {
+  const fc = M.fc, fy = M.fy, pv = M.std === 3 ? 0.55 : M.std === 2 ? 0.75 : 0.85, b = 100, ms = [['ด้านสั้น', d.Ms, d.barS], ['ด้านยาว', d.Ml, d.barL]], asOf = t => { const m = String(t || '').match(/(\d+)\s*@\s*([\d.]+)/); if (!m) return 0; const db = +m[1] / 10, sp = +m[2] < 3 ? +m[2] * 100 : +m[2]; return Math.PI * db * db / 4 * 100 / sp; };
+  let h = ''; for (const [nm, Mm, bar] of ms) { if (!Mm) continue; const Mu = Math.max(Math.abs(Mm[0] || 0), Math.abs(Mm[1] || 0)); h += eqFlex({ t: `${nm} — โมเมนต์สูงสุด (ต่อความกว้าง 1 ม.)`, Mu, b, d: dd, fc, fy, As: asOf(bar), bars: bar, rmin: 0.0018 * tw / dd, rminTxt: `${eF(`0.0018${eV('t')}`, eV('d'))} = ${eF(`0.0018×${tw}`, eN(dd))}` }); }
+  if (d.Vu != null && d.pVc) { const Vc0 = 0.53 * Math.sqrt(fc) * b * dd; h += eH('แรงเฉือน (ต่อความกว้าง 1 ม.)') + eL(`${M.std === 3 ? '' : 'φ'}${eV('V', 'c')} = ${pv}×0.53${eS(eFc)}${eV('b')}${eV('d')} = ${pv}×0.53${eS(fc)}×100×${eN(dd)} = <b>${eChk(pv * Vc0, d.pVc, 0)} kg</b> ${d.Vu <= d.pVc ? '≥' : '&lt;'} ${eV('V', 'u')} = ${eN(d.Vu, 0)} kg${eOK(d.Vu <= d.pVc)}`); }
+  return h ? eB(`รายละเอียดการแทนค่าสูตร — ${esc(d.way || 'พื้น')} (หนา ${tw} ซม., d = ${eN(dd)} ซม.)`, h) : '';
+} catch (e) { console.error(e); return ''; } }
+/* v411: สมการแทนค่า — ฐานราก (เข็ม/แผ่) */
+function footEqHTML(f) { try {
+  const c = f.calc; if (!c) return ''; const fc = M.found.fc || M.fc, fy = M.fy, ph = M.std === 3 ? 0.55 : M.std === 2 ? 0.75 : 0.85, rt = Math.sqrt(fc), d = c.d, cs = c.cs || [0, 0], sdm = M.std !== 3, P = sdm ? 'φ' : '';
+  let h = '';
+  if (f.np) {
+    h += eH(`แรงต่อเข็ม (ฐานแข็งเกร็ง ${f.np} ต้น, ใช้งาน)`) + eL(`${eV('R', 'i')} = ${eF(`Σ${eV('P')} + ${eV('W', 'f')}`, eV('n'))} ± ${eF(`${eV('M', 'y')}${eV('x', 'i')}`, `Σ${eV('x')}²`)} ± ${eF(`${eV('M', 'x')}${eV('y', 'i')}`, `Σ${eV('y')}²`)} ⇒ ${eV('R', 'max')} = <b>${eN(f.Rmax / 1000)} ตัน</b> ${f.Rmax <= f.Qp * 1.0001 ? '≤' : '&gt;'} ${eV('Q', 'a')} = ${eN(f.Qp / 1000)} ตัน/ต้น${eOK(f.Rmax <= f.Qp * 1.0001)}`)
+      + eL(`${eV('R', 'min')} = ${eN(f.Rmin / 1000)} ตัน ${f.Rmin >= 0 ? '≥ 0 (ไม่มีแรงถอน)' : `→ แรงถอน ${f.Qt ? `≤ ${eV('Q', 't')} = ${eN(f.Qt / 1000)} ตัน/ต้น` : ''}`}${eOK(f.Rmin >= -(f.Qt || 0) - 1)}`)
+      + (c.Ru ? eL(`แรงต่อเข็มประลัยสูงสุด (ทุกกรณี Ultimate): ${eV('R', 'u,max')} = ${eN(c.Ru / 1000)} ตัน`) : '');
+  }
+  if (c.b0 && d && c.pVp) { const vc = c.vc1 ? Math.min(c.vc1, c.vc2, c.vc3) : 1.06 * rt, calc = ph * vc * c.b0 * d;
+    h += eH(`แรงเฉือนทะลุ (สองทาง) ที่ระยะ ${eF(eV('d'), '2')} จากผิวเสา`) + eL(`${eV('b', '0')} = 2(${eV('c', '1')} + ${eV('d')}) + 2(${eV('c', '2')} + ${eV('d')}) = 2(${cs[0]} + ${eN(d, 1)}) + 2(${cs[1]} + ${eN(d, 1)}) = ${eN(c.b0, 1)} cm`)
+      + eL(c.vc1 ? `${eV('v', 'c')} = min(1.06${eS(eFc)}, 0.53(1 + ${eF('2', 'β')})${eS(eFc)}, 0.27(${eF(`α<sub>s</sub>${eV('d')}`, eV('b', '0'))} + 2)${eS(eFc)}) = min(${eN(c.vc1)}, ${eN(c.vc2)}, ${eN(c.vc3)}) = ${eN(vc)} ksc` : `${eV('v', 'c')} = 1.06${eS(eFc)} = 1.06${eS(fc)} = ${eN(vc)} ksc`)
+      + eL(`${P}${eV('V', 'c')} = ${sdm ? 'φ' : ph + '×'}${eV('v', 'c')}${eV('b', '0')}${eV('d')} = ${ph}×${eN(vc)}×${eN(c.b0, 1)}×${eN(d, 1)} = <b>${eChk(calc, c.pVp, 0)} kg</b> ${(c.Vp || 0) <= c.pVp ? '≥' : '&lt;'} ${eV('V', 'u')} = ${eN(c.Vp || 0, 0)} kg${eOK((c.Vp || 0) <= c.pVp)}`); }
+  const one = (V, pV, B, ax) => { if (!pV || !d) return ''; const calc = ph * 0.53 * rt * B * d; return eL(`แนว ${ax}: ${P}${eV('V', 'c')} = ${ph}×0.53${eS(eFc)}${eV('B')}${eV('d')} = ${ph}×0.53${eS(fc)}×${eN(B, 0)}×${eN(d, 1)} = <b>${eChk(calc, pV, 0)} kg</b> ${(V || 0) <= pV ? '≥' : '&lt;'} ${eV('V', 'u')} = ${eN(V || 0, 0)} kg${eOK((V || 0) <= pV)}`); };
+  if (c.pV1x || c.pV1) { h += eH(`แรงเฉือนทางเดียว ที่ระยะ ${eV('d')} จากผิวเสา`); if (c.pV1x && c.pV1y) h += one(c.V1x, c.pV1x, (f.By || f.B || 0) * 100, 'X') + one(c.V1y, c.pV1y, (f.Bx || f.B || 0) * 100, 'Y'); else h += one(c.V1, c.pV1, (f.B || 0) * 100, 'วิกฤต'); }
+  const fl = (Mu, bb, B, ax) => bb && bb.As ? eqFlex({ t: `เหล็กล่างแนว ${ax} (กว้าง ${eN(B / 100)} ม.)`, Mu: Mu || 0, b: B, d, fc, fy, As: bb.As, bars: `${bb.n}DB${bb.d}${bb.sp ? ' @' + eN(bb.sp, 1) + ' ซม.' : ''}`, rmin: 0.0018 * f.h / d, rminTxt: `${eF(`0.0018${eV('h')}`, eV('d'))} = ${eF(`0.0018×${f.h}`, eN(d, 1))}` }) : '';
+  if (f.np && c.bx) h += fl(c.Mux, c.bx, (f.By || f.B) * 100, 'X') + fl(c.Muy, c.by, (f.Bx || f.B) * 100, 'Y');
+  if (f.plate) { const p = f.plate, ln = (t, a2, b2) => eL(`${t}: ${eN(a2)} ${a2 <= b2 * 1.0001 ? '≤' : '&gt;'} φ${eV('M', 'n')} = ${eN(b2)} ตัน·ม./ม.${eOK(a2 <= b2 * 1.0001)}`); h += eH('โมเมนต์ในฐานปล่องลิฟต์ — จากแผ่นพื้นบนสปริงเข็ม (ข้อ 0.2) (เข็มอยู่ใต้ผนังภายในขอบเขตปล่อง วิธีฐานแข็งเกร็งจึงให้โมเมนต์ที่ผิวเสาเป็นศูนย์)') + ln('โมเมนต์บวก (ท้องฐาน) แนว X', p.mx[0], p.C.bx) + ln('แนว Y', p.my[0], p.C.by) + ln('โมเมนต์ลบ (ผิวบน) แนว X', -p.mx[1], p.C.tx) + ln('แนว Y', -p.my[1], p.C.ty); }
+  return h ? eB(`รายละเอียดการแทนค่าสูตร — ฐานราก ${esc(f.mark || '')} (${esc(f.label || '')}) · ${eFc} = ${fc} ksc`, h) : '';
+} catch (e) { console.error(e); return ''; } }
 function footCalcHTML(f) {
   const c = f.calc; if (!c) return '<p class="note">ไม่มีรายละเอียดการคำนวณ</p>';
   const F = M.found, fc = F.fc, fy = M.fy, rt = Math.sqrt(fc), t = v => fmt(v / 1000, 2), ok = b => `<td class="${b ? 'ok' : 'ng'}">${b ? 'O.K.' : 'N.G.'}</td>`, sdm = M.std !== 3, phv = M.std === 3 ? 0.55 : M.std === 2 ? 0.75 : 0.85;
@@ -9147,6 +9175,7 @@ function footCalcHTML(f) {
     ${R('แรงแบกทานที่ผิวเสา', "φ0.85f'c·A<sub>1</sub>·√(A<sub>2</sub>/A<sub>1</sub>), φ = 0.65", t(c.pBr) + ' ≥ ' + t(f.Pu), 'ตัน', ok(f.Pu <= c.pBr * 1.0001))}
     ${R('เหล็กเสาเสียบขั้นต่ำ', '0.005·A<sub>g</sub>', fmt(c.Adw, 2), 'ซม²')}</table>`;
   }
+  if (REP_EQ_ON) o += footEqHTML(f);
   return o + `<p class="note">อ้างอิง: วสท. 011008-21 / ACI 318-19 บทที่ 13 (ฐานราก), 22.6 (เฉือนสองทาง), 25.4 (ระยะฝังยึด), 22.8 (แรงแบกทาน) — ค่ากำลังดิน/เข็มต้องยืนยันจากผลเจาะสำรวจดินและการทดสอบเข็ม</p>`;
 }
 // v361: ผนัง/ปล่องลิฟต์ — ตำแหน่งเหล็กในแปลน (ม.) ใช้ร่วมกัน: แบบเหล็กเสริมผนัง + แบบฐานรากฝากเหล็กผนัง
@@ -9789,11 +9818,53 @@ function steelTypical() { const PB = postBases(), hasB = true, hasA = true,   //
 }
 // รายการคำนวณแยกชิ้น: REP_ONLY = 'beam:B1' | 'col:C1' | 'slab:S1' | 'stair:12' | 'roof:rafter|C-150x…' | 'purlin:130' | 'found:F1' → สร้างเฉพาะหน้าของชิ้นนั้น
 let REP_ONLY = null, REP_LABEL = null, REP_BACK = null;
+/* v411: รายการคำนวณแบบแสดงสมการแทนค่า (ปุ่มแยก REPORT → "รายการคำนวณ + สมการ") — พิมพ์สมการด้วย HTML/CSS (เศษส่วน รากที่สอง) ใช้ได้แบบออฟไลน์ */
+let REP_EQ = false, REP_EQ_ON = false;
+const EQ_CSS = `.eqb{border:1px solid #cbd5e1;border-radius:6px;padding:8px 12px 6px;margin:6px 0 10px;background:#f8fafc;break-inside:avoid;page-break-inside:avoid}
+.eqb>h4{margin:0 0 4px;font-size:12px;color:#0f172a}.eqb .eh{font-weight:700;margin:6px 0 0;font-size:11.5px}
+.eqb .el{margin:1px 0 1px 16px;font-family:'Cambria Math',Cambria,'Times New Roman',serif;font-size:12.5px;line-height:2.15}
+.eqb .el b{font-family:inherit}.eqb .tx{font-family:inherit;font-size:11.5px}
+.mf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:84%;line-height:1.2;margin:0 2px}
+.mf>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.mf>span:last-child{padding:0 3px}
+.ms{white-space:nowrap}.ms>span{border-top:1px solid currentColor;padding:0 2px 0 1px}.mi{font-style:italic}
+.okk{color:#047857;font-weight:700;font-size:11px;font-family:sans-serif}.ngg{color:#dc2626;font-weight:700;font-size:11px;font-family:sans-serif}.wrn{color:#b45309;font-weight:700;font-size:11px;font-family:sans-serif}`;
+const eF = (a, b) => `<span class="mf"><span>${a}</span><span>${b}</span></span>`, eS = x => `<span class="ms">√<span>${x}</span></span>`, eV = (v, sb) => `<span class="mi">${v}</span>${sb ? `<sub>${sb}</sub>` : ''}`;
+const eOK = ok => ok ? ' <span class="okk">[OK]</span>' : ' <span class="ngg">[NG]</span>', eL = (...p) => `<div class="el">${p.join(' ')}</div>`, eH = t => `<div class="eh">• ${t}</div>`;
+const eN = (v, n = 2) => fmt(v, n), eB = (t, body) => `<div class="eqb"><h4>${t}</h4>${body}</div>`;
+const eFc = "<span class=\"mi\">f′</span><sub>c</sub>", eFy = eV('f', 'y'), eFyt = eV('f', 'yt');
+/* ค่าที่ได้จากการแทนค่าต้องตรงกับค่าที่โปรแกรมใช้ — ถ้าต่าง > 0.5% ให้แสดงค่าโปรแกรมพร้อมหมายเหตุ */
+const eChk = (calc, prog, n = 0) => (!isFinite(prog) || !prog || Math.abs(calc - prog) <= 0.005 * Math.abs(prog)) ? eN(isFinite(prog) && prog ? prog : calc, n) : `${eN(prog, n)} <span class="tx">(ค่าจากโปรแกรม)</span>`;
+const eBeta1 = fc => fc <= 280 ? 0.85 : Math.max(0.65, 0.85 - 0.05 * (fc - 280) / 70);
+/* ดัด SDM (Whitney) แทนค่า — ใช้ร่วม คาน/พื้น/ฐานราก */
+function eqFlexSDM(o) {   // o: {t, Mu(kg-m), b, d, fc, fy, As, bars, rmin, rminTxt, m43, phi}
+  const { Mu, b, d: dd, fc, fy, As } = o, ph = o.phi || 0.9; if (!(Mu > 0)) return eH(`${o.t}: ${eV('M', 'u')} = 0 → ใช้เหล็กขั้นต่ำ`) + (As ? eL(`เลือกใช้: <b>${esc(o.bars || '')}</b> (${eV('A', 's,prov')} = ${eN(As)} cm²)`) : '');
+  const Mc = Mu * 100, Rn = Mc / (ph * b * dd * dd), t = 1 - 2 * Rn / (0.85 * fc), rho = t > 0 ? 0.85 * fc / fy * (1 - Math.sqrt(t)) : NaN, rmin = o.rmin != null ? o.rmin : 14 / fy;
+  const Areq = o.m43 && rho < rmin ? Math.max(rho, Math.min(rmin, 4 / 3 * rho)) * b * dd : Math.max(rho, rmin) * b * dd, a = As * fy / (0.85 * fc * b), b1 = eBeta1(fc), c = a / b1, et = 0.003 * (dd - c) / c, pMn = ph * As * fy * (dd - a / 2) / 100;
+  let h = eH(`${o.t}: ${eV('M', 'u')} = <b>${eN(Mu, 1)} kg-m</b>`);
+  h += eL(`${eV('R', 'n')} = ${eF(`${eV('M', 'u')}×100`, `φ${eV('b')}${eV('d')}²`)} = ${eF(`${eN(Mu, 1)}×100`, `${eN(ph)}×${eN(b, 0)}×${eN(dd)}²`)} = ${eN(Rn)} ksc`);
+  if (!(t > 0)) return h + eL(`1 − ${eF('2R<sub>n</sub>', `0.85${eFc}`)} = ${eN(t, 3)} &lt; 0 → หน้าตัดเล็กเกินไป ต้องขยายหน้าตัด${eOK(false)}`);
+  h += eL(`ρ = ${eF(`0.85${eFc}`, eFy)}<span style="font-size:150%">(</span>1 − ${eS(`1 − ${eF(`2${eV('R', 'n')}`, `0.85${eFc}`)}`)}<span style="font-size:150%">)</span> = ${eF(`0.85×${fc}`, fy)}<span style="font-size:150%">(</span>1 − ${eS(`1 − ${eF(`2×${eN(Rn)}`, `0.85×${fc}`)}`)}<span style="font-size:150%">)</span> = ${eN(rho, 5)}`);
+  h += eL(`${eV('ρ', 'min')} = ${o.rminTxt || `${eF('14', eFy)} = ${eF('14', fy)}`} = ${eN(rmin, 5)} ⇒ ${eV('A', 's,req')} = ${o.m43 && rho < rmin ? `max(ρ, min(ρ<sub>min</sub>, ${eF('4', '3')}ρ))·${eV('b')}${eV('d')}` : `max(ρ, ρ<sub>min</sub>)·${eV('b')}${eV('d')}`} = ${eN(Areq / (b * dd), 5)}×${eN(b, 0)}×${eN(dd)} = <b>${eN(Areq)} cm²</b>`);
+  h += eL(`เลือกใช้: <b>${esc(o.bars || '')}</b> (${eV('A', 's,prov')} = ${eN(As)} cm² ${As >= Areq - 1e-9 ? '≥' : '&lt;'} ${eN(Areq)} cm²)${eOK(As >= Areq - 1e-9)}`);
+  h += eL(`${eV('a')} = ${eF(`${eV('A', 's')}${eFy}`, `0.85${eFc}${eV('b')}`)} = ${eF(`${eN(As)}×${fy}`, `0.85×${fc}×${eN(b, 0)}`)} = ${eN(a)} cm, &nbsp; ${eV('c')} = ${eF(eV('a'), 'β<sub>1</sub>')} = ${eF(eN(a), eN(b1, 3))} = ${eN(c)} cm, &nbsp; ${eV('ε', 't')} = 0.003${eF(`${eV('d')} − ${eV('c')}`, eV('c'))} = ${eN(et, 4)} ${et >= 0.005 ? '≥ 0.005 (ควบคุมด้วยแรงดึง)' : `&lt; 0.005 <span class="wrn">[ช่วงเปลี่ยน — ตรวจ φ]</span>`}`);
+  h += eL(`φ${eV('M', 'n')} = φ${eV('A', 's')}${eFy}${eF(`${eV('d')} − ${eV('a')}/2`, '100')} = ${eN(ph)}×${eN(As)}×${fy}×${eF(`${eN(dd)} − ${eN(a)}/2`, '100')} = <b>${eN(pMn, 1)} kg-m</b> ${pMn >= Mu ? '≥' : '&lt;'} ${eN(Mu, 1)} kg-m${eOK(pMn >= Mu)}`);
+  return h;
+}
+function eqFlexWSD(o) {   // WSD: As = M/(fs·j·d), Mc = R·b·d², Ms = As·fs·j·d
+  const { Mu, b, d: dd, As } = o, w = KS.wsdP(M); if (!(Mu > 0)) return eH(`${o.t}: M = 0 → ใช้เหล็กขั้นต่ำ`);
+  const Mc0 = Mu * 100, Areq = Mc0 / (w.fs * w.j * dd), Mr = w.R * b * dd * dd / 100, Ms = As * w.fs * w.j * dd / 100, Mcap = Math.min(Ms, Mr);
+  return eH(`${o.t}: M = <b>${eN(Mu, 1)} kg-m</b>`) + eL(`${eV('A', 's,req')} = ${eF('M×100', `${eV('f', 's')}·${eV('j')}·${eV('d')}`)} = ${eF(`${eN(Mu, 1)}×100`, `${eN(w.fs, 0)}×${eN(w.j, 3)}×${eN(dd)}`)} = <b>${eN(Areq)} cm²</b>`)
+    + eL(`เลือกใช้: <b>${esc(o.bars || '')}</b> (${eV('A', 's,prov')} = ${eN(As)} cm²)${eOK(As >= Areq - 1e-9)}`)
+    + eL(`${eV('M', 'c')} = ${eV('R')}${eV('b')}${eV('d')}² = ${eF(`${eN(w.R)}×${eN(b, 0)}×${eN(dd)}²`, '100')} = ${eN(Mr, 1)} kg-m, &nbsp; ${eV('M', 's')} = ${eF(`${eV('A', 's')}${eV('f', 's')}${eV('j')}${eV('d')}`, '100')} = ${eF(`${eN(As)}×${eN(w.fs, 0)}×${eN(w.j, 3)}×${eN(dd)}`, '100')} = ${eN(Ms, 1)} kg-m`)
+    + eL(`${eV('M', 'r')} = min(${eV('M', 'c')}, ${eV('M', 's')}) = <b>${eN(Mcap, 1)} kg-m</b> ${Mcap >= Mu ? '≥' : '&lt;'} ${eN(Mu, 1)} kg-m${eOK(Mcap >= Mu)}`);
+}
+const eqFlex = o => M.std === 3 ? eqFlexWSD(o) : eqFlexSDM(o);
+
 function openReportOnly(key) { REP_ONLY = key; openReport(); }
 function openReport() {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="rbar"><b>📄 กำลังสร้างรายการคำนวณ…</b></div><div style="padding:40px;text-align:center;color:#334155;font-size:15px">⏳ กำลังคำนวณและจัดหน้า กรุณารอสักครู่</div>'; document.body.classList.add('rep');
-  setTimeout(() => { REP_JOBS = SNAP_LAZY = []; try { openReport0(); } catch (e) { REP_ONLY = null; REP_PERMIT = false; console.error(e); toast('สร้างรายการคำนวณไม่สำเร็จ: ' + e.message, 1); ov.remove(); document.body.classList.remove('rep'); } finally { SNAP_LAZY = null; } }, 30);
+  setTimeout(() => { REP_JOBS = SNAP_LAZY = []; try { openReport0(); } catch (e) { REP_ONLY = null; REP_PERMIT = false; REP_EQ = REP_EQ_ON = false; console.error(e); toast('สร้างรายการคำนวณไม่สำเร็จ: ' + e.message, 1); ov.remove(); document.body.classList.remove('rep'); } finally { SNAP_LAZY = null; } }, 30);
 }
 function openReport0() {
   if (!A) runFEM(); if (!A || !DES) { toast('ต้องวิเคราะห์โมเดลก่อน', 1); return; }
@@ -9803,7 +9874,7 @@ function openReport0() {
   const OFF = P.office || 'ปูนหล่อ เคนก็หล่อ', OFS = P.officeSub || 'KenCon Structure 3D', CALC = P.calc || P.eng, CALK = P.calc ? P.calcLic : P.lic;
   const head = t => `<div class="rh"><div class="rl">${LOGO_SVG}<div><b>${esc(OFF)}</b><br><small>${esc(OFS)}</small></div></div><div class="rt"><b>${esc(t)}</b><br><small>${esc(M.name)}${P.jobNo ? ' · ' + esc(P.jobNo) : ''}</small></div><div class="rp">แผ่นที่ <b>${++page}</b><br><small>${esc(P.date || new Date().toLocaleDateString('th-TH'))}${P.rev ? ' · Rev.' + esc(P.rev) : ''}</small></div></div>`;
   const foot = () => `<div class="rf"><span>ผู้คำนวณ: ${esc(CALC || '................................')} ${CALK ? 'กว. ' + esc(CALK) : ''}</span><span>${P.chk ? 'ผู้ตรวจสอบ: ' + esc(P.chk) + (P.chkLic ? ' กว. ' + esc(P.chkLic) : '') + ' · ' : ''}ลงชื่อ ................................</span><span class="kccp" style="position:absolute;left:0;right:0;bottom:6mm;text-align:center;font-size:7.5px;color:#94a3b8">KenCon Structure 3D © อาทิตย์ รัตนะ${typeof KC_USER !== 'undefined' && KC_USER ? ' · ผู้ใช้สิทธิ์ ' + esc(KC_USER.n) : ''}</span></div>`;
-  const ONLY = REP_ONLY ? (Array.isArray(REP_ONLY) ? REP_ONLY.slice() : [REP_ONLY]) : null; REP_ONLY = null; const addT = tag => (t, body) => add(t, body, tag);   // v138: เลือกได้หลายชิ้น
+  const ONLY = REP_ONLY ? (Array.isArray(REP_ONLY) ? REP_ONLY.slice() : [REP_ONLY]) : null; REP_ONLY = null; const EQ = REP_EQ_ON = REP_EQ; REP_EQ = false; const addT = tag => (t, body) => add(t, body, tag);   // v138: เลือกได้หลายชิ้น
   const pass = tag => !ONLY || (tag === 'always' && !ONLY.includes('soilrep')) || ONLY.some(o1 => typeof tag === 'function' ? tag(o1) : tag && (tag === o1 || (tag.endsWith(':*') && o1.startsWith(tag.slice(0, -1)))));
   const add = (t, body, tag) => { if (pass(tag)) pages.push(`<section class="pg">${head(t)}<div class="rb2">${body}</div>${foot()}</section>`); };
   // cover
@@ -9924,7 +9995,7 @@ function openReport0() {
       <tr><td>d</td><td>t − 2.5</td><td>${fx(dd, 1)} ซม.</td></tr><tr><td>R<sub>n</sub></td><td>${M.std === 3 ? 'M/(bd²) ≤ R' : 'M<sub>u</sub>/(φbd²)'}</td><td>${fx(Math.max(...d.Ms) * 100 / ((M.std === 3 ? 1 : 0.9) * 100 * dd * dd))}${M.std === 3 ? ' ≤ ' + fx(KS.wsdP(M).R) : ''} ksc</td></tr>
       <tr><td>A<sub>s,min</sub></td><td>0.0018bt</td><td>${fx(0.0018 * 100 * tw)} ซม²/ม.</td></tr><tr><td>V<sub>u</sub> ≤ φV<sub>c</sub></td><td>${M.std === 3 ? '0.29√f\'c·b·d' : 'φ·0.53√f\'c·b·d'}</td><td>${fmt(d.Vu)} ≤ ${fmt(d.pVc)}</td></tr>
       ${pl ? `<tr><td>ตรวจด้วย Plate FEM (Mx / My)</td><td>FD 16×16, ν = 0.2</td><td>+${fmt(pl.mx[1])}/${fmt(pl.mx[0])} · +${fmt(pl.my[1])}/${fmt(pl.my[0])}</td></tr>` : ''}<tr><td>เหล็กด้านสั้น</td><td></td><td><b>${d.barS}</b></td></tr><tr><td>เหล็กด้านยาว</td><td></td><td><b>${d.barL}</b></td></tr><tr><td>ผล</td><td></td><td class="${d.ok ? 'ok' : 'ng'}">${d.ok ? 'ผ่าน' : 'ไม่ผ่าน'} (${fx(d.ratio)})</td></tr></table></div>
-      <div class="c">${slabSvg(s, d)}</div></div>
+      <div class="c">${slabSvg(s, d)}</div></div>${EQ ? slabEqHTML(s, d, tw, dd) : ''}
       ${s.poly ? '' : `<div class="two2"><div class="c">${slabBarsSvg(s, d, true)}</div><div class="c">${slabBarsSvg(s, d, false)}</div></div>`}
       ${(() => { const S = d.S, m = d.S / d.L, wD = KS.slabSW(s) + s.sdl, wL = s.ll, one = d.way.startsWith('ทางเดียว'), fs = one ? 0.5 : 1 / 3, fl = one ? 0 : (3 - m * m) / 6;
         return `<table class="t sm"><tr><th>Load transfer to the beam (ใช้งาน)</th><th>ด้านสั้น (kg/m)</th><th>ด้านยาว (kg/m)</th></tr><tr><td>Dead load on beam</td><td>${fmt(wD * S * fs)}</td><td>${fmt(wD * S * (one ? 0.5 : fl))}</td></tr><tr><td>Live load on beam</td><td>${fmt(wL * S * fs)}</td><td>${fmt(wL * S * (one ? 0.5 : fl))}</td></tr></table>`; })()}</div>`;
@@ -9998,6 +10069,17 @@ function openReport0() {
           + R('a', 'A<sub>s</sub>·f<sub>y</sub>/(0.85f\'c·b)', `${f2(As)}×${fy}/(0.85×${fc}×${b})`, `${f2(a)} ซม.`) + R('φM<sub>n</sub> ≥ M<sub>u</sub>', '0.9·A<sub>s</sub>·f<sub>y</sub>·(d − a/2)', `0.9×${f2(As)}×${fy}×(${f2(dd, 1)} − ${f2(a)}/2)/100`, `${f2(pMn, 0)} ≥ ${f2(Mu, 0)} kg-m`, pMn >= Mu); };
       const st = String(d.gStir || d.stir), sd2 = +((st.match(/(\d+)@/) || [0, 9])[1]), ss = parseFloat(st.split('@')[1]) || 15, Av = 2 * Math.PI * (sd2 / 10) ** 2 / 4, Vu = env[iV].v, pVc = pv * 0.53 * Math.sqrt(fc) * b * dd, pVs = pv * Av * fys * dd / ss, sMax = Math.min(dd / 2, 60);
       const pn = M.std === 3 ? 'v<sub>c</sub>' : 'φ';
+      if (EQ) { const pos = ['END-I (ริมซ้าย)', 'MID (กลางช่วง)', 'END-J (ริมขวา)'], Vc0 = 0.53 * Math.sqrt(fc) * b * dd, sdm = M.std !== 3, Vsq = sdm ? Math.max(0, Vu / pv - Vc0) : Math.max(0, Vu - pVc), Vsmax = 2.12 * Math.sqrt(fc) * b * dd, Vs0 = Av * fys * dd / ss;
+        addT('beam:' + g.mark)(`4.${g.mark} คาน ${g.mark} (ต่อ) – รายละเอียดการแทนค่าสูตร`, `<p class="note">คาน${lead.src && lead.src.arc ? 'โค้ง' : 'หัวกลุ่ม ' + lead.id} · ${stdName()} · ${eFc} = ${fc}, ${eFy} = ${fy}, ${eFyt} = ${fys} ksc · <i>b</i> = ${b}, <i>h</i> = ${d.h}, <i>d</i> = ${eN(dd)} ซม. · หน่วย กก., ซม.</p>`
+          + eB('ขั้นที่ 1: รายละเอียดการแทนค่าสูตรดัด ณ ตำแหน่งวิกฤต (Governing Flexural Substitution)', eqFlex({ t: `เหล็กบนรับโมเมนต์ลบสูงสุด [${pos[iM]}] กรณี U${env[iM].cn || '-'}`, Mu: -env[iM].mn, b, d: dd, fc, fy, As: At, bars: d.gTop || d.top, m43: !!M.min43 })
+            + eqFlex({ t: `เหล็กล่างรับโมเมนต์บวกสูงสุด [${pos[iP]}] กรณี U${env[iP].cp || '-'}`, Mu: env[iP].mp, b, d: dd, fc, fy, As: Ab, bars: d.gBot || d.bot, m43: !!M.min43 }))
+          + eB(`ขั้นที่ 2: การออกแบบรับแรงเฉือน ณ ตำแหน่งวิกฤต [${pos[iV]}] กรณี U${env[iV].cv2 || '-'}${sdm ? ` (φ = ${pv})` : ''}`, eL(`${eV('V', 'u')} = <b>${eN(Vu, 1)} kg</b>`)
+            + eL(`กำลังรับแรงเฉือนคอนกรีต: ${eV('V', 'c')} = 0.53${eS(eFc)}${eV('b')}${eV('d')} = 0.53${eS(fc)}×${eN(b, 0)}×${eN(dd)} = ${eN(Vc0, 1)} kg ⇒ ${sdm ? 'φ' : pv + '×'}${eV('V', 'c')} = ${eChk(pv * Vc0, pVc, 1)} kg`)
+            + eL(sdm ? `แรงเฉือนที่เหล็กปลอกต้องรับ: ${eV('V', 's,req')} = max<span style="font-size:150%">(</span>0, ${eF(eV('V', 'u'), 'φ')} − ${eV('V', 'c')}<span style="font-size:150%">)</span> = max(0, ${eF(eN(Vu, 1), pv)} − ${eN(Vc0, 1)}) = ${eN(Vsq, 1)} kg ${Vsq <= Vsmax ? '≤' : '&gt;'} ${eV('V', 's,max')} = 2.12${eS(eFc)}${eV('b')}${eV('d')} = ${eN(Vsmax, 1)} kg ${Vsq <= Vsmax ? '<span class="okk">[หน้าตัดผ่าน]</span>' : '<span class="ngg">[ต้องขยายหน้าตัด]</span>'}` : `แรงเฉือนที่เหล็กปลอกต้องรับ: ${eV('V', 's,req')} = max(0, ${eV('V')} − ${eV('V', 'c')}) = ${eN(Vsq, 1)} kg`)
+            + eL(`เลือกเหล็กปลอก 2 ขา: <b>${esc(String(d.gStir || d.stir))}</b> (${eV('A', 'v')} = 2×${eF(`π×${eN(sd2 / 10, 1)}²`, '4')} = ${eN(Av)} cm², &nbsp; ${eV('s')} = ${ss} cm ${ss <= sMax + 1e-6 ? '≤' : '&gt;'} ${eV('s', 'max')} = min(${eF(eV('d'), '2')}, 60) = ${eN(sMax, 1)} cm)${eOK(ss <= sMax + 1e-6)}`)
+            + eL(`กำลังรับแรงเฉือนปลอก: ${eV('V', 's')} = ${eF(`${eV('A', 'v')}${eFyt}${eV('d')}`, eV('s'))} = ${eF(`${eN(Av)}×${fys}×${eN(dd)}`, ss)} = ${eN(Vs0, 1)} kg ⇒ ${sdm ? 'φ' : pv + '×'}${eV('V', 's')} = ${eChk(pv * Vs0, pVs, 1)} kg`)
+            + eL(`${sdm ? 'φ' : ''}${eV('V', 'n')} = ${eN(pVc, 1)} + ${eN(pVs, 1)} = <b>${eN(pVc + pVs, 1)} kg</b> ${pVc + pVs >= Vu ? '≥' : '&lt;'} ${eV('V', 'u')} = ${eN(Vu, 1)} kg${eOK(pVc + pVs >= Vu)} &nbsp; (${eV('V', 'u')}/φ${eV('V', 'n')} = ${eN(Vu / (pVc + pVs), 3)})`)));
+      } else
       addT('beam:' + g.mark)(`4.${g.mark} คาน ${g.mark} (ต่อ) – แสดงการคำนวณ`, `<p class="note">แสดงสูตร → แทนค่า → ผล ของ${lead.src && lead.src.arc && rbArcRun(lead.src.arc) ? (() => { const RN = rbArcRun(lead.src.arc), sg = RN.segs.find(q => q.id === lead.id); return `คานโค้ง ณ จุดวิกฤต s = ${sg ? fmt(sg.off, 2) + '–' + fmt(sg.off + sg.L, 2) : '-'} ม. ตามโค้ง`; })() : `คานหัวกลุ่ม ${lead.id}`} (ค่าวิกฤตของกลุ่ม) · หน่วย กก., ซม., ksc · ${stdName()} · f'c = ${fc}, f<sub>y</sub> = ${fy}, f<sub>ys</sub> = ${fys} ksc · b = ${b}, h = ${d.h}, d = ${f2(dd, 1)} ซม.</p>
         <table class="t sm fx"><tr><th style="width:22%">รายการ</th><th style="width:24%">สูตร</th><th>แทนค่า</th><th style="width:20%">ผล</th></tr>
         <tr><th colspan="4">1. โมเมนต์ลบ (เหล็กบน) — ${['ปลายซ้าย', 'กลางช่วง', 'ปลายขวา'][iM]} กรณี U${env[iM].cn || '-'}</th></tr>${flex(-env[iM].mn, At, d.gTop || d.top, 'โมเมนต์ลบ')}
@@ -10027,7 +10109,18 @@ function openReport0() {
       const Ig1 = h * b ** 3 / 12, Ig2 = b * h ** 3 / 12, Pc = I => Math.PI ** 2 * 0.4 * Ec * I / 1.6 / L ** 2, dl = I => { const p = Pc(I); return gv.P >= 0.75 * p ? 99 : Math.max(1, 1 / (1 - gv.P / (0.75 * p))); }, Mmin = gv.P * (1.5 + 0.03 * Math.min(b, h)) / 100;
       const Mx0 = Math.max(gv.Mx, gv.P > 0 ? Mmin : 0), Mx = dl(Ig1) * Mx0, My = dl(Ig2) * gv.My, c1 = KS.capAt(cx, gv.P), c2 = KS.capAt(cy, gv.P), r = (c1 > 0 ? Mx / c1 : 9) + (My > 0 ? (c2 > 0 ? My / c2 : 9) : 0);
       const R = (t, f, s, v, ok) => `<tr><td>${t}</td><td style="text-align:left">${f}</td><td style="text-align:left">${s}</td><td class="${ok === true ? 'ok' : ok === false ? 'ng' : ''}"><b>${v}</b></td></tr>`;
-      addT(cTag)(`5.${cN} ${cT} (ต่อ) – แสดงการคำนวณ`, `<p class="note">ต้นวิกฤต ${id} · กรณี ${esc(gv.c || '-')} (${gv.end || '-'}) · หน่วย กก., ซม., ksc · ${stdName()} · f'c = ${fc}, f<sub>y</sub> = ${fy} ksc · b × h = ${b} × ${h} ซม. · L = ${f2(d.L)} ม.</p>
+      if (EQ) addT(cTag)(`5.${cN} ${cT} (ต่อ) – รายละเอียดการแทนค่าสูตร`, `<p class="note">ต้นวิกฤต ${id} · กรณี ${esc(gv.c || '-')} (${gv.end || '-'}) · ${stdName()} · ${eFc} = ${fc}, ${eFy} = ${fy} ksc · <i>b</i> × <i>h</i> = ${b} × ${h} ซม. · <i>L</i> = ${f2(d.L)} ม.</p>`
+        + eB('ขั้นที่ 1: กำลังรับแรงอัดตามแนวแกนสูงสุด', eL(`${eV('A', 'g')} = ${eV('b')}${eV('h')} = ${b}×${h} = ${eN(Ag, 0)} cm², &nbsp; ${eV('A', 'st')} (<b>${esc(d.bars)}</b>) = ${nb}×${eF(`π×${eN(db / 10, 1)}²`, '4')} = ${eN(Ast)} cm² (ρ<sub>g</sub> = ${eF(eN(Ast), eN(Ag, 0))} = ${eN(Ast / Ag * 100)}%)`)
+          + eL(`${eV('P', 'o')} = 0.85${eFc}(${eV('A', 'g')} − ${eV('A', 'st')}) + ${eFy}${eV('A', 'st')} = 0.85×${fc}×(${eN(Ag, 0)} − ${eN(Ast)}) + ${fy}×${eN(Ast)} = ${eN(Po, 0)} kg`)
+          + eL(`φ${eV('P', 'n,max')} = 0.80φ${eV('P', 'o')} = 0.80×${pc}×${eN(Po, 0)} = <b>${eN(Pmx, 0)} kg</b> ${Pmx >= gv.P ? '≥' : '&lt;'} ${eV('P', 'u')} = ${eN(gv.P, 0)} kg${eOK(Pmx >= gv.P)}`))
+        + eB('ขั้นที่ 2: ความชะลูด — โครงไม่เซ (ACI 318-19 §6.6.4.5), k = 1.0', eL(`${eV('E', 'c')} = 15,100${eS(eFc)} = 15,100${eS(fc)} = ${eN(Ec, 0)} ksc, &nbsp; ${eV('I', 'gx')} = ${eF(`${eV('h')}${eV('b')}³`, '12')} = ${eF(`${h}×${b}³`, '12')} = ${eN(Ig1, 0)} cm⁴, &nbsp; ${eV('I', 'gy')} = ${eF(`${eV('b')}${eV('h')}³`, '12')} = ${eN(Ig2, 0)} cm⁴`)
+          + eL(`${eV('P', 'c')} = ${eF(`π²·0.4${eV('E', 'c')}${eV('I', 'g')}`, `(1 + β<sub>dns</sub>)(${eV('k')}${eV('L')})²`)} = ${eF(`π²×0.4×${eN(Ec, 0)}×${eN(Ig1, 0)}`, `1.6×${eN(L, 0)}²`)} = ${eN(Pc(Ig1), 0)} kg (แกน x) · ${eN(Pc(Ig2), 0)} kg (แกน y)`)
+          + eL(`δ<sub>ns</sub> = ${eF(eV('C', 'm'), `1 − ${eF(eV('P', 'u'), `0.75${eV('P', 'c')}`)}`)} ≥ 1 ⇒ δ<sub>nsx</sub> = ${eF('1', `1 − ${eF(eN(gv.P, 0), `0.75×${eN(Pc(Ig1), 0)}`)}`)} = ${eN(dl(Ig1), 3)}, &nbsp; δ<sub>nsy</sub> = ${eN(dl(Ig2), 3)}`)
+          + eL(`${eV('M', 'min')} = ${eV('P', 'u')}(1.5 + 0.03${eV('h')}) = ${eF(`${eN(gv.P, 0)}×(1.5 + 0.03×${Math.min(b, h)})`, '100')} = ${eN(Mmin, 0)} kg-m`)
+          + eL(`${eV('M', 'ux')} = δ<sub>nsx</sub>·max(${eV('M', 'ux')}, ${eV('M', 'min')}) = ${eN(dl(Ig1), 3)}×max(${eN(gv.Mx, 0)}, ${eN(Mmin, 0)}) = <b>${eN(Mx, 0)} kg-m</b>, &nbsp; ${eV('M', 'uy')} = ${eN(dl(Ig2), 3)}×${eN(gv.My, 0)} = <b>${eN(My, 0)} kg-m</b>`))
+        + eB('ขั้นที่ 3: แรงอัดร่วมแรงดัดสองแกน (แผนภาพ P–M, ε<sub>cu</sub> = 0.003)', eL(`จากแผนภาพ P–M ที่ ${eV('P', 'u')} = ${eN(gv.P, 0)} kg: φ${eV('M', 'nx')} = ${eN(c1, 0)} kg-m, &nbsp; φ${eV('M', 'ny')} = ${eN(c2, 0)} kg-m`)
+          + eL(`${eF(eV('M', 'ux'), `φ${eV('M', 'nx')}`)} + ${eF(eV('M', 'uy'), `φ${eV('M', 'ny')}`)} = ${eF(eN(Mx, 0), eN(c1, 0))} + ${eF(eN(My, 0), eN(c2, 0))} = <b>${eN(r, 3)}</b> ${r <= 1 ? '≤' : '&gt;'} 1.0${eOK(r <= 1)}`)));
+      else addT(cTag)(`5.${cN} ${cT} (ต่อ) – แสดงการคำนวณ`, `<p class="note">ต้นวิกฤต ${id} · กรณี ${esc(gv.c || '-')} (${gv.end || '-'}) · หน่วย กก., ซม., ksc · ${stdName()} · f'c = ${fc}, f<sub>y</sub> = ${fy} ksc · b × h = ${b} × ${h} ซม. · L = ${f2(d.L)} ม.</p>
         <table class="t sm fx"><tr><th style="width:22%">รายการ</th><th style="width:26%">สูตร</th><th>แทนค่า</th><th style="width:20%">ผล</th></tr>
         <tr><th colspan="4">1. กำลังรับแรงอัดสูงสุด</th></tr>${R('A<sub>g</sub>', 'b·h', `${b}×${h}`, `${f2(Ag, 0)} ซม.²`)}${R(`A<sub>st</sub> (${esc(d.bars)})`, 'n·π·d<sub>b</sub>²/4', `${nb}×π×${f2(db / 10, 1)}²/4`, `${f2(Ast)} ซม.² (ρ = ${f2(Ast / Ag * 100)}%)`)}
         ${R('P<sub>o</sub>', '0.85f\'c(A<sub>g</sub> − A<sub>st</sub>) + f<sub>y</sub>A<sub>st</sub>', `0.85×${fc}×(${f2(Ag, 0)} − ${f2(Ast)}) + ${fy}×${f2(Ast)}`, `${f2(Po, 0)} kg`)}${R('φP<sub>n,max</sub> ≥ P<sub>u</sub>', '0.80·φ·P<sub>o</sub> (ปลอกเดี่ยว)', `0.80×${pc}×${f2(Po, 0)}`, `${f2(Pmx, 0)} ≥ ${f2(gv.P, 0)} kg`, Pmx >= gv.P)}
@@ -10169,7 +10262,7 @@ function openReport0() {
   // v208: ไม่ใส่หน้าผลทดสอบความถูกต้องของโปรแกรม (Verification) ในรายการคำนวณ — ยังดูได้จากเมนูตรวจสอบโปรแกรม
   // v127: หน้าเปรียบเทียบตามแบบ ↔ ตามโปรแกรม ย้ายไปแสดงในโปรแกรม (REPORT › ตามแบบ ↔ โปรแกรม) — ไม่ออกในรายการคำนวณ
   if (!ONLY && M.revDiff && typeof revPage === 'function') { const rp = revPage(); if (rp) add(`8.3 รายการแก้ไขแบบ Rev. ${M.revDiff.rev}`, rp); }   // v311
-  const css = REPORT_CSS;
+  const css = REPORT_CSS + (EQ ? EQ_CSS : ''); REP_EQ_ON = false;
   // ---- จัดลำดับหมวด: ข้อกำหนด → การวิเคราะห์ (+แถบสี) → พื้น/บันได → คาน → เสา → โครงหลังคา → ฐานราก → สรุป → แบบโครงสร้าง
   { const T = h => { const m = h.match(/<div class="rt"><b>([^<]*)<\/b>/); return m ? m[1] : ''; };
     const REN = [[/^6\. ออกแบบบันได/, '3.y ออกแบบบันได'], [/^7\./, '6.'], [/^8\./, '7.'], [/^9\. สรุปผลการออกแบบ/, '8. สรุปผลการออกแบบ'], [/^9\.x /, '8.1 '], [/^9\. /, '8.2 '], [/^ภาคผนวก — ผลการวิเคราะห์แบบแถบสี/, '2.z ผลการวิเคราะห์แบบแถบสี'], [/^ภาคผนวก — หน่วยแรงและอัตราส่วน/, '2.z หน่วยแรงและอัตราส่วน'], [/^ภาคผนวก ก\. /, '8.3 '], [/^9\.y /, '8.4 ']];
@@ -10184,7 +10277,7 @@ function openReport0() {
   const lab1 = o1 => { const [t, v] = [o1.split(':')[0], o1.slice(o1.indexOf(':') + 1)]; return o1 === 'soilrep' ? 'รายงานข้อมูลดิน' : t === 'stair' ? 'บันได ' + v : t === 'purlin' ? 'แป R' + v : t === 'found' ? 'ฐานราก ' + v : t === 'roof' ? v.split('|').pop() : v.split(' (')[0]; }, LAB = ONLY ? ONLY.map(lab1).join(', ') : null;
   const html = `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายการคำนวณ${ONLY ? ' ' + esc(LAB) : ''} – ${esc(M.name)}</title><style>${(document.getElementById('kcfont') || {}).textContent || ''}</style><style>${css}</style></head><body>${pages.join('')}<script>${FIT_JS};(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){fitPages(document)})<\/script></body></html>`;
   if (ONLY && pages.length <= (ONLY.includes('soilrep') ? 0 : 1)) { toast(`ไม่พบรายการคำนวณของ ${LAB} — ลอง Run วิเคราะห์ใหม่`, 1); const ov = $('#report'); if (ov) ov.remove(); document.body.classList.remove('rep'); return; }
-  const wasP = REP_PERMIT && !ONLY; REP_PERMIT = false; REP_LABEL = LAB; showReport(html, pages, css);
+  const wasP = REP_PERMIT && !ONLY; REP_PERMIT = false; REP_LABEL = LAB; showReport(html, pages, css); if (EQ) { const b = document.querySelector('#report .rbar b'); if (b) b.textContent = b.textContent.replace('รายการคำนวณ', 'รายการคำนวณ + สมการแทนค่า'); }
   if (wasP) { const b = document.querySelector('#report .rbar b'); if (b) b.textContent = b.textContent.replace('📄 รายการคำนวณ', '🏛 ชุดยื่นขออนุญาต — รายการคำนวณ + แบบโครงสร้าง'); }
 }
 const FIT_JS = `function fitPages(r){var H=297*96/25.4,P=[].slice.call(r.querySelectorAll('.pg')).map(function(pg){return [pg,pg.querySelector('.rb2')];}).filter(function(x){return x[1];});P.forEach(function(x){var b=x[1];b.style.zoom='';b.style.width='';b.style.flex='';});var M=P.map(function(x){return [x[1].clientWidth,x[0].scrollHeight-H,x[1].scrollHeight];});P.forEach(function(x,i){var m=M[i];if(m[1]>1){var s=Math.max(0.5,(m[2]-m[1]-6)/m[2]);x[1].style.zoom=s;x[1].style.width=(m[0]/s)+'px';x[1].style.flex='none';}});}`;
@@ -10321,14 +10414,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 410</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 411</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 410 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 411 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -11396,7 +11489,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 410;
+const KC_VER = 411;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
