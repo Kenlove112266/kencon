@@ -6503,7 +6503,7 @@ function rebarLines(e, d, P, prims, vw, dk) {
     const Lu = s && s.Lu || L, stp = stirPos(Lu, s && s.duct ? s : null, s ? { s: s.st.s } : KS ? null : null);
     thinP(stp).forEach(([q, endZ]) => { ring(q, endZ ? R.tieEnd : R.tie, endZ ? 1.3 : 0.8); });
     if (s && L - Lu > 0.08) { const sj = (s.sMid || s.st.s || 15) / 100, nj = Math.max(1, Math.round((L - Lu) / sj)); for (let k = 1; k <= nj; k++) { const q = Lu + k * (L - Lu) / (nj + 1); ring(q, R.tie, 0.8); } }   // v194: ปลอกในจุดต่อคาน-เสา (ช่วงความลึกคาน) ระยะปกติ ไม่เบิ้ล
-    if (fnd) for (const q of [zDn + 0.05, zDn / 2]) ring(q, R.tie, 0.8); }
+    if (fnd) { const zA = -0.05, zB = zDn + 0.05, nF = footTieN(fnd.h / 100); for (let k2 = 0; k2 < nF; k2++) ring(zA - k2 * (zA - zB) / Math.max(1, nF - 1), R.tie, 0.8); } }   /* v415: ปลอกในฐานตลอดความลึก */
   else if (e.arc && typeof ARC_C !== 'undefined' && ARC_C[e.arc] && typeof rbArcRun === 'function' && A && rbArcRun(e.arc) && rbArcRun(e.arc).by[e.id]) {
     // v331: คานโค้ง — เหล็กวิ่งตามโค้งจริงทั้งโค้งเป็นช่วงเดียว (ตรงกับตารางตัดเหล็ก/บาร์คัต): เหล็กยาวตลอดบน/ล่าง งอ 12d ที่ปลายไม่ต่อเนื่อง · เหล็กบนเสริมที่ปลายโค้ง Ln/3 · เหล็กล่างเสริมกลางช่วง · ปลอกเบิ้ลเฉพาะใกล้ปลายโค้ง · เหล็กข้างรับแรงบิด
     const RN = rbArcRun(e.arc), sg = RN.by[e.id], PL = rbArcPlan(e.arc), zc = a[2] + off[2];   // v332: ปลายโค้งล้วงสุดเสา + งอฉาก · ดุ้งหลบเหล็กเสา (แผนเดียวกับบาร์คัต/ตารางตัดเหล็ก)
@@ -8990,7 +8990,7 @@ function stairPlan(st, g) {
   return `<svg viewBox="0 0 ${W + 40} ${H + 50}" width="${W + 40}" height="${H + 50}"><defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#c0392b"/></marker></defs><rect x="20" y="20" width="${W}" height="${H}" fill="#fafafa" stroke="#222" stroke-width="1.4"/>${l}<text x="${20 + W / 2}" y="${H + 42}" font-size="10" text-anchor="middle">แปลนบันได ${Lx.toFixed(2)} × ${Ly.toFixed(2)} ม. (ขึ้น ${g.nR} ขั้น)</text></svg>`;
 }
 // แบบขยายฐานรากตามมาตรฐาน (วสท./ACI 318): ตะแกรงล่างงอขอ 90° ขึ้น, ตะแกรงบน (ฐานเข็ม ≥2 ต้น), เหล็กรัดรอบ, เหล็กเสาเสียบงอฉากวางบนตะแกรง,
-// ปลอกเสาในฐาน ≥2 ชุด, ระยะหุ้ม 7.5 ซม., หัวเข็มฝัง 5 ซม., คอนกรีตหยาบ 5 ซม. + ทรายบดอัด 10 ซม.
+// ปลอกเสาในฐาน @ ≤15 ซม. ตลอดความลึก, ระยะหุ้ม 7.5 ซม., หัวเข็มฝัง 5 ซม., คอนกรีตหยาบ 5 ซม. + ทรายบดอัด 10 ซม.
 // v244: รายการคำนวณฐานรากแผ่ผืนผ้า Bx × By — ตรวจทั้งสองทิศ
 function rectFootCalc(f, c, F, R, H, t, ok, sdm) { const X = c.DX, Y = c.DY, as = D => D.nb * Math.PI * (D.db / 20) ** 2, shortX = c.Bx < c.By;
   const dirRows = (D, n, Lb, Wb, sh) => `${R(`แขนโมเมนต์ทิศ ${n}`, `ℓ = (${Lb} − c)/2`, fmt(D.arm, 1), 'ซม.')}
@@ -9095,6 +9095,8 @@ function footEqHTML(f) { try {
   if (f.plate) { const p = f.plate, ln = (t, a2, b2) => eL(`${t}: ${eN(a2)} ${a2 <= b2 * 1.0001 ? '≤' : '&gt;'} φ${eV('M', 'n')} = ${eN(b2)} ตัน·ม./ม.${eOK(a2 <= b2 * 1.0001)}`); h += eH('โมเมนต์ในฐานปล่องลิฟต์ — จากแผ่นพื้นบนสปริงเข็ม (ข้อ 0.2) (เข็มอยู่ใต้ผนังภายในขอบเขตปล่อง วิธีฐานแข็งเกร็งจึงให้โมเมนต์ที่ผิวเสาเป็นศูนย์)') + ln('โมเมนต์บวก (ท้องฐาน) แนว X', p.mx[0], p.C.bx) + ln('แนว Y', p.my[0], p.C.by) + ln('โมเมนต์ลบ (ผิวบน) แนว X', -p.mx[1], p.C.tx) + ln('แนว Y', -p.my[1], p.C.ty); }
   return h ? eB(`รายละเอียดการแทนค่าสูตร — ฐานราก ${esc(f.mark || '')} (${esc(f.label || '')}) · ${eFc} = ${fc} ksc`, h) : '';
 } catch (e) { console.error(e); return ''; } }
+/* v415: ปลอกเสาในฐานราก ใส่ตลอดความลึกจนถึงตะแกรงล่าง @ ≤ 15 ซม. (เดิม 2–3 ชุดด้านบน) */
+const FT_TIE_S = 0.15, footTieN = hm => Math.max(2, Math.floor(Math.max(0, hm - 0.05 - 0.10) / FT_TIE_S + 1e-9) + 1);
 function footCalcHTML(f) {
   const c = f.calc; if (!c) return '<p class="note">ไม่มีรายละเอียดการคำนวณ</p>';
   const F = M.found, fc = F.fc, fy = M.fy, rt = Math.sqrt(fc), t = v => fmt(v / 1000, 2), ok = b => `<td class="${b ? 'ok' : 'ng'}">${b ? 'O.K.' : 'N.G.'}</td>`, sdm = M.std !== 3, phv = M.std === 3 ? 0.55 : M.std === 2 ? 0.75 : 0.85;
@@ -9594,7 +9596,7 @@ function wallFootStd(f, w, d, node) {
     const xsB = st.along ? [st.x0 + cvS + 0.02, st.x1 - cvS - 0.02] : qs.map(s => st.xc + s * (s === 0 ? 0 : WB.qv));
     for (const xb of xsB) { const Xb = XS(xb), dir = st.along ? (xb < st.xc ? -1 : 1) : (Math.abs(xb - st.xc) > 1e-4 ? Math.sign(xb - st.xc) : (st.xc < 0 ? -1 : 1)), Lf = wallDowel(d.V.db, avail).foot / 100 * ks; se += `<polyline class="rb" points="${Xb},${yS + 4} ${Xb},${yRest} ${Xb + dir * Math.max(Lf, 14)},${yRest}"/>`; }   /* v364: ขางอออกนอกผนัง */
     for (let yy = yTop - 0.06 * ks; yy > yS + 10; yy -= d.H.sp / 100 * ks) for (const xb of (WB.cu === 2 || st.along ? [st.x0 + cvS + 0.012, st.x1 - cvS - 0.012] : [st.xc])) se += `<circle cx="${XS(xb)}" cy="${yy}" r="1.9" class="rd"/>`;
-    for (let k2 = 0; k2 < 3; k2++) { const yy = yTop + (0.08 + k2 * 0.12) * ks; if (yy > yRest - 6) break; se += `<line x1="${x0 + 0.03 * ks}" y1="${yy}" x2="${x1 - 0.03 * ks}" y2="${yy}" stroke="#1d4ed8" stroke-width="1.3"/>`; }
+    { const ya = yTop + 0.05 * ks, yz = yRest - 6, nT = footTieN(h); for (let k2 = 0; k2 < nT; k2++) { const yy = ya + k2 * (yz - ya) / Math.max(1, nT - 1); se += `<line x1="${x0 + 0.03 * ks}" y1="${yy}" x2="${x1 - 0.03 * ks}" y2="${yy}" stroke="#1d4ed8" stroke-width="1.3"/>`; } }   /* v415: ตลอดความลึก */
     se += `<line x1="${x0 - 3}" y1="${yTop - lapV / 100 * ks}" x2="${x1 + 3}" y2="${yTop - lapV / 100 * ks}" stroke="#0f766e" stroke-width=".8" stroke-dasharray="4 2"/>`; }
   // ตะแกรงล่าง (หงาย) + ตะแกรงบน (คว่ำ)
   const cvb = 0.075 * ks, cvt2 = 0.05 * ks, xa = xL + cvb * 0.75, xb2 = xR - cvb * 0.75, yb = yBot - cvb, yt = yTop + cvt2, hk1 = (h - 0.075 - 0.05) * ks * 0.55;
@@ -9608,7 +9610,7 @@ function wallFootStd(f, w, d, node) {
   const L0 = xR + 70, LEG = []; let ly = yTop - up * ks + 6; const lead = (x, y, txt) => { const num = txt.charAt(0); LEG.push(txt); const r = `<polyline class="ld" points="${x},${y} ${L0 - 12},${ly} ${L0 - 2},${ly}" style="stroke-width:.8"/><circle cx="${x}" cy="${y}" r="2" fill="#111"/><text x="${L0 + 8}" y="${ly + 7}" text-anchor="middle" style="font-size:20px;font-weight:700">${num}</text>`; ly += 40; return r; };
   const s0 = stubs[stubs.length - 1];
   if (s0) { const Xb = XS(s0.along ? s0.x1 - cvS - 0.02 : s0.xc + (WB.cu === 2 ? WB.qb : 0)); se += lead(Xb, yTop - up * ks * 0.55, `④ ฝากเหล็กผนัง: เหล็กตั้ง DB${d.V.db}@${(d.V.sp / 100).toFixed(2)} × 2 ชั้น + เหล็กเสามุม ${d.col ? d.col.nC : d.B[0]}-DB${d.B[1]}${d.col && WB.cols.some(q => q.kind === 'E') ? ` / เสาปลาย ${d.col.nE}-DB${d.col.dbE || d.B[1]}` : ''}`); LEG[LEG.length - 1] += ` — งอฉากออกนอกผนังวางบนตะแกรงล่าง ขายาว ${wallDowel(d.V.db, avail).foot} ซม. (DB${d.V.db}) / ${wallDowel(d.col ? d.col.dbE || d.col.db : d.B[1], avail).foot} ซม. (DB${d.col ? d.col.dbE || d.col.db : d.B[1]}) ให้แนวดิ่ง + ขา ≥ ℓ<sub>d</sub> · ยื่นพ้นหลังฐาน L<sub>s</sub> ≥ ${lapV} ซม. (DB${d.V.db}) / ${lapB} ซม. (DB${d.B[1]})`;
-    se += lead(XS(s0.xc), yTop + 0.08 * ks, `⑤ ปลอกเสามุม/เสาปลายต่อลงในฐาน ${WB.bt.ty}${WB.bt.d} ≥ 3 ชุด ลึก ≥ 30 ซม. (ACI 18.10.6.4) — ยึดเหล็กฝากไม่ให้เคลื่อน`); }
+    se += lead(XS(s0.xc), yTop + 0.08 * ks, `⑤ ปลอกเสามุม/เสาปลายต่อลงในฐาน ${WB.bt.ty}${WB.bt.d} @ ≤ ${FT_TIE_S * 100} ซม. ตลอดความลึกจนถึงตะแกรงล่าง (${footTieN(h)} ชุด) — ยึดเหล็กฝากไม่ให้เคลื่อน (ACI 18.10.6.4)`); }
   se += lead(xb2 - 30, yt, `② ตะแกรงบน (คว่ำ) X ${tx.n}DB${tx.d} · Y ${ty.n}DB${ty.d} ขางอลง`);
   if (f.side) se += lead(xb2, yt + (yb - yt) / 2, `③ เหล็กผิวข้าง DB${f.side.d}@${(f.side.s / 100).toFixed(2)} รอบฐาน`);
   se += lead(xb2 - 60, yb, `① ตะแกรงล่าง (หงาย) X ${bx.n}DB${bx.d} · Y ${by.n}DB${by.d} ขางอขึ้น`);
@@ -9674,10 +9676,10 @@ function footStd(f, col, Df, cd, opt) {
   const nd = tri3 ? 0 : Math.min(by.n, 14); for (let k = 0; k < nd; k++) se += `<circle cx="${xa + 6 + k * (xb - xa - 12) / Math.max(nd - 1, 1)}" cy="${yb - 3.2}" r="2" class="rd"/>`;
   // ② เหล็กรัดรอบ (ฐานเข็ม): วิ่งรอบฐานที่ผิวบน ผูกกับปลายขอเหล็กล่าง — แสดงจุดที่มุม + เส้นประตามแนวยาว
   if (f.side) for (let k = 0; k < f.side.n; k++) { const y = yt + k * (yb - 8 - yt) / Math.max(1, f.side.n - 1); se += `<line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="6 3"/><circle cx="${xa}" cy="${y}" r="2.4" fill="#1d4ed8"/><circle cx="${xb}" cy="${y}" r="2.4" fill="#1d4ed8"/>`; }
-  // ④ เหล็กเสาเสียบ งอฉากวางบนตะแกรงล่าง + ⑤ ปลอกเสาในฐาน 2 ชุด
+  // ④ เหล็กเสาเสียบ งอฉากวางบนตะแกรงล่าง + ⑤ ปลอกเสาในฐาน ตลอดความลึก
   const dx = cw / 2 - Math.max(3, 0.04 * ks), ydw = yb - 5.5, fo = dwFootOff(dx / ks, Bx / 2, dbc), lg = fo * ks; var legF = Math.abs(fo) * 100, legIn = fo < 0;   /* v381: ขาไม่เกินขอบฐาน */
   for (const sg of [-1, 1]) se += `<polyline class="rb" points="${cx + sg * dx},${yTop - colUp * ks + 4} ${cx + sg * dx},${ydw} ${cx + sg * (dx + lg)},${ydw}" style="stroke:#7c3aed"/>`;
-  const tieY = [yTop - colUp * ks * 0.5, yTop - colUp * ks * 0.15, yTop + (ydw - yTop) * 0.35, yTop + (ydw - yTop) * 0.75];
+  const nFt = footTieN(h), tieY = [yTop - colUp * ks * 0.5, yTop - colUp * ks * 0.15].concat(Array.from({ length: nFt }, (_, k) => yTop + 0.05 * ks + k * ((ydw - 4) - (yTop + 0.05 * ks)) / Math.max(1, nFt - 1)));   /* v415: ปลอกในฐานตลอดความลึก */
   for (const y of tieY) se += `<line x1="${cx - dx - 2}" y1="${y}" x2="${cx + dx + 2}" y2="${y}" stroke="#7c3aed" stroke-width="1"/>`;
   // มิติ
   se += dimV(xL - 14, yTop, yBot, `${(h * 100).toFixed(0)}`) + dimV(xL - 14, yBot, yBot + lean * ks, '5') + dimV(xL - 30, yBot + lean * ks, yBot + (lean + sand) * ks, '10');
@@ -9689,7 +9691,7 @@ function footStd(f, col, Df, cd, opt) {
   const tx = xR + 46; let ly = yTop - colUp * ks + 2; const nx = () => (ly += 15);
   const lead = (x, y, a, b, txt) => { if (!cmp) return leader(x, y, a, b, txt); const m = String(txt).match(/^([①②③④])/); if (!m) return ''; const k = '①②③④'.indexOf(m[1]) + 1, X = x + 14, Y = y - 12; return `<line x1="${x}" y1="${y}" x2="${X - 5}" y2="${Y + 4}" stroke="#333" stroke-width=".6"/><circle cx="${X}" cy="${Y}" r="7.5" fill="#fff" stroke="#333" stroke-width=".8"/><text x="${X}" y="${Y + 4}" text-anchor="middle" class="tg">${k}</text>`; };
   se += lead(cx + dx, yTop - colUp * ks * 0.7, tx, nx(), `③ เหล็กเสาเสียบ ${esc(colBars)} งอฉาก${legIn ? 'เข้าใน' : ''} ${legF.toFixed(0)} ซม. วางบนตะแกรงล่าง`);
-  se += lead(cx - dx, tieY[2], tx, nx(), `④ ปลอกเสา ${esc(colTie)} ในฐานราก ≥ 2 ชุด`);
+  se += lead(cx - dx, tieY[2], tx, nx(), `④ ปลอกเสา ${esc(colTie)} ในฐานราก @ ≤ ${FT_TIE_S * 100} ซม. ตลอดความลึกจนถึงตะแกรงล่าง (${nFt} ชุด)`);
   if (f.side) se += lead(xb, yt, tx, nx(), `② DB${f.side.d} รัดรอบ${f.side.n > 1 ? ` ${f.side.n} ชั้น` : ''} (ผูกปลายขอเหล็กล่าง ทาบ 40db)`);
   if (tri3) se += lead(xR - cv * 3, yb, tx, nx(), `① เหล็กล่าง ${Math.max(bx.n, by.n)}DB${Math.max(bx.d, by.d)} × 3 ชุด (3 ชั้น) พัดจากมุมเข็ม`); else
   se += lead(xR - cv * 3, yb, tx, nx(), `① เหล็กล่าง ${bx === by || (bx.n === by.n && bx.d === by.d) ? bTxt(bx, '# ทั้งสองทาง') : bTxt(bx, '(X)') + ' / ' + bTxt(by, '(Y)')}`);
@@ -10419,14 +10421,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 414</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 415</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 414 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 415 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -10848,7 +10850,7 @@ function bbsData() { if (!A || !DES) return null; const cov = (M.cover || 4) / 1
       if (e.swi === 0) { const fd = Object.values(DES.found || {}).find(q => q && q.wallFoot === w.id), fh = fd ? fd.h / 100 : 0.5, emb = (db, Ls) => { const v = Math.max(10, fh * 100 - 7.5 - 4); return (v + wallDowel(db, v).foot) / 100 + Ls; };
         put('ผนัง', mk, 'เหล็กฝากในฐาน — เสามุม/เสาปลาย' + (fd ? ' ' + fd.mark : ''), 'DB', d.col.db, emb(d.col.db, d.lapC / 100), WB.colBars.length, `งอฉากออกนอกผนัง (แนวดิ่ง+ขา ≥ ℓd) · ยื่นพ้นหลังฐาน ${d.lapC} ซม.`);
         put('ผนัง', mk, 'เหล็กฝากในฐาน — เหล็กตั้งผนัง' + (fd ? ' ' + fd.mark : ''), 'DB', d.V.db, emb(d.V.db, d.lapV / 100), WB.web.length, `งอฉากออกนอกผนัง (แนวดิ่ง+ขา ≥ ℓd) · ยื่นพ้นหลังฐาน ${d.lapV} ซม.`);
-        put('ผนัง', mk, 'ปลอกเสาในฐาน' + (fd ? ' ' + fd.mark : ''), bt.ty, bt.d, WB.hoops.reduce((t, q) => t + plen(q.concat([q[0]])), 0) / Math.max(1, WB.hoops.length) + 2 * hk, WB.hoops.length * 3, '3 ชุด ในฐาน'); } } }
+        put('ผนัง', mk, 'ปลอกเสาในฐาน' + (fd ? ' ' + fd.mark : ''), bt.ty, bt.d, WB.hoops.reduce((t, q) => t + plen(q.concat([q[0]])), 0) / Math.max(1, WB.hoops.length) + 2 * hk, WB.hoops.length * footTieN((fd ? fd.h : 100) / 100), `${footTieN((fd ? fd.h : 100) / 100)} ชุด @ ≤ ${FT_TIE_S * 100} ซม. ตลอดความลึกฐาน`); } } }
   for (const sl of M.slabs) { if (sl.kind === 'none' || sl.kind === 'pc' || sl.poly) continue; const d = DES.slab[sl.id]; if (!d) continue; const mk = d.mark || 'S' + sl.id, bx = Math.abs(sl.x2 - sl.x1), by = Math.abs(sl.y2 - sl.y1), Ls = Math.min(bx, by), Ll = Math.max(bx, by), sS = ST(d.barS), sL = ST(d.barL);
     if (sl.kind === 'flat' && d.flat) { const FP = flatPlan(sl), G2 = {}; if (FP) { for (const q of FP.lines) { const nm = (q.lay === 'B' ? 'ตะแกรงล่าง' : q.lay === 'T' ? 'ตะแกรงบน' : 'เหล็กบนเสริมหัวเสา') + ' แนว ' + q.dir.toUpperCase(), k2 = nm + '|' + q.d + '|' + q.len.toFixed(2) + '|' + q.ha + q.hb; (G2[k2] = G2[k2] || { nm, q, n: 0 }).n++; }
         for (const o of Object.values(G2)) { const q = o.q, nh = (q.ha ? 1 : 0) + (q.hb ? 1 : 0), Lr = q.b - q.a, seg = nh ? [...(q.ha ? [[0, -q.ha]] : []), [0, 0], [Lr, 0], ...(q.hb ? [[Lr, -q.hb]] : [])] : null;
@@ -10865,7 +10867,10 @@ function bbsData() { if (!A || !DES) return null; const cov = (M.cover || 4) / 1
     if (sm) put('บันได', mk, 'เหล็กหลัก (ตามความลาด)', sm.k, sm.d, (g.flights === 2 ? Lf / 2 : Lf) + 0.3, (W / sm.s + 1) * (g.flights === 2 ? 2 : 1), 'หักตามท้องบันได + ฝังคาน'); if (sd) put('บันได', mk, 'เหล็กกระจาย', sd.k, sd.d, W, Lf / sd.s + 1, 'ตรง'); }
   // v314: เหล็กล่างฐานราก งอขึ้นสองปลายถึงผิวบน แล้วพับปลายเข้า (12d ปัดขึ้นทีละ 5 ซม.) — แบบเดียวกับบาร์คัต Revit
   const fRt = (d, B) => Math.min(Math.ceil(12 * d / 1000 / 0.05 - 1e-9) * 0.05, Math.max(0.1, (B - 0.15) / 2 - 0.03)), fSh = (hk, rt, dn) => `งอ${dn ? 'ลง' : 'ขึ้น'}สองปลาย ${fmt(hk * 100, 0)} ซม.${rt ? ` พับปลาย ${fmt(rt * 100, 0)} ซม.` : ''}`;
-  for (const i in DES.found) { const f = DES.found[i]; if (!f.bx || f.slave) continue; if (f.side && f.np) { const PG = KS.footPoly(f), per = PG.reduce((t2, p, k) => t2 + Math.hypot(PG[(k + 1) % PG.length][0] - p[0], PG[(k + 1) % PG.length][1] - p[1]), 0); put('ฐานราก', f.mark, 'เหล็กรัดรอบผิวข้าง', 'DB', f.side.d, Math.round((per - 8 * 0.075 + 40 * f.side.d / 1000) * 100) / 100, f.side.n, `วงรอบฐาน @${fmt(f.side.s || 30, 0)} ซม. · ${f.side.n} ชั้น · ต่อทาบ 40d`); }   /* v343 */ const Bx = f.Bx || f.B, By = f.By || f.B, h = f.h / 100, hk = Math.round(Math.max(0.15, h - 0.125) * 100) / 100, byy = f.by || f.bx;
+  for (const i in DES.found) { const f = DES.found[i]; if (!f.bx || f.slave) continue;
+    if (!f.wallFoot) { const ce = A.mem.find(o => o.kind === 'C' && !o.sw && (o.na == i || o.nb == i)), cd = ce && DES.mem[ce.id], st2 = cd && ST(cd.stir), rc = ce && KS.parseRC(ce.sec); if (st2 && rc) { const cvr = (M.cover || 4) / 100, per = 2 * (rc[0] / 100 - 2 * cvr + rc[1] / 100 - 2 * cvr) + 2 * (Math.max(0.075, 6 * st2.d / 1000) + 0.03), nT = footTieN(f.h / 100);   /* v415: ปลอกเสาในฐาน ตลอดความลึก */
+      put('ฐานราก', f.mark, 'ปลอกเสาในฐาน (ตลอดความลึก)', st2.k, st2.d, Math.round(per * 100) / 100, nT, `${nT} ชุด @ ≤ ${FT_TIE_S * 100} ซม. จากใต้ผิวบนถึงตะแกรงล่าง · ขอ 135°`); } }
+    if (f.side && f.np) { const PG = KS.footPoly(f), per = PG.reduce((t2, p, k) => t2 + Math.hypot(PG[(k + 1) % PG.length][0] - p[0], PG[(k + 1) % PG.length][1] - p[1]), 0); put('ฐานราก', f.mark, 'เหล็กรัดรอบผิวข้าง', 'DB', f.side.d, Math.round((per - 8 * 0.075 + 40 * f.side.d / 1000) * 100) / 100, f.side.n, `วงรอบฐาน @${fmt(f.side.s || 30, 0)} ซม. · ${f.side.n} ชั้น · ต่อทาบ 40d`); }   /* v343 */ const Bx = f.Bx || f.B, By = f.By || f.B, h = f.h / 100, hk = Math.round(Math.max(0.15, h - 0.125) * 100) / 100, byy = f.by || f.bx;
     if (f.comb) { const r1 = fRt(f.bx.d, f.L), r2 = fRt(f.by.d, f.B); put('ฐานราก', f.mark, 'เหล็กล่างตามยาว', 'DB', f.bx.d, f.L - 0.15 + 2 * hk + 2 * r1, f.bx.n, fSh(hk, r1)); if (f.top) put('ฐานราก', f.mark, 'เหล็กบนตามยาว', 'DB', f.top.d, f.L - 0.15 + 2 * hk, f.top.n, fSh(hk, 0, 1)); put('ฐานราก', f.mark, 'เหล็กขวาง', 'DB', f.by.d, f.B - 0.15 + 2 * hk + 2 * r2, f.by.n, fSh(hk, r2)); continue; }
     if (f.poly) { const FL = footPolyLines(f) || [], md = f.mesh || 'up', GP = {};   // v336: ฐานเข็มสามเหลี่ยม/หกเหลี่ยม — เหล็กจริงทีละเส้นตามขอบฐาน
       for (const q of FL) { const nm = fpName(q, md), k2 = nm + '|' + q.d + '|' + q.len.toFixed(2); (GP[k2] = GP[k2] || { nm, q, n: 0 }).n++; }
@@ -11494,7 +11499,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 414;
+const KC_VER = 415;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
@@ -11886,7 +11891,7 @@ function kdChecklist() {
     B.push(box(`ฐานราก ${k}`, `${n} ฐาน · ${esc(f.label || '')}`, [['ขนาดฐาน (กว้าง × ยาว × หนา)', `${kdF(f.Bx || f.B, 2)} × ${kdF(f.By || f.B, 2)} × ${kdF((f.h || 50) / 100, 2)} ม.`],
       ...(f.layout ? [['เสาเข็ม: จำนวน / ชนิด / ตำแหน่งตามผัง · ตัดหัวเข็มได้ระดับ · เข็มไม่แตก', `${f.layout.length} ต้น ${esc(f.pileType || '')}`]] : [['ดินก้นหลุมแน่น ได้ระดับ ไม่มีน้ำขัง', '']]),
       ['ทรายรองพื้น + คอนกรีตหยาบ', 'หนา 5 ซม.'], ['เหล็กล่าง', esc(f.bars || '')], ...(f.top ? [['เหล็กบน', `${f.top.n}DB${f.top.d}`]] : []), ['ระยะหุ้มเหล็กล่าง (ลูกปูน)', '7.5 ซม.'],
-      ['เหล็กเดือยเสา: จำนวน/ขนาดเท่าเหล็กยืนเสา งอฉากวางบนตะแกรง ได้ศูนย์และดิ่ง', ''], ['ปลอกเสาในฐานราก ≥ 2 ปลอก', '']])); } }
+      ['เหล็กเดือยเสา: จำนวน/ขนาดเท่าเหล็กยืนเสา งอฉากวางบนตะแกรง ได้ศูนย์และดิ่ง', ''], ['ปลอกเสาในฐานราก @ ≤ 15 ซม. ตลอดความลึกจนถึงตะแกรงล่าง', '']])); } }
   // เสา
   const cols = DES.groups.col || []; if (cols.length) { B.push('<h3 style="margin:8px 0 4px">ค. เสา</h3>'); for (const g of cols) { const d = g.d || {}, z = d.seis; if (!d.bars && !d.stir) continue;
     B.push(box(`เสา ${g.mark}`, `${g.ids ? g.ids.length : ''} ต้น · ${esc(String(g.sec || '').replace('RC ', ''))} ซม.`, [['หน้าตัดเสา ได้ดิ่ง ได้แนวศูนย์', d.circ ? `Ø${d.D || d.b} ซม.` : `${d.b} × ${d.h} ซม.`], ['เหล็กยืน', esc(d.bars || '')],
