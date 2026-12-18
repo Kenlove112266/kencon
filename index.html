@@ -15,10 +15,15 @@ textarea{width:100%;resize:vertical}
 #menu{display:flex;gap:0;background:var(--bar);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 #menu button{background:none;border:0;padding:6px 12px;font-weight:600;font-size:12px;letter-spacing:.3px;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
 #menu button.on{color:var(--ink);border-bottom-color:var(--acc);background:var(--bar2)}
-#ribbon{display:flex;align-items:stretch;gap:2px;padding:4px 8px;background:var(--bar2);border-bottom:1px solid var(--line);overflow-x:auto;min-height:62px}
-.rb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:66px;padding:3px 6px;background:none;border:1px solid transparent;border-radius:6px;cursor:pointer;font-size:11px;white-space:nowrap}
-.rb:hover{background:var(--bar);border-color:var(--line)}.rb.on{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}
-.rb .ic{font-size:19px;line-height:22px;font-weight:700}
+#ribbon{display:flex;align-items:stretch;gap:0;padding:3px 6px 0;background:var(--bar2);border-bottom:1px solid var(--line);overflow-x:auto;min-height:98px}
+.rgp{display:flex;flex-direction:column;border-right:1px solid var(--line);padding:0 6px;flex:0 0 auto}.rgp:last-child{border-right:0}
+.rgb{display:flex;align-items:flex-start;gap:2px;flex:1}.rgc{text-align:center;font-size:11px;font-weight:600;color:var(--mut,#94a3b8);border-top:1px dashed color-mix(in srgb,var(--line) 70%,transparent);margin-top:2px;padding:2px 0 3px;white-space:nowrap;letter-spacing:.2px}
+.rsm{display:grid;grid-template-rows:repeat(3,24px);grid-auto-flow:column;grid-auto-columns:max-content;gap:1px 4px}
+.rgx{display:flex;flex-direction:column;gap:4px;justify-content:center}.rgx .rgrp{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0;padding:0;border-left:0}.rgx .rgrp label{min-width:auto;font-size:11px;white-space:nowrap}
+.rb{display:flex;align-items:center;gap:5px;background:none;border:1px solid transparent;border-radius:5px;cursor:pointer;font-size:12px;white-space:nowrap;color:inherit}
+.rb.sm{height:24px;padding:0 6px}.rb.sm .ic{font-size:14px;line-height:16px;font-weight:700;min-width:16px;text-align:center}
+.rb.big{flex-direction:column;justify-content:flex-start;gap:3px;width:86px;min-height:68px;padding:4px 3px}.rb.big .ic{font-size:24px;line-height:28px;font-weight:700}.rb.big .tx{white-space:normal;text-align:center;line-height:1.2;font-size:11.5px}
+.rgp .rb .ic{color:var(--gc,inherit)}.rb:hover{background:var(--bar);border-color:var(--line)}.rb.on{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}
 .rsep{width:1px;background:var(--line);margin:4px 6px}
 .rgrp{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 8px;border-left:1px solid var(--line);font-size:11px;color:var(--mut)}
 .rgrp select{max-width:260px}
@@ -98,7 +103,7 @@ dialog footer{display:flex;justify-content:flex-end;gap:8px;padding:8px 14px;bor
 @media (max-width:1000px){main{grid-template-columns:0 minmax(0,1fr) 270px}#left{display:none}}
 @media (max-width:700px){
   main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 40%}#right{border-left:0;border-top:1px solid var(--line)}
-  #top h1 small,#pname{display:none}.rb{min-width:56px}.roofdlg{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #top h1 small,#pname{display:none}.rb.big{width:64px}.roofdlg{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
   .grid2{grid-template-columns:minmax(0,1fr)}#legend{display:none}
 }
 #tpanel{position:absolute;left:10px;top:44px;width:230px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 10px 8px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:3;font-size:12px}
@@ -2614,6 +2619,23 @@ const RIB = {
   REPORT: [['report', '📄', 'รายการคำนวณ A4'], ['repeq', '🧮', 'รายการคำนวณ + สมการ'], ['soilrep', '🪨', 'รายงานข้อมูลดิน'], ['boq', '🧮', 'สรุป BOQ'], ['barcut', '🧾', 'แบบบาร์คัตเหล็ก'], ['ckl', '✅', 'Checklist ก่อนเท'], ['pour', '🚚', 'แผนเทคอนกรีต / ไม้แบบ'], ['permit', '🏛', 'ชุดยื่นขออนุญาต'], ['rev', '🔁', 'เทียบฉบับแก้ไข (Rev.)'], ['repone', '🧾', 'แยกรายการคำนวณ'], ['asdrawn', '📐', 'ตามแบบ ↔ โปรแกรม'], ['cadx', '🗂', 'ส่งออก AutoCAD / SketchUp / IFC'], ['proj', '📝', 'ข้อมูลโครงการ / ผู้จัดทำ'], ['cmp', '📊', 'เปรียบเทียบการออกแบบ']],
   DISPLAY: [['vm:wire', '⬚', 'Wireframe'], ['d:solid', '◼', 'Solid'], ['d:xray', '◌', 'X-Ray'], ['d:rebar', '⫴', 'Rebar View'], ['rbdae', '🧱', 'ส่งออกเหล็ก 3D → SketchUp'], ['d:glabel', 'B1', 'Group Label'], ['d:walls', '▭', 'แนวผนัง (แปลน)'], ['d:loads', '⇣', 'แสดงน้ำหนัก'], ['d:labels', 'Aa', 'ค่าตัวเลข'], ['d:slabs', '▰', 'แสดงพื้น'], ['d:purlins', '≡', 'แสดงแป'], ['d:legend', '▤', 'สีหน้าตัด'], ['d:found', '⬓', 'แสดงฐานราก'], ['section', '✂', 'ตัดเซคชั่น'], ['theme', '🎨', 'ธีมสี'], ['qual', '◈', 'คุณภาพภาพ']],
 };
+/* v422: ริบบอนแบ่งกลุ่มตามการใช้งาน (ปุ่มใหญ่ = คำสั่งหลัก · ปุ่มเล็กเรียง 3 แถว · ชื่อกลุ่มด้านล่าง) */
+const RIBG = {
+  FILE: [['แฟ้มงาน', ['new*', 'open*', 'save*', 'demo', 'backup']], ['ส่งออก', ['dxf', 'cadx', 'report']], ['ตั้งค่า', ['units', 'sections', 'proj']], ['บัญชีผู้ใช้', ['about', 'approve']]],
+  SELECT: [['เครื่องมือเลือก', ['t:select*', 't:fsel', 'edit']], ['เลือกตามประเภท', ['s:all', 's:C', 's:B', 's:lvl', 's:sec', 's:slab', 's:roof']], ['การแสดง', ['iso', 'isoall', 'overlap']], ['จัดการการเลือก', ['s:inv', 's:none']]],
+  HOME: [['กริด', ['grid*']], ['สร้างโครงสร้าง', ['t:col*', 't:beam*', 't:arc', 't:slab', 'stairpro', 'roof', 'truss', 'swall']], ['แก้ไข', ['t:select*', 'edit', 't:drop', 'merge', 'mirror', 'break', 'copylv']], ['มุมมอง', ['section*']]],
+  MODEL: [['ตรวจสอบโมเดล', ['float*']], ['หน้าตัด / วัสดุ', ['sections*', 'assign', 'opts']], ['จุดรองรับ / กริด', ['t:support*', 'grid']], ['สี', ['rndcol*']]],
+  LOAD: [['แสดงผล', ['d:loads*']], ['น้ำหนักบรรทุก', ['t:nload', 'mload', 't:wall', 'aload']], ['แรงด้านข้าง', ['wind', 'windflow', 'eq']], ['ผสมน้ำหนัก', ['combos*']]],
+  ANALYSIS: [['วิเคราะห์', ['run*', 'unlock*']], ['วิเคราะห์ขั้นสูง', ['pdelta', 'modal', 'r:plateMx', 'collapse']], ['ผลลัพธ์ / ตัวเลือก', ['combos', 'r:react', 'opts']]],
+  DESIGN: [['ตรวจสอบ', ['dsum*', 'fails', 'float']], ['แก้ไขอัตโนมัติ', ['autofix*', 'csug', 'cmp']], ['รายละเอียดเหล็ก', ['d:rebar*', 'd:glabel', 'marks', 'seis', 'torch']], ['ฐานราก', ['found*', 'fcomb', 't:fsel', 't:fadd', 'fopts', 'soil']]],
+  RESULTS: [['โมเดล', ['r:model*']], ['แรงภายใน', ['r:M', 'r:V', 'r:P']], ['การเสียรูป', ['r:def', 'r:contour', 'r:dispZ']], ['หน่วยแรง / ออกแบบ', ['r:stress', 'r:react', 'r:ratio']], ['พื้น (Plate)', ['r:plateMx', 'r:plateMy']], ['ภาพเคลื่อนไหว', ['anim*']]],
+  REPORT: [['รายการคำนวณ', ['report*', 'repeq*', 'repone', 'rev']], ['แบบก่อสร้าง', ['barcut*', 'boq', 'pour', 'ckl']], ['เอกสาร / ตรวจสอบ', ['permit', 'asdrawn', 'soilrep', 'cmp']], ['ส่งออก / โครงการ', ['cadx*', 'proj']]],
+  DISPLAY: [['รูปแบบการแสดง', ['vm:wire', 'd:solid', 'd:xray']], ['เหล็กเสริม', ['d:rebar*', 'rbdae']], ['ป้าย / ค่า', ['d:glabel', 'd:labels', 'd:legend']], ['องค์ประกอบ', ['d:walls', 'd:loads', 'd:slabs', 'd:purlins', 'd:found']], ['เครื่องมือ', ['section', 'theme', 'qual']]],
+};
+function ribBtn(k, big) { const r = RIB[TAB].find(x => x[0] === k) || Object.values(RIB).flat().find(x => x[0] === k); if (!r) return ''; const [, ic, n] = r;
+  return `<button class="rb ${big ? 'big' : 'sm'} ${isOn(k) ? 'on' : ''}" data-k="${k}" title="${esc(k === 'rndcol' ? n + ' · ↺ / คลิกขวา = กลับสีเดิม' : n)}"><span class="ic">${ic}</span><span class="tx">${n}</span>${k === 'rndcol' && V.colSeed ? '<span data-rst title="กลับสีเดิม" style="margin-left:4px;padding:0 5px;border-radius:8px;background:rgba(127,127,127,.3)">↺</span>' : ''}</button>`; }
+function ribHTML(extra) { return (RIBG[TAB] || []).map(([cap, ks], gi) => { const big = ks.filter(k => k.endsWith('*')).map(k => ribBtn(k.slice(0, -1), 1)).join(''), sm = ks.filter(k => !k.endsWith('*')).map(k => ribBtn(k, 0)).join('');
+  return `<div class="rgp" style="--gc:${['#60a5fa', '#34d399', '#f59e0b', '#f472b6', '#a78bfa', '#22d3ee'][gi % 6]}"><div class="rgb">${big}${sm ? `<div class="rsm">${sm}</div>` : ''}</div><div class="rgc">${cap}</div></div>`; }).join('') + (extra ? `<div class="rgp"><div class="rgb rgx">${extra}</div><div class="rgc">ตัวเลือก</div></div>` : ''); }
 let TAB = 'HOME';
 function renderRibbon() {
   $('#menu').innerHTML = Object.keys(RIB).map(k => `<button class="${k === TAB ? 'on' : ''}" data-tab="${k}">${k}</button>`).join('');
@@ -2627,7 +2649,7 @@ function renderRibbon() {
       <div class="rgrp"><label>Scale ×</label><input type="range" id="scl" min="0.2" max="5" step="0.1" value="${V.scale}"></div>
       ${MODES ? `<div class="rgrp"><label>Mode</label><select id="modeSel">${MODES.map((m, i) => `<option value="${i}" ${V.mode === i && V.show === 'mode' ? 'selected' : ''}>โหมด ${i + 1} T=${m.T.toFixed(3)}s</option>`).join('')}</select></div>` : ''}`;
   }
-  $('#ribbon').innerHTML = RIB[TAB].map(([k, ic, n]) => k === '|' ? '<span class="rsep"></span>' : `<button class="rb ${isOn(k) ? 'on' : ''}" data-k="${k}" title="${esc(k === 'rndcol' ? n + ' · ↺ / คลิกขวา = กลับสีเดิม' : n)}"><span class="ic">${ic}</span><span>${n}</span>${k === 'rndcol' && V.colSeed ? '<span data-rst title="กลับสีเดิม" style="margin-left:4px;padding:0 5px;border-radius:8px;background:rgba(127,127,127,.3)">↺</span>' : ''}</button>`).join('') + extra;
+  $('#ribbon').innerHTML = ribHTML(extra);
   $$('#ribbon [data-k]').forEach(b => b.onclick = ev => cmd(ev.target.closest('[data-rst]') ? 'rstcol' : b.dataset.k)); { const rc = document.querySelector('#ribbon [data-k="rndcol"]'); if (rc) rc.oncontextmenu = ev => { ev.preventDefault(); cmd('rstcol'); }; }   /* v278: สุ่มสี + สีเดิม รวมเป็นปุ่มเดียว */ if (typeof ovBtnState === 'function' && M) setTimeout(ovBtnState, 0);
   if ($('#resSel')) $('#resSel').onchange = e => { V.res = e.target.value; if (V.show === 'model' || V.show === 'mode') V.show = 'M'; renderRibbon(); draw(); renderProps(); };
   if ($('#stdSel')) $('#stdSel').onchange = e => { snapshot(); M.std = +e.target.value; changed(); runFEM(); };
@@ -10433,14 +10455,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 421</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 422</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 421 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 422 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -11586,7 +11608,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 421;
+const KC_VER = 422;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
