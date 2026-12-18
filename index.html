@@ -9445,7 +9445,8 @@ function wallBarTableHTML(w, d, WB, lvTxt) {
   rows += R(`TIE BAR "${WMK.ST}"`, `${bt.ty}${bt.d}`, bs(bt.s), '-', 'hoop', `ปลอกปิดขอ 135° (มุม: 2 วงซ้อน) + เหล็กยึดทุกคู่ · ${bt.rule}`);
   rows += R(`LINK BAR (${WMK.S})`, 'RB9', `แนวราบ 3 ช่องเหล็กตั้ง (${bs(3 * d.V.sp)}) · แนวดิ่ง 600`, '-', 'link', 'ขาเดียว "C" ยึดตะแกรง 2 ชั้น สลับฟันปลา');
   if (D) { rows += R(WMK.EH, 'DB16', '-', `${D.nT} × 2 ชั้น`, 'line', `เหล็กเสริมพิเศษเหนือและใต้ช่องประตู (EXTRA REBAR) ยื่นเลยขอบช่องข้างละ ${D.ldT} ซม. · ACI 11.7.5.1`);
-    rows += R(WMK.DG, `DB${D.diag.db}`, '50', `${D.diag.n} × 2 ชั้น/มุม`, 'diag', `เหล็กกันแตกทแยงมุม 45° ตั้งฉากแนวร้าว ทุก 4 มุมของช่องประตู ยาว ${D.diag.L} ซม.`); }
+    rows += R(WMK.DG, `DB${D.diag.db}`, '50', `${D.diag.n} × 2 ชั้น/มุม`, 'diag', `เหล็กกันแตกทแยงมุม 45° ตั้งฉากแนวร้าว ทุก 4 มุมของช่องประตู ยาว ${D.diag.L} ซม.`);
+    rows += R('LT1', `${bt.ty}${bt.d}`, String(WALL_LT_S * 1000), 'ตลอดช่วงประตู', 'hoop', 'ปลอกคานทับหลังประตู — ปลอกปิดขอ 135° รัดตะแกรง 2 ชั้นเหนือช่องประตู (ช่วงคานลึก ln/h &lt; 2)'); }
   return `<h3 style="margin:6px 0 2px">BARS DESCRIPTION — ผนังลิฟต์ LCW-${w.id} (${lvTxt})</h3><table class="t sm"><tr><th>BAR MARK</th><th>SIZE</th><th>MAX SPACING (มม.)</th><th>NO.</th><th>SHAPE</th><th>REMARK</th></tr>${rows}<tr><td colspan="6" class="l">คอนกรีต f'c = ${M.fc} ksc · เหล็ก SD${Math.round((M.fy || 4000) / 100)} (f<sub>y</sub> = ${M.fy || 4000} ksc) · ระยะหุ้ม ${C.cov} ซม.</td></tr></table>`; }
 // รูปด้านผนังด้านประตูเต็มความสูง (ทุกชั้น) — ช่องประตูทุกชั้น · เหล็กเสริมพิเศษรอบช่อง · เหล็กกันแตก 4 มุม · ป้ายเหล็กแต่ละช่วงชั้น
 function wallDoorElevFullSvg(w, segs) {
@@ -9500,6 +9501,7 @@ function swPrevSvg(c) {   // รูปก่อนหมุน: ระยะท�
   return o + `</svg>`;
 }
 // เหล็กเสริมผนังในมุมมอง Rebar View (3 มิติ) — ตำแหน่งเดียวกับแบบ/บาคัต
+const WALL_LT_S = 0.15;   /* v424: ระยะปลอกคานทับหลังประตูลิฟต์ */
 function wallRebar3D(w, prims, P, dark) {
   if (typeof A === 'undefined' || !A || !DES) return; const R = RBC(dark), segs = A.mem.filter(e => e.sw === w.id).sort((a, b) => a.swi - b.swi), o0 = P(0, 0, 0), pz = P(0, 0, 1), pxm = Math.max(1, Math.hypot(pz[0] - o0[0], pz[1] - o0[1]));
   const ln = (Q, col, wd) => prims.push({ d: Q.reduce((s, q) => s + q[2], 0) / Q.length - 0.02, fn: c => rbStroke(c, Q, col, wd) });
@@ -9514,7 +9516,9 @@ function wallRebar3D(w, prims, P, dark) {
       for (const q of [-qv, qv]) { for (const z of [z0 + D.dh + 0.06, z0 - 0.06]) if (z > w.z0 + 0.05) ln([F(e1 - ld, q, z), F(e2 + ld, q, z)], R.extra, 1.6);
         for (let z = z0 + D.dh + 0.12; z < z1 - 0.03; z += Math.max(d.H.sp / 100, 3 / pxm)) ln([F(e1 - 0.2, q, z), F(e2 + 0.2, q, z)], R.extra, 0.9);
         for (let s = e1 + d.V.sp / 100; s < e2 - 0.02; s += d.V.sp / 100) ln([F(s, q, z0 + D.dh + 0.03), F(s, q, last ? z1 - 0.04 : z1 + d.lapV / 100)], R.main, 1.1);
-        const h2 = D.diag.L / 200 / Math.SQRT2; for (const [sc, sx, zc, sz] of [[e1, -1, z0 + D.dh, 1], [e2, 1, z0 + D.dh, 1], [e1, -1, z0, -1], [e2, 1, z0, -1]]) { if (sz < 0 && z0 - 0.3 < w.z0) continue; for (let k = 0; k < D.diag.n; k++) { const off = 0.07 + k * 0.05, cs = sc + sx * off * 0.7071, cz = zc + sz * off * 0.7071; ln([F(cs - h2, q, cz + sx * sz * h2), F(cs + h2, q, cz - sx * sz * h2)], R.mesh, 1.3); } } } } });
+        const h2 = D.diag.L / 200 / Math.SQRT2; for (const [sc, sx, zc, sz] of [[e1, -1, z0 + D.dh, 1], [e2, 1, z0 + D.dh, 1], [e1, -1, z0, -1], [e2, 1, z0, -1]]) { if (sz < 0 && z0 - 0.3 < w.z0) continue; for (let k = 0; k < D.diag.n; k++) { const off = 0.07 + k * 0.05, cs = sc + sx * off * 0.7071, cz = zc + sz * off * 0.7071; ln([F(cs - h2, q, cz + sx * sz * h2), F(cs + h2, q, cz - sx * sz * h2)], R.mesh, 1.3); } } }
+      /* v424: ปลอกคานทับหลังประตู (LT1) — ปลอกปิดรัดตะแกรง 2 ชั้นเหนือช่องประตู @15 ซม. (ช่วงคานลึก ln/h < 2) */
+      { const zb = z0 + D.dh + 0.03, zt = z1 - 0.04, qh = qv + 0.008; if (zt - zb > 0.15) for (let s = e1 + 0.05; s <= e2 - 0.05 + 1e-6; s += WALL_LT_S) ln([F(s, -qh, zb), F(s, qh, zb), F(s, qh, zt), F(s, -qh, zt), F(s, -qh, zb)], R.tie, 0.8); } } });
 }
 // แผ่นแบบผนังลิฟต์แบบรวม (กระชับ): แปลนรหัสเหล็ก + ตารางเหล็กทุกช่วงระดับในตารางเดียว + แปลนเหล็กเสริม + รูปขยาย A/B คู่กัน
 function wallBarTableMulti(w, GR) {
@@ -10455,14 +10459,14 @@ function layoutPages(ov) {
 }
 function showReport(html, pages, css) {
   let ov = $('#report'); if (!ov) { ov = document.createElement('div'); ov.id = 'report'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 423</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
+  ov.innerHTML = `<div class="rbar"><b>📄 ${REP_LABEL === 'รายงานข้อมูลดิน' ? 'รายงานข้อมูลดินและกำลังรับน้ำหนักเสาเข็ม (แยกเล่ม)' : `รายการคำนวณ${REP_LABEL ? ' เฉพาะ ' + esc(REP_LABEL) : ''}`} A4 (${pages.length} แผ่น)</b>${REP_LABEL ? '<button class="btn" id="rpAll" style="margin-left:8px">ดูทั้งเล่ม</button>' : ''}<small style="opacity:.6;margin-left:8px">เวอร์ชัน 424</small><span class="sp"></span><button class="btn pri" id="rpPrint" title="เปิดหน้าพิมพ์ของเบราว์เซอร์ → เลือกปลายทาง &quot;บันทึกเป็น PDF / Save as PDF&quot; (ตั้งครั้งเดียว Chrome จำไว้) — ตัวหนังสือเป็นข้อความจริง เลือก/ค้นหา/แก้ไขได้ ไฟล์เล็กกว่า">📄 บันทึก PDF (ข้อความ)</button><button class="btn" id="rpPdf" title="วาดแต่ละแผ่นเป็นรูปภาพแล้วรวมเป็น PDF ในตัวโปรแกรม — ไม่ต้องผ่านหน้าพิมพ์ (เหมาะกับมือถือ) แต่ตัวหนังสือแก้ไม่ได้">🖼 PDF แบบรูปภาพ</button><button class="btn" id="rpProj" title="แก้ชื่อโครงการ ผู้ออกแบบ ผู้คำนวณ ผู้ตรวจ ฯลฯ แล้วสร้างรายการคำนวณใหม่">📝 ข้อมูลโครงการ</button><button class="btn" id="rpDxf" title="ส่งออกหน้าที่มีแบบ (รูป) เป็นไฟล์ DXF — เปิดต่อใน AutoCAD ได้ · ขนาดตามกระดาษ A4 หน่วย มม.">📐 DXF แบบ</button><button class="btn" id="rpDl">⬇ ดาวน์โหลด .html</button><button class="btn" id="rpX">✕ ปิด</button></div><div class="rwrap"><style>${css.replace(/body\{/g, '.rwrap{')}</style>${pages.join('').replace(/src="snapq:(\d+)"/g, 'data-snapq="$1"')}</div>`;
   const jobs = REP_JOBS; REP_JOBS = [];
   ov.querySelectorAll('img[data-snapq]').forEach(im => { const jb = jobs[+im.dataset.snapq]; if (!jb) return; const cv = document.createElement('canvas'); cv.width = jb.w; cv.height = jb.h; const g = cv.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, jb.w, jb.h);
     cv.className = im.className; cv.setAttribute('style', (im.getAttribute('style') || '') + ';max-width:100%;height:auto;display:block'); if (!/imw|im3/.test(im.className)) cv.style.width = '100%'; (jb.cvs = jb.cvs || []).push(cv); cv._job = jb; im.replaceWith(cv); });
   const prog = ov.querySelector('.rbar small'); const tick = () => new Promise(r => setTimeout(r, 0));
   REP_READY = (async () => { if (prog) prog.textContent = 'กำลังจัดหน้า…'; await tick(); try { layoutPages(ov); } catch (e) { console.error('layout', e); } try { permitTocFill(ov); } catch (e) { console.error(e); } await tick(); try { fitPages(ov); } catch (e) { } await tick(); for (let k = 0; k < jobs.length; k++) { if (!document.body.contains(ov)) return; if (prog) prog.textContent = `กำลังวาดรูป ${k + 1}/${jobs.length}…`; await new Promise(r => setTimeout(r, 0)); const jb = jobs[k]; if (!jb.cvs) continue;
       let c = null; try { c = snapCanvas(jb.vw, jb.w, jb.h); } catch (e) { console.error(e); } if (c) for (const cv of jb.cvs) cv.getContext('2d').drawImage(c, 0, 0); if (c) c.width = c.height = 0; }
-    if (prog) prog.textContent = 'เวอร์ชัน 423 · รูปครบ ' + jobs.length + ' รูป'; })();
+    if (prog) prog.textContent = 'เวอร์ชัน 424 · รูปครบ ' + jobs.length + ' รูป'; })();
   REP_JOBS_DONE = jobs;
   document.body.classList.add('rep');
   const doFit = () => { try { fitPages(ov); } catch (e) { } }; REP_READY.then(() => { if (document.fonts) document.fonts.ready.then(doFit); });
@@ -10879,7 +10883,7 @@ function bbsData() { if (!A || !DES) return null; const cov = (M.cover || 4) / 1
       if (d.door && Math.min(e.a[2], e.b[2]) > w.z0 + 1e-6) { const D = d.door, hl = Math.max(0, h - D.dh);   /* v363: ช่องประตู */
         put('ผนัง', mk, 'เหล็กเสริมพิเศษเหนือ/ใต้ช่องประตู (EX1)' + lab, 'DB', 16, D.dw + 2 * D.ldT / 100, D.nT * 2 * 2, `${D.nT} เส้น × 2 ชั้น × (บน+ล่าง) ยื่นเลยขอบช่องข้างละ ${D.ldT} ซม.`);
         put('ผนัง', mk, 'เหล็กกันแตกทแยงมุมช่องประตู' + lab, 'DB', D.diag.db, D.diag.L / 100, 4 * 2 * D.diag.n, `${D.diag.n} เส้น/มุม · 45° ทุก 4 มุม × 2 ชั้น (DG1)`);
-        if (hl > 0.1) { put('ผนัง', mk, 'เหล็กตั้งผนังเหนือประตู' + lab, 'DB', d.V.db, hl + d.lapV / 100, D.nVc * 2, 'จากเหนือช่องถึงชั้นบน + ต่อทาบ'); put('ผนัง', mk, 'เหล็กนอนผนังเหนือประตู' + lab, 'DB', d.H.db, D.dw + 2 * d.lapH / 100, Math.ceil(hl / (d.H.sp / 100)) * 2, 'ทาบเข้าผนังข้างประตู'); } }
+        if (hl > 0.1) { put('ผนัง', mk, 'เหล็กตั้งผนังเหนือประตู' + lab, 'DB', d.V.db, hl + d.lapV / 100, D.nVc * 2, 'จากเหนือช่องถึงชั้นบน + ต่อทาบ'); put('ผนัง', mk, 'เหล็กนอนผนังเหนือประตู' + lab, 'DB', d.H.db, D.dw + 2 * d.lapH / 100, Math.ceil(hl / (d.H.sp / 100)) * 2, 'ทาบเข้าผนังข้างประตู'); put('ผนัง', mk, 'ปลอกคานทับหลังประตู (LT1)' + lab, bt.ty, bt.d, 2 * (2 * WB.qv + 0.016) + 2 * Math.max(0, hl - 0.07) + 2 * hk, Math.floor((D.dw - 0.1) / WALL_LT_S + 1e-6) + 1, `ปลอกปิด ขอ 135° @${WALL_LT_S * 100} ซม. รัดตะแกรง 2 ชั้นเหนือช่องประตู`); } }
       if (WB.sties.length) put('ผนัง', mk, 'เหล็กยึดตะแกรง (S-tie)' + lab, 'RB', 9, 2 * WB.qv + 0.15, WB.sties.length * (Math.ceil(h / 0.6) + 1), '@0.60 ม. สลับฟันปลา');
       if (e.swi === 0) { const fd = Object.values(DES.found || {}).find(q => q && q.wallFoot === w.id), fh = fd ? fd.h / 100 : 0.5, emb = (db, Ls) => { const v = Math.max(10, fh * 100 - 7.5 - 4); return (v + wallDowel(db, v).foot) / 100 + Ls; };
         put('ผนัง', mk, 'เหล็กฝากในฐาน — เสามุม/เสาปลาย' + (fd ? ' ' + fd.mark : ''), 'DB', d.col.db, emb(d.col.db, d.lapC / 100), WB.colBars.length, `งอฉากออกนอกผนัง (แนวดิ่ง+ขา ≥ ℓd) · ยื่นพ้นหลังฐาน ${d.lapC} ซม.`);
@@ -11608,7 +11612,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 423;
+const KC_VER = 424;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) throw new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); }
 
