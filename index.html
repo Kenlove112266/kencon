@@ -12872,11 +12872,11 @@ function colTie(d) { if (!d || d.circ || !d.b || !d.h || d.type !== 'เสา �
 function tieSvg(t, X, Y, w, r) { if (!t) return ''; const st = `fill="none" stroke="#dc6b19" stroke-width="${w}"`; let o = ''; for (const [a, b2, c2, d2] of t.hoops) o += `<rect x="${Math.min(X(a), X(c2)) - r}" y="${Math.min(Y(b2), Y(d2)) - r}" width="${Math.abs(X(c2) - X(a)) + 2 * r}" height="${Math.abs(Y(d2) - Y(b2)) + 2 * r}" rx="2" ${st}/>`;
   for (const [p, q] of t.cross) { const x1 = X(p[0]), y1 = Y(p[1]), x2 = X(q[0]), y2 = Y(q[1]), L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L; o += `<path d="M${x1 - ux * r} ${y1 - uy * r} L${x2 + ux * r} ${y2 + uy * r} M${x1 - ux * r} ${y1 - uy * r} l${uy * 5 + ux * 4} ${-ux * 5 + uy * 4} M${x2 + ux * r} ${y2 + uy * r} l${-uy * 5} ${ux * 5}" ${st}/>`; }
   for (const P of t.dia) o += `<polygon points="${P.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" ${st}/>`; return o; }
-function bcColStd(b, h, pos, lb, bars, stir, mark, sub, tc) {
+function bcColStd(b, h, pos, lb, bars, stir, mark, sub, tc, tieColor) {
   const k = 110 / Math.max(b, h), W = b * k, H = h * k, x0 = 34, y0 = 26, c = 3.5 * k, X = x => x0 + W / 2 + x * 100 * k, Y = y => y0 + H / 2 - y * 100 * k; if (tc) pos = tc.pos.map(p => [p[0] / 100, p[1] / 100]);
   return `<svg viewBox="0 0 300 ${H + 70}" width="300" height="${H + 70}">${typeof R2CSS !== 'undefined' ? R2CSS : ''}<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#fff" stroke="#111" stroke-width="1.3"/>
-    <rect x="${x0 + c}" y="${y0 + c}" width="${W - 2 * c}" height="${H - 2 * c}" rx="3" fill="none" stroke="#6b7280" stroke-width="1.6"/><path d="M${x0 + W - c - 6} ${y0 + c} l-7 7 M${x0 + W - c} ${y0 + c + 6} l-7 7" stroke="#6b7280" stroke-width="1.3"/>
-    ${tc ? tieSvg(tc, x => X(x / 100), y => Y(y / 100), 1.4, Math.max(2.4, lb.d / 20 * k * 0.9) + 1) : ''}${pos.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="${Math.max(2.4, lb.d / 20 * k * 0.9)}" fill="#1e40af"/>`).join('')}
+    <rect x="${x0 + c}" y="${y0 + c}" width="${W - 2 * c}" height="${H - 2 * c}" rx="3" fill="none" stroke="${tieColor || '#6b7280'}" stroke-width="1.6"/><path d="M${x0 + W - c - 6} ${y0 + c} l-7 7 M${x0 + W - c} ${y0 + c + 6} l-7 7" stroke="${tieColor || '#6b7280'}" stroke-width="1.3"/>
+    ${tc ? tieSvg(tc, x => X(x / 100), y => Y(y / 100), 1.4, Math.max(2.4, lb.d / 20 * k * 0.9) + 1) : ''}${pos.map(([x, y, color]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="${Math.max(2.4, lb.d / 20 * k * 0.9)}" fill="${color || '#1e40af'}"/>`).join('')}
     <line class="dl" x1="${x0}" y1="${y0 - 10}" x2="${x0 + W}" y2="${y0 - 10}"/><line class="dl" x1="${x0}" y1="${y0 - 14}" x2="${x0}" y2="${y0 - 6}"/><line class="dl" x1="${x0 + W}" y1="${y0 - 14}" x2="${x0 + W}" y2="${y0 - 6}"/><text class="dt2" x="${x0 + W / 2}" y="${y0 - 13}">${Math.round(b * 10)}</text>
     <line class="dl" x1="${x0 - 10}" y1="${y0}" x2="${x0 - 10}" y2="${y0 + H}"/><line class="dl" x1="${x0 - 14}" y1="${y0}" x2="${x0 - 6}" y2="${y0}"/><line class="dl" x1="${x0 - 14}" y1="${y0 + H}" x2="${x0 - 6}" y2="${y0 + H}"/><text class="dt2" x="${x0 - 14}" y="${y0 + H / 2}" transform="rotate(-90 ${x0 - 14} ${y0 + H / 2})">${Math.round(h * 10)}</text>
     <text x="${x0 + W + 14}" y="${y0 + H / 2 - 4}" style="font:9px sans-serif">เหล็กยืน ${esc(bars)}</text>${String(stir).split(' / ').map((t, i) => `<text x="${x0 + W + 14}" y="${y0 + H / 2 + 9 + i * 13}" style="font:9px sans-serif">${i ? '' : 'ปลอก '}${esc(t)}</text>`).join('')}<text x="${x0 + W + 14}" y="${y0 + H / 2 + 9 + String(stir).split(' / ').length * 13}" style="font:9px sans-serif;fill:#666">${tc && tc.short ? esc(tc.short) : 'ขอ 135° สลับมุม'}</text>
@@ -12896,55 +12896,156 @@ function bcColMini(d, kS) {   // v386: kS = px/ซม. ร่วม (ตาร�
   const b = d.b, h = d.h, k = kS || 62 / Math.max(b, h), W = b * k, H = h * k, c = cov * k, tc = colTie(d), pos = tc ? tc.pos.map(p => [p[0] / 100, p[1] / 100]) : typeof bcBarPos === 'function' ? bcBarPos(b / 100, h / 100, lb[0], (cov + sd / 10 + lb[1] / 20) / 100) : [];
   return `<svg viewBox="0 0 ${x0 + W + 22} ${y0 + H + 8}" width="${x0 + W + 22}" height="${y0 + H + 8}"><rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#fff" stroke="#111" stroke-width="1.1"/><rect x="${x0 + c}" y="${y0 + c}" width="${W - 2 * c}" height="${H - 2 * c}" rx="2.5" fill="none" stroke="#6b7280" stroke-width="1.5"/><path d="M${x0 + W - c - 5} ${y0 + c} l-6 6 M${x0 + W - c} ${y0 + c + 5} l-6 6" stroke="#6b7280" stroke-width="1.2"/>
     ${tieSvg(tc, x => x0 + W / 2 + x * k, y => y0 + H / 2 - y * k, 1.2, Math.max(2.2, lb[1] / 20 * k) + 0.8)}${pos.map(([x, y]) => `<circle cx="${x0 + W / 2 + x * 100 * k}" cy="${y0 + H / 2 - y * 100 * k}" r="${Math.max(2.2, lb[1] / 20 * k)}" fill="#1e40af"/>`).join('')}${dim(x0, y0 - 8, x0 + W, y0 - 8, Math.round(b * 10))}${dim(x0 + W + 7, y0, x0 + W + 7, y0 + H, Math.round(h * 10), 1)}</svg>`; }
+// เสาในแผ่นเดียวกันอาจมีหลายแนวและหลายชั้น จับคู่ท่อนจริงก่อนย้ายพิกัดไปยังโคนเสาร่วม
+function bcColStack451(ms, rows) {
+  const key = (bar, len, seg) => JSON.stringify([bar, Math.round(len * 100), bendKey444({seg})]);
+  const byCut = new Map();
+  for (const row of rows) {
+    if (!row.seg) continue;
+    const k = key(row.bar, row.len, row.seg);
+    if (!byCut.has(k)) byCut.set(k, []);
+    byCut.get(k).push(row);
+  }
+  const levels = new Map();
+  for (const e of ms) {
+    const plan = rbColPlan(e);
+    if (!plan) continue;
+    const {k, d} = plan.lb;
+    const pieces = plan.pieces.map(pc => {
+      const at = plan.pos[pc.i], seg = rbSeg2D(pc.pts, at);
+      const matches = byCut.get(key(k + d, pc.len, seg)) || [];
+      const row = matches.length === 1 ? matches[0] : null;
+      return {...pc, at, row};
+    });
+    levels.set(e.id, {e, plan, pieces, z:Math.min(e.a[2], e.b[2]), dims:rbDims(e)});
+  }
+  const axes = [], byTop = new Map();
+  for (const level of [...levels.values()].sort((a,b) => a.z - b.z)) {
+    const lower = levels.get(level.plan.below?.id);
+    const previous = byTop.get(lower);
+    const joins = previous && previous.at(-1) === lower &&
+      Math.abs(lower.z + lower.plan.L - level.z) < 1e-3 &&
+      lower.dims.every((w,i) => Math.abs(w - level.dims[i]) < 1e-6);
+    const axis = joins ? previous : [];
+    if (!joins) axes.push(axis);
+    axis.push(level);
+    byTop.set(level, axis);
+  }
+  // ใช้แนวเสาที่แสดงเบอร์ได้ครบที่สุด โดยไม่เอาเหล็กจากเสาคนละต้นมาซ้อนกัน
+  const coverage = axis => new Set(axis.flatMap(l => l.pieces.map(pc => pc.row?.code444)).filter(Boolean)).size;
+  const height = axis => axis.at(-1).z + axis.at(-1).plan.L - axis[0].z;
+  const axis = axes.sort((a,b) => coverage(b)-coverage(a) || height(b)-height(a))[0];
+  if (!axis) return null;
+  const base = axis[0], pieces = [], laps = [];
+  for (const level of axis) {
+    const dz = level.z - base.z;
+    for (const pc of level.pieces) pieces.push({...pc, pts:pc.pts.map(([z,x,y]) => [z+dz,x,y])});
+    for (const [a,b,x,y] of level.plan.laps) laps.push([a+dz,b+dz,x,y]);
+  }
+  return {...base.plan, e:base.e, L:height(axis), axis, pieces, laps};
+}
+
+function bcColTies451(e) {
+  const d = DES.mem[e.id], sz = d.seis, st = bcST(d.stir) || {s:.15};
+  const H = e.L, Lu = sz?.Lu || H;
+  const ties = stirPos(Lu, sz?.duct ? sz : null, {s:st.s}).map(([z,end]) => [z,end]);
+  if (sz && H - Lu > .08) {
+    const n = Math.max(1, Math.round((H-Lu) / ((sz.sMid || st.s*100) / 100)));
+    for (let i=1; i<=n; i++) ties.push([Lu + i*(H-Lu)/(n+1), 0]);
+  }
+  return ties;
+}
+
+// ตัดกับเส้นจริงที่ระดับเดียวกับภาพขยาย รวมเหล็กทั้งสองท่อนที่ซ้อนกันในช่วงทาบ
+function bcColSlice451(bars, z) {
+  const dots = [];
+  for (const bar of bars) {
+    for (let i=1; i<bar.pts.length; i++) {
+      const [x,y,a] = bar.pts[i-1], [u,v,b] = bar.pts[i];
+      if (a === b || z < Math.min(a,b) || z > Math.max(a,b)) continue;
+      const t = (z-a)/(b-a);
+      dots.push([x+t*(u-x), y+t*(v-y), bar.col, bar.code]);
+      break;
+    }
+  }
+  return dots;
+}
 function bcColumn(g, P, modelOnly = false) {
   const ringPts = bcRingPts;
   const rows = bcRows(P, 'เสา', g.mark); if (!rows.length) return null; const ms = g.ids.map(id => A.mem.find(x => x.id === id)).filter(Boolean); if (!ms.length) return null;
-  const stubs = ms.filter(x => DES.mem[x.id] && DES.mem[x.id].seis && DES.mem[x.id].seis.stub), e = (stubs.length ? stubs : ms).reduce((a, b) => b.L > a.L ? b : a), d = DES.mem[e.id] || g.d, rc = KS.parseRC(e.sec) || [20, 20], b = rc[0] / 100, h = rc[1] / 100, Dc = KS.circD(e.sec) / 100, cov = (M.cover || 4) / 100, H = e.L;   // ตัวแทน: ตอม่อ (เห็นเหล็กสั้น/ยาวสลับ) ก่อน
-  const lb = bcBT(d.bars)[0] || { n: 4, d: 12 }, st = bcST(d.stir) || { d: 6, s: 0.15 }, rM = roleRow451(rows, colRole451(d.seis?.stub, 'main')) || roleRow451(rows, 'เหล็กเดือย') || rows[0];
+  const CP = bcColStack451(ms, rows), e = CP?.e || ms[0], d = DES.mem[e.id] || g.d;
+  const [b,h] = rbDims(e), rc = [b * 100, h * 100], Dc = KS.circD(e.sec) / 100, cov = (M.cover || 4) / 100, H = CP?.L || e.L;
+  const stacked = CP?.axis.length > 1, inc = incoming444(CP, H);
+  const lb = bcBT(d.bars)[0] || { n: 4, d: 12 }, st = bcST(d.stir) || { d: 6, s: 0.15 };
+  const rM = CP?.pieces.find(pc => pc.row)?.row || {col:'#94a3b8'};
   const rT = rows.find(r => /^(ปลอก|ปลอกกลม|ปลอกซ้อน)$/.test(r.what)) || rows.find(r => /ปลอก/.test(r.what));
-  const pieceColor = pc => (roleRow451(rows, colRole451(d.seis?.stub, pc.kind)) || rM).col;
+  const pieceColor = pc => pc.row?.col || '#94a3b8';
   const sz = d.seis || null, hk = Math.max(0.075, 10 * st.d / 1000), Lu = sz && sz.Lu || H;
   let pos = Dc ? Array.from({ length: lb.n }, (_, i) => [(Dc / 2 - cov - 0.01) * Math.cos(2 * Math.PI * i / lb.n), (Dc / 2 - cov - 0.01) * Math.sin(2 * Math.PI * i / lb.n)]) : bcBarPos(b, h, lb.n, cov + st.d / 1000 + lb.d / 2000);
   pos = pos.slice().sort((u, v) => Math.atan2(u[1], u[0]) - Math.atan2(v[1], v[0]));   // เรียงรอบหน้าตัด → สลับเส้นเว้นเส้น
   const mains = rows.filter(r => /เหล็กยืน|เดือย/.test(r.what)), foot = mains.some(r => /ฝังฐาน|งอ 12d/.test(r.shape || '') && !/ที่ปลายบน/.test(r.shape || '')) ? Math.max(0.25, 12 * lb.d / 1000) : 0;
   // ความยาวโผล่เหนือหัวเสา (ทาบต่อ) ของแต่ละเส้น: ตอม่อ = สั้น/ยาวสลับ (upLap) · เสาทั่วไป = ระยะทาบ (เท่ากัน) · สลับตำแหน่งทาบ (stagger) เลื่อนเส้นคี่ขึ้น
   const shiftOf = i => sz && !sz.stub && sz.stagger && sz.hasUp && i % 2 ? (sz.stag || 0) : 0;
-  // v322: ใช้แผนเหล็กเดียวกับ Rebar View/ตารางตัดเหล็ก (rbColPlan) — ชิ้นของเสานี้ + เหล็กจากชั้นล่างที่ขึ้นมาทาบ (สีเทา)
-  const CP=typeof rbColPlan==='function'?rbColPlan(e):null,inc=incoming444(CP,H);
-  const ups = CP ? (() => { const u = CP.pos.map((_, i) => { const pc = CP.pieces.find(q => q.kind === 'main' && q.i === i); return pc ? Math.max(0, ...pc.pts.map(p => p[0] - H)) : 0; }); return u.length ? u : [0]; })() : pos.map((_, i) => sz && sz.stub && sz.upLap ? sz.upLap[i % 2] : (sz && sz.hasUp ? sz.ls : 12 * lb.d / 1000)), stagTxt = sz && sz.stub && sz.upLap ? `สั้น ${bcF(sz.upLap[0], 2)} / ยาว ${bcF(sz.upLap[1], 2)} ม. สลับเส้นเว้นเส้น` : sz && sz.stagger && sz.hasUp ? `ทาบ ${bcF(sz.ls, 2)} ม. สลับตำแหน่งต่อ ${bcF(sz.stag, 2)} ม.` : '';
-  const TP = (typeof stirPos === 'function' ? stirPos(Lu, sz && sz.duct ? sz : null, { s: st.s }) : Array.from({ length: Math.max(1, Math.round((Lu - 0.1) / st.s)) + 1 }, (_, k, A2) => [0.05 + k * (Lu - 0.1) / Math.max(1, A2.length - 1), 0])).map(([z, e2]) => [z, e2]);
-  if (sz && H - Lu > 0.08) { const sj = (sz.sMid || st.s * 100) / 100, nj = Math.max(1, Math.round((H - Lu) / sj)); for (let q = 1; q <= nj; q++) TP.push([Lu + q * (H - Lu) / (nj + 1), 0]); }   // ปลอกในจุดต่อคาน-เสา
+  const ups = CP ? (() => { const u = CP.pos.map((_, i) => Math.max(0, ...CP.pieces.filter(q => q.i === i).flatMap(pc => pc.pts.map(p => p[0] - H)))); return u.length ? u : [0]; })() : pos.map((_, i) => sz && sz.stub && sz.upLap ? sz.upLap[i % 2] : (sz && sz.hasUp ? sz.ls : 12 * lb.d / 1000)), stagTxt = sz && sz.stub && sz.upLap ? `สั้น ${bcF(sz.upLap[0], 2)} / ยาว ${bcF(sz.upLap[1], 2)} ม. สลับเส้นเว้นเส้น` : sz && sz.stagger && sz.hasUp ? `ทาบ ${bcF(sz.ls, 2)} ม. สลับตำแหน่งต่อ ${bcF(sz.stag, 2)} ม.` : '';
+  const TP = CP ? CP.axis.flatMap(level => bcColTies451(level.e).map(([z,end]) => [z + level.z - CP.axis[0].z, end])) : bcColTies451(e);
   const cT = rT ? rT.col : BC_COL[1];
-  const Htot = H + Math.max(...ups) + 0.05, bars = [];
-  if (CP) { for (const pc of CP.pieces) bars.push({ pts: pc.pts.map(p => [p[1], p[2], p[0]]), col: pieceColor(pc), w: 2.6,d:lb.d/1000,rib:lb.k==="DB" }); for (const Q of inc) bars.push({ pts: Q.map(p => [p[1], p[2], p[0]]), col: '#94a3b8', w: 2.2 }); }
+  const bars = [];
+  if (CP) { for (const pc of CP.pieces) bars.push({ pts: pc.pts.map(p => [p[1], p[2], p[0]]), col:pieceColor(pc), code:pc.row?.code444, w:2.6, d:(pc.row?.d || lb.d)/1000, rib:(pc.row?.k || lb.k)==="DB" }); for (const Q of inc) bars.push({ pts: Q.map(p => [p[1], p[2], p[0]]), col: '#94a3b8', w: 2.2 }); }
   else pos.forEach(([x, y], i) => { const sx = Math.abs(x) >= Math.abs(y) ? [Math.sign(x) || 1, 0] : [0, Math.sign(y) || 1], z0 = shiftOf(i); bars.push({ pts: [...(foot && !z0 ? [[x + sx[0] * foot, y + sx[1] * foot, z0]] : []), [x, y, z0], [x, y, H + ups[i] + z0]], col: rM.col, w: 2.6,d:lb.d/1000,rib:lb.k==="DB" }); });
+  const lap = CP?.laps.filter(([a,b]) => a >= 0 && b <= H).sort((a,b) => b[0]-a[0])[0];
+  const cutZ = lap ? (lap[0] + lap[1]) / 2 : TP[Math.floor(TP.length/3)]?.[0] ?? H/3;
+  const slice = bcColSlice451(bars, cutZ);
+  if (slice.length) pos = slice;
   TP.forEach(([z, e2], k) => { if (Dc) { const r = Dc / 2 - cov, P2 = []; for (let i = 0; i <= 48; i++) P2.push([r * Math.cos(i / 48 * 2 * Math.PI), r * Math.sin(i / 48 * 2 * Math.PI), z]); bars.push({ pts: P2, d:st.d/1000,rib:st.k==="DB",col: cT, w: e2 ? 1.6 : 1.2 }); } else { const o = cov; bars.push({ pts: ringPts(-b / 2 + o, -h / 2 + o, b / 2 - o, h / 2 - o, k, Math.min(hk, Math.min(b, h) / 2 - o), q => [q[0], q[1], z]), d:st.d/1000,rib:st.k==="DB",col: cT, w: e2 ? 1.6 : 1.2 }); } });
-  const bw = Dc || b, bh = Dc || h, iso = bcIso([{ prism:Dc?Array.from({length:48},(_,i)=>[Dc/2*Math.cos(Math.PI*i/24),Dc/2*Math.sin(Math.PI*i/24)]):null,vk:[18,42],p0: [-bw / 2, -bh / 2, 0], p1: [bw / 2, bh / 2, H], fill: 'rgba(226,232,240,.3)' }], bars, 460, 660, { flat: 1, real: 1, column: { b: bw, h: bh, z: TP[Math.floor(TP.length/3)]?.[0] ?? H/3 } });
+  const bw = Dc || b, bh = Dc || h, iso = bcIso([{ prism:Dc?Array.from({length:48},(_,i)=>[Dc/2*Math.cos(Math.PI*i/24),Dc/2*Math.sin(Math.PI*i/24)]):null,vk:[18,42],p0: [-bw / 2, -bh / 2, 0], p1: [bw / 2, bh / 2, H], fill: 'rgba(226,232,240,.3)' }], bars, 460, 660, { flat: 1, real: 1, column: { b: bw, h: bh, z:cutZ } });
   if (modelOnly) return { iso, rows, bars };
   // รูปตัด
   const k = 150 / Math.max(bw, bh), W2 = bw * k, H2 = bh * k, ox = 50, oy = 28, SX = x => ox + W2 / 2 + x * k, SY = y => oy + H2 / 2 - y * k; let sc = `<svg viewBox="0 0 ${W2 + 300} ${H2 + 70}" width="100%" style="max-height:260px">${Dc ? `<circle cx="${ox + W2 / 2}" cy="${oy + H2 / 2}" r="${W2 / 2}" fill="#fff" stroke="#111" stroke-width="1.4"/><circle cx="${ox + W2 / 2}" cy="${oy + H2 / 2}" r="${W2 / 2 - cov * k}" fill="none" stroke="${cT}" stroke-width="1.8"/>` : `<rect x="${ox}" y="${oy}" width="${W2}" height="${H2}" fill="#fff" stroke="#111" stroke-width="1.4"/>${bcTie2D(SX(-b / 2 + cov), SY(h / 2 - cov), (b - 2 * cov) * k, (h - 2 * cov) * k, cT)}`}`;
-  for (const [x, y] of pos) sc += `<circle cx="${SX(x)}" cy="${SY(y)}" r="${Math.max(2.5, lb.d / 2000 * k)}" fill="${rM.col}"/>`;
+  for (const [x, y, color] of pos) sc += `<circle cx="${SX(x)}" cy="${SY(y)}" r="${Math.max(2.5, lb.d / 2000 * k)}" fill="${color || rM.col}"/>`;
   sc += bcDim(ox, oy + H2 + 14, ox + W2, oy + H2 + 14, bcF(bw, 2)) + bcDim(ox - 16, oy, ox - 16, oy + H2, bcF(bh, 2)) + (Dc ? '' : '');
   let ty = oy; for (const r of rows.filter((x, i, A2) => A2.findIndex(y => y.no === x.no) === i)) { sc += bcTag(r === rT ? SX(b / 2 - cov) : SX(pos[0][0]), r === rT ? SY(0) : SY(pos[0][1]), ox + W2 + 30, ty, `${BC_NUM(r.no)} ${esc(r.what)} ${r.bar}${r === rT ? (sz && sz.duct ? ` @${bcF(sz.sEnd / 100, 3)} ปลาย / @${bcF(sz.sMid / 100, 3)} กลาง` : ` @${bcF(st.s, 2)}`) + (Dc ? '' : ` · ขอ 135° ${bcF(hk * 100)} ซม.`) : ` ${lb.n} เส้น`}`, r.col); ty += 16; }
   sc += `<text x="${ox + W2 / 2}" y="${oy + H2 + 42}" text-anchor="middle" style="font:700 11px sans-serif">SECTION</text></svg>`;
-  if (!Dc) sc = `<div style="display:flex;justify-content:center">${bcColStd(rc[0], rc[1], pos, lb, d.bars, sz && sz.duct ? `${st.k}${st.d}@${bcF(sz.sEnd / 100, 3)} ปลาย / @${bcF(sz.sMid / 100, 3)} กลาง` : (d.stir || ''), g.mark, 'หน้าตัดเสา')}</div>`;   // v304: แบบเดียวกับรายการคำนวณ
+  const sliceLevel = CP?.axis.find(level => cutZ < level.z - CP.axis[0].z + level.plan.L);
+  const cutD = sliceLevel ? DES.mem[sliceLevel.e.id] : d, cutS = cutD.seis, cutTie = bcST(cutD.stir) || st;
+  const cutLabel = cutS?.duct ? `${cutTie.k}${cutTie.d}@${bcF(cutS.sEnd / 100, 3)} ปลาย / @${bcF(cutS.sMid / 100, 3)} กลาง` : (cutD.stir || '');
+  if (!Dc) sc = `<div style="display:flex;justify-content:center">${bcColStd(rc[0], rc[1], pos, lb, cutD.bars, cutLabel, g.mark, lap ? `หน้าตัดช่วงทาบ · สูง ${bcF(cutZ,3)} ม. จากโคน` : 'หน้าตัดเสา', null, cT)}</div>`;   // v304: แบบเดียวกับรายการคำนวณ
   // รูปด้าน: เส้นคู่ (สั้น/ยาว) + ปลอกตามตำแหน่งจริง (ช่วงปลาย l_o = ปลอกถี่/เบิ้ลปลอก)
-  { const fD = CP ? -Math.min(0, ...CP.pieces.map(pc => Math.min(...pc.pts.map(p => p[0])))) : 0, upM0 = Math.max(...ups) + (CP ? 0 : Math.max(0, ...pos.map((_, i) => shiftOf(i)))), cf = upM0 > 0.9 ? 0.6 / upM0 : 1, upM = upM0 * cf, kz = 440 / (H + upM + 0.3 + fD), kx = Math.min(kz * 1.4, 70 / bw), X0 = 140, Zt = 22 + (upM + 0.1) * kz, Z = z => Zt + (H - (z > H ? H + (z - H) * cf : z)) * kz, W3 = bw * kx;   // v311: เหล็กโผล่ยาว → ย่อส่วนเหนือหัวเสา + สัญลักษณ์ตัดต่อ (ระยะที่เขียนเป็นค่าจริง)
+  { const fD = CP ? -Math.min(0, ...CP.pieces.map(pc => Math.min(...pc.pts.map(p => p[0])))) : 0, upM0 = Math.max(...ups) + (CP ? 0 : Math.max(0, ...pos.map((_, i) => shiftOf(i)))), cf = upM0 > 0.9 ? 0.6 / upM0 : 1, upM = upM0 * cf, kz = 440 / (H + upM + 0.3 + fD), kx = Math.min(kz * (stacked ? 3 : 1.4), 70 / bw), X0 = 140, Zt = 22 + (upM + 0.1) * kz, Z = z => Zt + (H - (z > H ? H + (z - H) * cf : z)) * kz, W3 = bw * kx;   // v311: เหล็กโผล่ยาว → ย่อส่วนเหนือหัวเสา + สัญลักษณ์ตัดต่อ (ระยะที่เขียนเป็นค่าจริง)
     const fE = fD * kz; let ev = `<svg viewBox="0 0 420 ${Z(0) + 62 + fE}" width="100%" style="max-height:480px"><rect x="${X0}" y="${Z(H)}" width="${W3}" height="${H * kz}" fill="#fff" stroke="#111" stroke-width="1.3"/>`;
-    if (CP) { const front = Math.min(...CP.pos.map(p => p[1])), fr = pc => Math.abs(CP.pos[pc.i][1] - front) < 0.03, XS = v => X0 + (v + bw / 2) * kx, zMin = Math.min(0, ...CP.pieces.map(pc => pc.pts[0][0])), ZZ = z => z < 0 ? Z(0) - z * kz : Z(z);
+    if (CP) { const front = Math.min(...CP.pos.map(p => p[1])), fr = pc => Math.abs(pc.at[1] - front) < 0.03, XS = v => X0 + (v + bw / 2) * kx, zMin = Math.min(0, ...CP.pieces.map(pc => pc.pts[0][0])), ZZ = z => z < 0 ? Z(0) - z * kz : Z(z);
       for (const Q of inc) if (Math.abs(Q[0][2] - front) < 0.03) ev += `<polyline points="${Q.map(p => `${XS(p[1])},${ZZ(p[0])}`).join(' ')}" fill="none" stroke="#94a3b8" stroke-width="2"/>`;
-      for (const pc of CP.pieces) if (fr(pc)) ev += `<polyline points="${pc.pts.map(p => `${XS(p[1])},${ZZ(p[0])}`).join(' ')}" fill="none" stroke="${pieceColor(pc)}" stroke-width="2.3" stroke-linejoin="round"/>`;
+      for (const pc of CP.pieces) if (fr(pc)) ev += `<polyline data-bar="${pc.row?.code444 || ''}" points="${pc.pts.map(p => `${XS(p[1])},${ZZ(p[0])}`).join(' ')}" fill="none" stroke="${pieceColor(pc)}" stroke-width="2.3" stroke-linejoin="round"/>`;
       for (const [l0, l1, y2, z2] of CP.laps) if (Math.abs(z2 - front) < 0.03) ev += `<line x1="${XS(y2)}" y1="${ZZ(l0)}" x2="${XS(y2)}" y2="${ZZ(l1)}" stroke="#22c55e" stroke-width="4" opacity=".45"/>`;
       if (inc.length) ev += `<text x="${X0 + W3 + 35}" y="${Z(H / 2)}" style="font:9px sans-serif;fill:#64748b"><tspan x="${X0 + W3 + 35}">เส้นสีเทา = เหล็กยืนจากเสาชั้นล่าง</tspan><tspan x="${X0 + W3 + 35}" dy="13">วิ่งต่อขึ้นมา${CP.pieces.length ? 'ทาบ' : ' (นับในแผ่นเสาชั้นล่าง)'}</tspan></text>`;
       if (zMin < 0) ev += `<rect x="${X0 - 0.3 * kx}" y="${Z(0)}" width="${W3 + 0.6 * kx}" height="${-zMin * kz + 0.075 * kz}" fill="none" stroke="#666" stroke-dasharray="4 2"/>`;
-      if (CP.laps.length) { const [l0, l1] = CP.laps[0]; ev += bcDim(X0 - 30, ZZ(l1), X0 - 30, ZZ(l0), 'ทาบ ' + bcF(l1 - l0, 2)); } }
+      if (CP.laps.length) { const [l0, l1] = lap || CP.laps[0]; ev += bcDim(X0 - 30, ZZ(l1), X0 - 30, ZZ(l0), 'ทาบ ' + bcF(l1 - l0, 2)); } }
     [0, 1].forEach(i => { if (CP) { if (ups[i] > 0.05) { const top = H + ups[i]; ev += bcDim(i ? X0 + W3 + 16 + 30 * (ups[1] !== ups[0] ? 1 : 0) : X0 - 18, Z(top), i ? X0 + W3 + 16 + 30 * (ups[1] !== ups[0] ? 1 : 0) : X0 - 18, Z(H), bcF(ups[i], 2)); } return; } if (i >= pos.length) return; const x = i ? X0 + W3 - 0.045 * kx : X0 + 0.045 * kx, z0 = shiftOf(i), top = H + ups[i] + z0, ft = foot && !z0 ? (i ? 1 : -1) * foot * kx : 0; ev += `<polyline points="${ft ? `${x + ft},${Z(z0) - 3} ` : ''}${x},${Z(z0) - 3} ${x},${Z(top)}" fill="none" stroke="${rM.col}" stroke-width="2.3"/>`;
       if (ups[i] > 0.05) ev += bcDim(i ? X0 + W3 + 16 + 30 * (ups[1] !== ups[0] ? 1 : 0) : X0 - 18, Z(top), i ? X0 + W3 + 16 + 30 * (ups[1] !== ups[0] ? 1 : 0) : X0 - 18, Z(H + z0), bcF(ups[i], 2)); });
     for (const [z, e2] of TP) ev += `<line x1="${X0 + 3}" y1="${Z(z)}" x2="${X0 + W3 - 3}" y2="${Z(z)}" stroke="${cT}" stroke-width="${e2 ? 1.6 : 1}"/>`;
-    if (sz && sz.duct && sz.lo) { const lo = sz.lo; ev += `<line x1="${X0 - 4}" y1="${Z(0)}" x2="${X0 - 4}" y2="${Z(lo)}" stroke="${cT}" stroke-width="3"/><line x1="${X0 - 4}" y1="${Z(Lu)}" x2="${X0 - 4}" y2="${Z(Lu - lo)}" stroke="${cT}" stroke-width="3"/><text x="${X0 - 8}" y="${Z(lo / 2)}" text-anchor="end" style="font:8px sans-serif;fill:${cT}">เบิ้ลปลอก l<tspan baseline-shift="sub" font-size="6">o</tspan> ${bcF(lo, 2)} @${bcF(sz.sEnd / 100, 3)}</text><text x="${X0 - 8}" y="${Z(Lu - lo / 2)}" text-anchor="end" style="font:8px sans-serif;fill:${cT}">เบิ้ลปลอก l<tspan baseline-shift="sub" font-size="6">o</tspan> ${bcF(lo, 2)} @${bcF(sz.sEnd / 100, 3)}</text><text x="${X0 - 8}" y="${Z(Lu / 2)}" text-anchor="end" style="font:8px sans-serif;fill:${cT}">@${bcF(sz.sMid / 100, 3)}</text>`; }
+    if (!stacked && sz && sz.duct && sz.lo) { const lo = sz.lo; ev += `<line x1="${X0 - 4}" y1="${Z(0)}" x2="${X0 - 4}" y2="${Z(lo)}" stroke="${cT}" stroke-width="3"/><line x1="${X0 - 4}" y1="${Z(Lu)}" x2="${X0 - 4}" y2="${Z(Lu - lo)}" stroke="${cT}" stroke-width="3"/><text x="${X0 - 8}" y="${Z(lo / 2)}" text-anchor="end" style="font:8px sans-serif;fill:${cT}">เบิ้ลปลอก l<tspan baseline-shift="sub" font-size="6">o</tspan> ${bcF(lo, 2)} @${bcF(sz.sEnd / 100, 3)}</text><text x="${X0 - 8}" y="${Z(Lu - lo / 2)}" text-anchor="end" style="font:8px sans-serif;fill:${cT}">เบิ้ลปลอก l<tspan baseline-shift="sub" font-size="6">o</tspan> ${bcF(lo, 2)} @${bcF(sz.sEnd / 100, 3)}</text><text x="${X0 - 8}" y="${Z(Lu / 2)}" text-anchor="end" style="font:8px sans-serif;fill:${cT}">@${bcF(sz.sMid / 100, 3)}</text>`; }
     if (cf < 1) { const yb = (Z(H) + Z(H + Math.min(...ups))) / 2, x1 = X0 - 12, x2 = X0 + W3 + 12, xm = (x1 + x2) / 2; ev += `<rect x="${x1}" y="${yb - 3}" width="${x2 - x1}" height="6" fill="#fff"/><polyline points="${x1},${yb - 3} ${xm - 6},${yb - 3} ${xm - 2},${yb - 10} ${xm + 2},${yb + 4} ${xm + 6},${yb - 3} ${x2},${yb - 3}" fill="none" stroke="#111" stroke-width=".8"/><polyline points="${x1},${yb + 3} ${xm - 6},${yb + 3} ${xm - 2},${yb - 4} ${xm + 2},${yb + 10} ${xm + 6},${yb + 3} ${x2},${yb + 3}" fill="none" stroke="#111" stroke-width=".8"/><text x="${x2 + 4}" y="${yb + 3}" style="font:7.5px sans-serif;fill:#666">ย่อส่วน</text>`; }
     ev += bcDim(X0 + W3 + 16, Z(H), X0 + W3 + 16, Z(0), bcF(H, 2)) + bcDim(X0, Z(0) + 16 + fE, X0 + W3, Z(0) + 16 + fE, bcF(bw, 2));
-    if (stagTxt) ev += `<text x="${X0 + W3 + 12}" y="${Z(H) - 6}" style="font:8.5px sans-serif;fill:${rM.col}">${stagTxt}</text>`;
+    if (stacked) {
+      // ตำแหน่งต่อชั้นและเบอร์ในรูปด้านมาจากท่อนเดียวกับภาพ 3D
+      for (const level of CP.axis) {
+        const z = level.z - CP.axis[0].z, a = Z(z), b = Z(z + level.plan.L);
+        if (z > 0) ev += `<line x1="${X0-10}" x2="${X0+W3+10}" y1="${a}" y2="${a}" stroke="#64748b" stroke-dasharray="4 2"/>`;
+        ev += bcDim(X0 - 54, a, X0 - 54, b, bcF(level.plan.L, 2));
+        const s = DES.mem[level.e.id].seis;
+        if (s?.duct && s.lo) {
+          const lu = s.Lu || level.plan.L;
+          for (const v of [0, lu-s.lo]) ev += `<line x1="${X0-4}" x2="${X0-4}" y1="${Z(z+v)}" y2="${Z(z+v+s.lo)}" stroke="${cT}" stroke-width="3"/>`;
+          ev += `<text x="${X0-70}" y="${(a+b)/2}" text-anchor="end" style="font:9px sans-serif;fill:${cT}">ปลาย @${bcF(s.sEnd/100,3)}<tspan x="${X0-70}" dy="13">กลาง @${bcF(s.sMid/100,3)}</tspan></text>`;
+        }
+      }
+      const ids = new Map(CP.pieces.filter(pc => pc.row).map(pc => [pc.row.code444, pc.row]));
+      const tags = [...ids.values()].sort((a,b) => a.no-b.no || b.len-a.len);
+      const dy = Math.min(20, (Z(0)-Z(H)-45)/tags.length);
+      if (dy >= 12) tags.forEach((row,i) => {
+        ev += `<text x="${X0+W3+46}" y="${Z(H)+32+dy*i}" style="font:600 11px sans-serif;fill:${row.col}">[${row.code444}] ${row.bar} · ${bcF(row.len*100)} ซม.</text>`;
+      });
+    }
+    if (!stacked && stagTxt) ev += `<text x="${X0 + W3 + 12}" y="${Z(H) - 6}" style="font:8.5px sans-serif;fill:${rM.col}">${stagTxt}</text>`;
     ev += `<text x="${X0 + W3 / 2}" y="${Z(0) + 42 + fE}" text-anchor="middle" style="font:700 11px sans-serif">ELEVATION (ต้นตัวอย่าง ${bcF(H, 2)} ม.)</text></svg>`; var bcEv = ev; }
   const n = ms.length, vol = (Dc ? Math.PI * Dc * Dc / 4 : b * h) * ms.reduce((t, x) => t + x.L, 0), fw = (Dc ? Math.PI * Dc : 2 * (b + h)) * ms.reduce((t, x) => t + x.L, 0);
   const qty = bcQtyTable(`COLUMN "${g.mark}"`, ['Profile', 'Count Σ', 'Size (cm)', 'Height (m)', 'Main Bars', 'Ties', 'Concrete Σ (m³)', 'Formwork Σ (m²)'], [[`${g.mark} ${esc(e.sec.replace('RC ', ''))}`, n, esc(e.sec.replace('RC ', '')), `${bcF(Math.min(...ms.map(x => x.L)), 2)}–${bcF(Math.max(...ms.map(x=>x.L)), 2)}`, esc(d.bars), esc(d.stir || '-'), bcF(vol, 3), bcF(fw, 2)]]);
