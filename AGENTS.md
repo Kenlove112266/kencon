@@ -37,3 +37,4 @@
 แกนคำนวณ `KS` (assembleLoads, designBeam/Slab/Flat/PTFlat/Footing, designAll) · สถานะ `M` (โมเดล) `A` (ผลวิเคราะห์) `DES` (ผลออกแบบ)
 runFEM → assembleLoads → FEM → designAll → refresh · บาคัต bcSheets/bcPage · รายงาน openReport · DAE modelDAE/rebarDAE
 อัปเดตเว็บ `KCWeb` (version.json) · service worker `sw.js`
+น้องเตี้ย AI: `tiaParse` (ออฟไลน์) `tiaAnswer`/`TIA_KB`/`tiaExplain` · โหมด AI `tiaSmart` → `tiaLLM` (sample → key → เซิร์ฟเวอร์ `ai.json` proxy) · โค้ดเซิร์ฟเวอร์ `ai-worker/worker.js` (Cloudflare Worker, key เก็บเป็น Secret ห้ามใส่ใน repo)
