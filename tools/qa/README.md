@@ -1,0 +1,12 @@
+# เครื่องมือตรวจ KenCon ก่อนส่งงาน (Playwright)
+
+ติดตั้งครั้งเดียว: `npm i playwright && npx playwright install chromium`
+
+| สคริปต์ | ตรวจอะไร | คำสั่ง |
+|---|---|---|
+| sweep.js | กดทุกปุ่มบนริบบอนทุกแท็บ จับ error / ค้าง / ภาพค้าง / หน้าตัดเปลี่ยนเอง | `node sweep.js index.html model.kencon.json out.json` |
+| pages.js | เปิดบาคัตทุกหมวด + รายการคำนวณทั้งเล่ม/พร้อมสมการ/รายงานดิน/แยกรายการทีละชิ้น ตรวจทุกแผ่น: ภาพค้าง ภาพเสีย canvas ว่าง ล้นกรอบ ข้อความ undefined/NaN | `node pages.js index.html model.kencon.json out.json` |
+| smoke.js | เปิดโมเดลตัวอย่างทุกไฟล์ในโฟลเดอร์ กด Run ตรวจบาคัต/Rebar View/รายงาน | `node smoke.js /path/index.html /folder/of/models` |
+| load.js | ตัวช่วยเปิดโปรแกรม ข้ามหน้า login แล้วโหลดโมเดล | ใช้ภายใน |
+
+ผ่าน = sweep ไม่มี errs/hang/pend · pages ทุกชุด `bad` ว่าง และ `errs` ว่าง · smoke ทุกบรรทัด `"rep":0`
