@@ -17,8 +17,8 @@
 7. ถ้าสิ่งที่สั่งหรือสิ่งที่โปรแกรมทำผิดหลักวิศวกรรมหรือมาตรฐาน ต้องเตือนเจ้าของ
 
 ## ห้ามแตะ (ระบบสิทธิ์)
-`KC_PUB`, `KC_VAULT`, `KC_HK`, `KC_REVOKED`, `kcIdPw`, `kcLic3`, `kcVerify`, `kcSign`, `kcGate`, `kcOpenVault`, `kcPbk`
-ข้อความลิขสิทธิ์ `KC_OWNER` และ `KC_EULA` · ห้ามขอหรือเก็บกุญแจลับ/รหัสเจ้าของโปรแกรม · `revoked.json` แก้ได้เมื่อเจ้าของสั่งเท่านั้น
+`KC_PUB`, `KC_VAULT`, `KC_HK`, `KC_REVOKED`, `kcIdPw`, `kcLic3`, `kcVerify`, `kcSign`, `kcGate`, `kcOpenVault`, `kcPbk`, `kcRegUrl`, `kcReg`, `kcActivate`, `kcActWhy`, `kcGateMsg`
+ข้อความลิขสิทธิ์ `KC_OWNER` และ `KC_EULA` · ห้ามขอหรือเก็บกุญแจลับ/รหัสเจ้าของโปรแกรม · `revoked.json` และ `reg.json` แก้ได้เมื่อเจ้าของสั่งเท่านั้น · เซิร์ฟเวอร์ผูกเครื่อง `reg-worker/worker.js` (ADMIN_KEY เก็บเป็น Secret ห้ามใส่ใน repo)
 
 ## กฎวิศวกรรมของโปรแกรม
 - SDM ตาม ACI 318-19 เป็นหลัก (WSD รอง) + มยผ. 1311-50 (ลม) · ใส่น้ำหนักค่าใช้งาน DL/LL แยกกัน โปรแกรมคูณ load factor เอง
