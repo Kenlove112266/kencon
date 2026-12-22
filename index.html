@@ -11413,7 +11413,7 @@ function openReport() {
 }
 // เฉพาะโมเดลและคำอธิบายสีในรายการคำนวณ ใช้เรขาคณิตชุดเดียวกับภาพ 3D ในบาร์คัต
 function reportSteelPages(add, only) {
-  if (only && !only.some(t => /^(slab|beam|col|found|stair):/.test(t))) return;
+  if (only && !only.some(t => /^(slab|beam|col|found):/.test(t))) return;
   const pieces = bbsData();
   if (!pieces) return;
   function section(num, key, label, groups, render) {
@@ -11452,7 +11452,6 @@ function reportSteelPages(add, only) {
     sl.poly ? bcSlabPoly(sl, p, true) : bcSlab(sl, p, true));
   section(4, 'beam', 'คาน', marks(DES.groups.beam), (g, p) => bcBeam(g, p, true));
   section(5, 'col', 'เสา', marks(DES.groups.col), (g, p) => bcColumn(g, p, true));
-  section(6, 'stair', 'บันได', M.stairs.filter(st=>DES.stair[st.id]).map(st=>[DES.stair[st.id].mark||'ST'+st.id,st,String(st.id)]),stairIso466);
   const found = new Set(Object.values(DES.found).filter(f => f.mark && !f.slave && !f.comb && !f.wallFoot).map(f => f.mark));
   section(8, 'found', 'ฐานราก', [...found].map(m => [m, m]), (m, p) => bcFooting(m, p, false, true));
 }
@@ -11650,7 +11649,6 @@ function openReport0() {
         <tr><td>ระยะแอ่นระยะยาว λ·Δ<sub>D</sub> + Δ<sub>L</sub> (λ = ${fmt(F.lam, 2)}, ξ = 2.0)</td><td>${fmt(F.dlt, 2)} มม.</td></tr>
         <tr><td>เกณฑ์ L/${F.wall ? '480 (มีผนังบนคาน)' : '240'}</td><td>${fmt(F.lim, 2)} มม. → ${F.dlt <= F.lim * 1.0005 ? '✓ ผ่าน' : `⚠ เกินเกณฑ์ ${fmt(F.dlt / F.lim, 2)} เท่า — ตรวจสภาพใช้งาน (ไม่กระทบกำลัง) · ${F.rot > F.flex ? 'ส่วนใหญ่มาจากคานรับบิดตัว → เพิ่มขนาดคานรับ/ใส่เสาใต้คานรับ' : 'เพิ่มความลึกคานยื่น'} หรือยกท้องแบบ (camber) ${fmt(F.dIm, 0)} มม.`}</td></tr></table>`; })()}
       <p class="note">${lead.src && lead.src.arc ? `คานโค้ง ${beamUnits(g.ids).length} ตัว (แต่ละตัวต่อเนื่องตลอด · วิเคราะห์เป็น ${g.ids.length} ท่อนย่อย)` : `สมาชิกในกลุ่ม: ${g.ids.join(', ')}`}</p>`);
-    if(pass('beam:'+g.mark))addT('beam:'+g.mark)(`4.${g.mark} กราฟแรง · คานตัวแทน ${lead.id}`,plots466(lead,d));
     // v325: แสดงการคำนวณ (สูตร → แทนค่า → ผล) ของคานหัวกลุ่ม — หน่วย กก., ซม., ksc
     { const fc = M.fc, fy = M.fy, fys = M.fys, b = d.b, dd = d.d, f2 = (v, n = 2) => fmt(v, n), iM = env.reduce((a, e, i) => -e.mn > -env[a].mn ? i : a, 0), iP = env.reduce((a, e, i) => e.mp > env[a].mp ? i : a, 0), iV = env.reduce((a, e, i) => e.v > env[a].v ? i : a, 0);
       const R = (t, f, s, r, ok) => `<tr><td>${t}</td><td style="text-align:left">${f}</td><td style="text-align:left">${s}</td><td class="${ok === true ? 'ok' : ok === false ? 'ng' : ''}"><b>${r}</b></td></tr>`;
@@ -11703,7 +11701,6 @@ function openReport0() {
       ${gv.Fa ? `<tr><th colspan="2">3. ตรวจสอบหน่วยแรง (WSD, ACI 318-63 Alternate)</th></tr><tr><td>f<sub>a</sub> / F<sub>a</sub> = 0.34(1+ρ<sub>g</sub>m)f'c</td><td>${fmt(gv.fa, 2)} / ${fmt(gv.Fa, 1)} ksc</td></tr><tr><td>F<sub>b</sub> = 0.45f'c</td><td>${fmt(gv.Fb, 1)} ksc</td></tr><tr><td>f<sub>a</sub>/F<sub>a</sub> + f<sub>bx</sub>/F<sub>b</sub> + f<sub>by</sub>/F<sub>b</sub></td>` : `<tr><th colspan="2">3. ตรวจสอบกำลัง</th></tr><tr><td>φP<sub>n,max</sub></td><td>${fmt(cx.Pmax)} kg</td></tr><tr><td>${d.circ ? '√(M<sub>ux</sub>² + M<sub>uy</sub>²) / φM<sub>n</sub> (เสากลม)' : 'M<sub>ux</sub>/φM<sub>nx</sub> + M<sub>uy</sub>/φM<sub>ny</sub>'}</td>`}<td class="${d.ok ? 'ok' : 'ng'}">${fmt(d.ratio, 3)} ${d.ok ? '≤ 1.0 OK' : '> 1.0 NG'}</td></tr></table>
       ${d.sway ? `<p class="note"><b>โครงเซ (ACI 318-19 §6.6.4.4):</b> ชั้นนี้ Q = ΣP<sub>u</sub>Δ<sub>o</sub>/(V<sub>us</sub>l<sub>c</sub>) = ${fmt(d.sway.Q, 3)} ${d.sway.Q > 0.05 ? `> 0.05 → ชั้นเซ · δ<sub>s</sub> = 1/(1 − Q) = ${fmt(d.sway.ds, 2)} คูณโมเมนต์จากแรงลม/แผ่นดินไหวแล้ว (M₂ = M₂ns + δ<sub>s</sub>M₂s)${d.sway.ds > 1.5 ? ' <b style="color:#dc2626">✗ δs > 1.5</b>' : ''}` : '≤ 0.05 → ไม่เซ (ใช้ δ<sub>ns</sub> อย่างเดียว)'}</p>` : ''}<p class="note">ความชะลูด: k = 1.0, (EI)<sub>eff</sub> = 0.4E<sub>c</sub>I<sub>g</sub>/(1+β<sub>dns</sub>), β<sub>dns</sub> = 0.6, C<sub>m</sub> = 1.0 (ACI 318-19 §6.6.4.5) · M<sub>min</sub> = P<sub>u</sub>(1.5 + 0.03h) ซม.</p></div>
       <div class="c">${colSvg(d)}${gv.Fa ? '' : `<br>${pmChart(cx, gv.P, gv.Mxd, 'Mx', d.spiral ? 0.75 : M.std === 2 ? 0.65 : 0.7)}<br>${pmChart(cy, gv.P, gv.Myd, 'My', d.spiral ? 0.75 : M.std === 2 ? 0.65 : 0.7)}<p class="note">เส้นทึบ = กำลังที่คูณ φ แล้ว · เส้นบาง = กำลังระบุ · + = แรงกรณีวิกฤต</p>`}</div></div>`);
-    if(pass(cTag))addT(cTag)(`5.${cN} กราฟแรง · เสาตัวแทน ${id}`,plots466(e,d));
     // v325: แสดงการคำนวณเสา (สูตร → แทนค่า → ผล) — SDM เท่านั้น (WSD แสดงสูตรหน่วยแรงในตารางแล้ว)
     if (!gv.Fa && gv.P != null && !d.circ) { const fc = M.fc, fy = M.fy, b = d.b, h = d.h, Ag = b * h, Ast = nb * Math.PI * (db / 10) ** 2 / 4, pc = KS.phiC(M), Po = 0.85 * fc * (Ag - Ast) + fy * Ast, Pmx = pc * 0.8 * Po, Ec = 15100 * Math.sqrt(fc), L = d.L * 100, f2 = (v, n = 2) => fmt(v, n);
       const Ig1 = h * b ** 3 / 12, Ig2 = b * h ** 3 / 12, Pc = I => Math.PI ** 2 * 0.4 * Ec * I / 1.6 / L ** 2, dl = I => { const p = Pc(I); return gv.P >= 0.75 * p ? 99 : Math.max(1, 1 / (1 - gv.P / (0.75 * p))); }, Mmin = gv.P * (1.5 + 0.03 * Math.min(b, h)) / 100;
@@ -18001,7 +17998,7 @@ const KCWeb = (function kenconWeb(current){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
  }
  return {login,launch,canLeave};
-})({"app":"KenCon Structure 3D","v":466,"build":"02c8c818d2e887d1f4"});
+})({"app":"KenCon Structure 3D","v":466,"build":"3c9707b0b81cbc2423"});
 try { skinInit(); } catch (e) { }   /* v369: ใช้ธีมทันทีตั้งแต่หน้าเปิด */
 
 KCWeb.launch(()=>kcGate(startApp));</script>
