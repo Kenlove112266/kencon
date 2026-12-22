@@ -14199,6 +14199,7 @@ const BC_CSS = `
 .zoom466{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:4;box-shadow:0 2px 9px #0c23364a}
 #bcut .bcview{position:relative}
 #bcut .nav466{position:absolute;right:0;bottom:0;opacity:.88}
+#bcut .bcview:has([data-joint467])>.nav466{bottom:calc(100% + 2px);padding-block:1px}
 #bcut :is(.zoom466,.nav466) button{border:0;padding:3px 8px;border-radius:4px;background:#28455f;color:white;cursor:pointer;font:inherit}
 #bcut :is(.zoom466,.nav466) button:hover{background:#1679bd}
 }
@@ -18228,7 +18229,7 @@ const KCWeb = (function kenconWeb(current){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
  }
  return {login,launch,canLeave};
-})({"app":"KenCon Structure 3D","v":467,"build":"a6b5cc431c298ab7d1"});
+})({"app":"KenCon Structure 3D","v":467,"build":"4edd9c4220d0bc2167"});
 try { skinInit(); } catch (e) { }   /* v369: ใช้ธีมทันทีตั้งแต่หน้าเปิด */
 
 KCWeb.launch(()=>kcGate(startApp));</script>
