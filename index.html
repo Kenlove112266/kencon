@@ -472,7 +472,7 @@ button[data-chip] .cart442{width:22px;height:22px}
 }
 @media(max-width:425px){#top #panelR440,#top #panelL440,#top #news440,#top #search440{padding:4px;min-width:26px}#top .run{padding:6px}#top .kwCheck{padding:4px}}
 
-/* KenCon v470 */
+/* KenCon v471 */
 #quick458,.tools458,#context458:not([hidden]){display:flex;align-items:center;gap:4px}
 #quick458 button,.lv458 button,#context458 .rb{background:transparent;border:1px solid transparent;cursor:pointer;border-radius:5px;color:var(--ink);padding:3px}
 #quick458 button:hover,.lv458 button:hover,#context458 .rb:hover{background:var(--bar2);border-color:var(--line)}
@@ -494,8 +494,8 @@ dialog.studio458[open]{display:flex;flex-direction:column;overflow:hidden}
 .studio458 header span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--mut)}
 .studio458 main{display:grid;grid-template-columns:minmax(0,1fr) 324px;grid-template-rows:minmax(0,1fr);flex:1;min-height:0}
 .studio458 section{position:relative;min-height:0;background:radial-gradient(ellipse at center,#fcfdff,#cfdfed);overflow:hidden}
-.studio458 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-.studio458 canvas:active{cursor:grabbing}
+.studio458 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:default}
+.studio458 .grip471{position:absolute;inset:0;pointer-events:none;z-index:2}
 .studio458 aside{padding:12px;overflow:auto;min-width:0;scrollbar-width:thin}
 .studio458 h3{margin:12px 0 6px;padding-top:7px;border-top:1px solid var(--line);font-size:14px}
 .studio458 h3:first-child{margin-top:0;border:0}
@@ -542,7 +542,7 @@ dialog.studio458[open]{display:flex;flex-direction:column;overflow:hidden}
 @media screen{#report .steelCard[data-steel458]{cursor:pointer}#report .steelCard[data-steel458]:hover{outline:2px solid #217db1}}
 
 
-/* KenCon v470 · panel handles and BIM details */
+/* KenCon v471 · panel handles and BIM details */
 #app #ribbon .rgc{letter-spacing:.18px;color:var(--ink);opacity:.84;border-top:1px solid var(--line);font-size:11px}
 #app #ribbon .rb.big{font-weight:600;border-radius:6px}
 #app #ribbon .rb.big:hover,#app #context458 .rb:hover{background:color-mix(in srgb,var(--acc) 13%,var(--bar));border-color:var(--acc)}
@@ -591,7 +591,7 @@ dialog.studio458[open]{display:flex;flex-direction:column;overflow:hidden}
 
 </style>
 <div id="kwWait" role="status"><img width="46" height="46" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiNmZmQyM2YiLz48cGF0aCBkPSJNMTcgNDRWN2g5djE1TDM5IDdoMTFMMzUgMjNsMTYgMjFINDBMMjkgMjlsLTMgM3YxMnoiIGZpbGw9IiMwYjRmN2EiLz48dGV4dCB4PSIzMiIgeT0iNTciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjgwMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2U4NDYzYyI+S2VuQ29uPC90ZXh0Pjwvc3ZnPg==" alt=""><span>กำลังเปิด KenCon Structure 3D</span></div>
-<div id="app" inert><div id="top"><svg class="klogo" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#ffd23f"/><path d="M17 44V7h9v15L39 7h11L35 23l16 21H40L29 29l-3 3v12z" fill="#0b4f7a"/><text x="32" y="57" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="11" fill="#e8463c">KenCon</text></svg><h1>KenCon Structure 3D <small>v470</small></h1><span class="sp"></span><span id="pname"></span><span id="saveState" class="save-state" role="status" aria-live="polite" title="บันทึกโมเดลอัตโนมัติไว้ในเบราว์เซอร์เครื่องนี้"></span><button id="search440" type="button" title="ค้นหาคำสั่งและรายการโปรด (Ctrl+K)">ค้นหา <kbd>Ctrl K</kbd></button><button type="button" class="kwCheck" id="kwTop" title="ตรวจหาเวอร์ชันใหม่" aria-label="ตรวจหาเวอร์ชันใหม่"></button><button id="news440" type="button" title="ประวัติแจ้งเตือน" aria-label="ประวัติแจ้งเตือน">แจ้งเตือน</button><button class="run" type="button" onclick="runFEM()"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M4 2L18 10 4 18Z"/></svg> Run</button></div>
+<div id="app" inert><div id="top"><svg class="klogo" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#ffd23f"/><path d="M17 44V7h9v15L39 7h11L35 23l16 21H40L29 29l-3 3v12z" fill="#0b4f7a"/><text x="32" y="57" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="11" fill="#e8463c">KenCon</text></svg><h1>KenCon Structure 3D <small>v471</small></h1><span class="sp"></span><span id="pname"></span><span id="saveState" class="save-state" role="status" aria-live="polite" title="บันทึกโมเดลอัตโนมัติไว้ในเบราว์เซอร์เครื่องนี้"></span><button id="search440" type="button" title="ค้นหาคำสั่งและรายการโปรด (Ctrl+K)">ค้นหา <kbd>Ctrl K</kbd></button><button type="button" class="kwCheck" id="kwTop" title="ตรวจหาเวอร์ชันใหม่" aria-label="ตรวจหาเวอร์ชันใหม่"></button><button id="news440" type="button" title="ประวัติแจ้งเตือน" aria-label="ประวัติแจ้งเตือน">แจ้งเตือน</button><button class="run" type="button" onclick="runFEM()"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M4 2L18 10 4 18Z"/></svg> Run</button></div>
 <nav id="menu" aria-label="หมวดเครื่องมือ"></nav>
 <div id="ribbonBox452">
  <button type="button" hidden aria-label="เลื่อนเครื่องมือไปทางซ้าย" aria-controls="ribbon">‹</button>
@@ -12388,7 +12388,11 @@ function colStep467(lo,up) {
   const dims=(e,s)=>KS.circD(e.sec)?'Ø'+fmt(s[0]*100,1):s.map(n=>+(n*100).toFixed(2)).join('×');
   const t={offset,from:dims(lo,a),to:dims(up,b),growth:Math.max(...delta)>1e-6};
   if(!t.growth){
-    if(offset>=.075-1e-6)return t;
+    if(offset>=.075-1e-6){
+      const ub=rbBT1(DES.mem[up.id]?.bars);
+      if(ub)t.drop=rbDrop471(lo,up,ub.d/1000);
+      return t;
+    }
     const z=DES.mem[lo.id]?.seis, db=(rbBT1(DES.mem[lo.id]?.bars)?.d||0)/1000;
     const end=z?.lap&&!z.stub?z.lapStart+(z.stagger?z.stag:0)+z.ls+rbLapBend468(db):0;
     if(Math.abs(lo.b[2]-lo.a[2])-end<6*Math.hypot(...delta)-1e-7)t.warn='ระยะดัดเข้าไม่พอ';
@@ -12465,6 +12469,8 @@ function colWarn467(ms){
     const lo=rbColAt(e.a[0],e.a[1],Math.min(e.a[2],e.b[2]),'top');
     for(const t of [colStep467(lo,e),colStep467(e,colAbove467(e))]){
       if(t?.warn)notes.add(t.warn+' · เยื้อง '+fmt(t.offset*1000,1)+' มม.');
+      if(t?.drop&&!t.drop.ok)notes.add('เสาล่างสั้น ระยะล้วงไม่ถึงระยะทาบ');
+      if(t?.drop?.far)notes.add('เหล็กล้วงห่างเหล็กล่าง '+fmt(t.drop.gap*1000,0)+' มม. เกิน 150 มม. (ACI 318-19 §25.5.1.3)');
     }
     const z=DES.mem[e.id]?.seis, db=(rbBT1(DES.mem[e.id]?.bars)?.d||0)/1000;
     if(z?.lap&&!z.stub&&Math.abs(e.b[2]-e.a[2])-z.lapStart-(z.stagger?z.stag:0)-z.ls<6*1.6*db*Math.SQRT2-1e-7)notes.add('ช่วงดัดเหนือรอยทาบสั้นกว่า 1:6');
@@ -12485,19 +12491,25 @@ function colReview467(rows){
 
 }
 
+// v471: ลำดับเหล็กเสาบนที่เหล็กล่างเส้นนี้ทาบด้วย (ใกล้สุด) — ทาบสลับต้องตรงคู่แม้จำนวนเส้นสองชั้นไม่เท่ากัน
+function near471(up, y, z, j) { const b = rbBT1(DES.mem[up.id]?.bars); if (!b) return j; const D = rbColBars(up, b.n).map(p => Math.hypot(p[0] - y, p[1] - z)), m = Math.min(...D); return D[j] <= m + 1e-6 ? j : D.findIndex(v => v <= m + 1e-6); }
 function rbColPlan(c) { c = (A && A.mem.find(x => x.id === c.id)) || c; const d = DES && DES.mem[c.id], lb = d && rbBT1(d.bars); if (!lb) return null;
   const db = lb.d / 1000, hk = 12 * db, cov = rbCov(), cv0 = rbColIn468(c, db), z0 = Math.min(c.a[2], c.b[2]), L = Math.abs(c.b[2] - c.a[2]), x = c.a[0], y = c.a[1];
-  const below = rbColAt(x, y, z0, 'top'), pos = rbColBars(c, lb.n), sp = rbSplice(c, below, db), big = !!below && !colStep467(below,c)?.warn && rbColStep(below, c) >= 0.075 - 1e-6, fz = below ? (big ? { z: -Math.max(0.1, Math.min(Math.abs(below.b[2] - below.a[2]) - 0.1, Math.max(0.3, 40 * db))), emb: 1 } : null) : rbFoot(c), pieces = [], laps = [];   // v332: เสาเล็กลง ≥ 7.5 ซม. → เหล็กเดือยฝังในเสาล่าง
-  const baseStep=colStep467(below,c), changes=new Map();
+  const below = rbColAt(x, y, z0, 'top'), pos = rbColBars(c, lb.n), sp = rbSplice(c, below, db), big = !!below && !colStep467(below,c)?.warn && rbColStep(below, c) >= 0.075 - 1e-6, fz = below ? (big ? { z: -rbDrop471(below, c, db).z, emb: 1 } : null) : rbFoot(c), pieces = [], laps = [];   // v332: เสาเล็กลง ≥ 7.5 ซม. → เหล็กเดือยฝังในเสาล่าง
+  const baseStep=colStep467(below,c), changes=new Map(), lowB = big && rbBT1(DES.mem[below.id]?.bars), lowP = lowB ? rbColBars(below, lowB.n) : [], thru = new Set(big ? rbPass471(below, c).values() : []);
   const sg = v => v < 0 ? -1 : 1, outD = (sy, sz) => Math.abs(sy) >= Math.abs(sz) ? [sg(sy), 0] : [0, sg(sz)];
   pos.forEach(([sy, sz], i) => { const o = outD(sy, sz), inw = [sy, sz].map(v => Math.abs(v) < 1e-6 ? 0 : -Math.sign(v) * 1.6 * db), tags = []; let pts = null;
-    const base = () => { const P = []; if (fz && !fz.emb) P.push([fz.z, sy + o[0] * hk, sz + o[1] * hk]); P.push([fz ? fz.z : 0, sy, sz]); return P; };
+    const base = () => { const P = []; if (fz && !fz.emb) P.push([fz.z, sy + o[0] * hk, sz + o[1] * hk]); 
+      // เหล็กล้วงทับแนวเหล็กล่างพอดี → เยื้องเข้าในช่วงทาบ แล้วดัดกลับ 1:6 ก่อนถึงโคนเสา
+      const near = lowP.some(p => Math.hypot(p[0] - sy, p[1] - sz) < (lowB.d / 1000 + db) / 2), k = near ? 1 + lowB.d / 1000 / db : 0, sh = inw.map(v => v / 1.6 * k / 2 * 1.1), r = 6 * Math.hypot(...sh);
+      if (near && -fz.z > r + 0.1) P.push([fz.z, sy + sh[0], sz + sh[1]], [-r, sy + sh[0], sz + sh[1]], [0, sy, sz]); else P.push([fz ? fz.z : 0, sy, sz]);
+      return P; };
     if (sp) { const l0 = sp.lapStart + (sp.stagger && i % 2 ? sp.stag : 0), l1 = l0 + sp.ls; if(!baseStep?.warn)laps.push([l0, l1, sy + inw[0] / 2, sz + inw[1] / 2]);
-      if (!below || big) { const P = base(); P.push([l1, sy, sz]); pieces.push({ kind: 'dowel', i, pts: P, hookB: !!fz && !fz.emb, emb: !!(fz && fz.emb), lap: sp.ls, len: rbLen(P) }); }
+      if (!below || big && !thru.has(i)) { const P = base(); P.push([l1, sy, sz]); pieces.push({ kind: 'dowel', i, pts: P, hookB: !!fz && !fz.emb, emb: !!(fz && fz.emb), lap: sp.ls, len: rbLen(P) }); }
       const ck = Math.min(L, l1 + rbLapBend468(db, Math.hypot(...inw))); pts = [[l0, sy + inw[0], sz + inw[1]], [l1, sy + inw[0], sz + inw[1]], [ck, sy, sz]]; tags.push('lapB'); }
-    else if (!below || big) { pts = base(); if (fz) tags.push(fz.emb ? 'emb' : 'foot'); }
+    else if (!below || big && !thru.has(i)) { pts = base(); if (fz) tags.push(fz.emb ? 'emb' : 'foot'); }
     if (!pts) return;   // ไม่มีรอยต่อและมีเสาชั้นล่าง → เหล็กชั้นล่างวิ่งผ่าน (เป็นของเสาชั้นล่าง)
-    let cc = c, ob = 0, py = sy, pz = sz, upLen = 0, crank = 0;
+    let upStag, cc = c, ob = 0, py = sy, pz = sz, upLen = 0, crank = 0;
     for (let g = 0; g < 30; g++) { const Lc = Math.abs(cc.b[2] - cc.a[2]), zt = ob + Lc, up = rbColAt(x, y, z0 + zt, 'bot');
       if (!up) { const tz = Math.max(pts[pts.length - 1][0], zt - cov - Math.max(0.01, db / 2)), dr = outD(py, pz); pts.push([tz, py, pz], [tz, py - dr[0] * hk, pz - dr[1] * hk]); tags.push('hookT'); upLen = tz - L; break; }
       // ขยายในเนื้อเสาบนเท่านั้น ห้ามเริ่มดัดออกในเสาล่างที่แคบกว่า
@@ -12509,17 +12521,34 @@ function rbColPlan(c) { c = (A && A.mem.find(x => x.id === c.id)) || c; const d 
         [py,pz]=path.q;crank=path.off;tags.push('outT');
       }
       const [bw, hd] = rbDims(cc), [bwU, hdU] = rbDims(up), kx = Math.min(1, (bwU / 2 - cv0) / Math.max(1e-6, bw / 2 - cv0)), ky = Math.min(1, (hdU / 2 - cv0) / Math.max(1e-6, hd / 2 - cv0)), ty = py * kx, tz2 = pz * ky, off = Math.hypot(py - ty, pz - tz2);
-      if (!step?.warn && off > 1e-4 && rbColStep(cc, up) >= 0.075 - 1e-6) { const tz = Math.max(pts[pts.length - 1][0], zt - cov - Math.max(0.01, db / 2)), dr = outD(py, pz); pts.push([tz, py, pz], [tz, py - dr[0] * hk, pz - dr[1] * hk]); tags.push('hookT', 'offT'); upLen = tz - L; break; }   // v332: ACI 318 §10.7.4.1.5 ผิวเสาเยื้อง ≥ 75 มม. ห้ามดัดคอม้า → หยุด+งอ แล้วใช้เหล็กเดือยฝังแทน
+      const bigUp = !step?.warn && rbColStep(cc, up) >= 0.075 - 1e-6, j = bigUp ? rbPass471(cc, up).get(i) : i; if (bigUp && j === undefined) { const tz = Math.max(pts[pts.length - 1][0], zt - cov - Math.max(0.01, db / 2)); pts.push([tz, py, pz]); tags.push('stopT'); upLen = tz - L; break; }   // v471: ผิวเสาเยื้อง ≥ 75 มม. ห้ามดัด (ACI 318-19 §10.7.4.2) → หยุดตรงใต้ผิวพื้น ไม่งอกลับ · เหล็กเสาบนล้วงลงมาทาบ
       if (off > 1e-4 && !step?.warn) { const zc = Math.max(pts[pts.length - 1][0], zt - Math.max(0.1, 6 * off)); pts.push([zc, py, pz], [zt, ty, tz2]); py = ty; pz = tz2; crank = off; }
       const su = rbSplice(up, cc, db);
-      if (su) { const e2 = zt + su.lapStart + (su.stagger && i % 2 ? su.stag : 0) + su.ls; pts.push([e2, py, pz]); upLen = e2 - L; tags.push('lapT'); break; }
+      if (su) { upStag = near471(up, py, pz, j) % 2; const e2 = zt + su.lapStart + (su.stagger && upStag ? su.stag : 0) + su.ls; pts.push([e2, py, pz]); upLen = e2 - L; tags.push('lapT'); break; }
       ob = zt; cc = up; }
     const Q = pts.filter((p, k) => !k || Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1], p[2] - pts[k - 1][2]) > 1e-6);
     // ปัดขึ้นเฉพาะท่อนที่ดัดออกใหม่ ให้ความยาวตัดไม่ต่ำกว่าระยะแกนเหล็ก
     const cutLen=tags.includes('outT')?Math.ceil(rbLen(Q)*100-1e-8)/100:undefined;
-    pieces.push({ kind: 'main', i, pts: Q, tags, cutLen, upLen, crank, hookB: !!fz && !fz.emb && !sp && (!below || big), emb: !!(fz && fz.emb) && !sp, len: rbLen(Q), stag: sp && sp.stagger && i % 2 });
+    pieces.push({ kind: 'main', i, pts: Q, tags, cutLen, upLen, crank, hookB: !!fz && !fz.emb && !sp && (!below || big), emb: !!(fz && fz.emb) && !sp, len: rbLen(Q), stag: sp && sp.stagger && i % 2, upStag });
   });
   return { pos, pieces, laps, L, db, hk, fz, below, sp, lb }; }
+// v471: เสาบนเล็กลงเยื้องผิว ≥ 75 มม. — เหล็กเสาบนตรงลง "ล้วง" ในเสาล่างเต็มระยะทาบ นับจากปลายเหล็กล่างที่หยุดตรงใต้ผิวพื้น (ACI 318-19 §10.7.4.2)
+// v471: เหล็กเสาล่างที่ตรงแนวเหล็กเสาบนและใหญ่ไม่น้อยกว่า → วิ่งผ่านเส้นเดียว (ลำดับเสาล่าง → เสาบน) ที่เหลือหยุดตรง
+function rbPass471(lo, up) {
+  const a = rbBT1(DES.mem[lo.id]?.bars), b = rbBT1(DES.mem[up.id]?.bars), m = new Map();
+  if (!a || !b || a.d < b.d) return m;
+  const P = rbColBars(up, b.n);
+  rbColBars(lo, a.n).forEach((p, i) => { const j = P.findIndex(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.003); if (j >= 0) m.set(i, j); });
+  return m;
+}
+function rbDrop471(lo, up, db) {
+  const lb = rbBT1(DES.mem[lo.id]?.bars), ub = rbBT1(DES.mem[up.id]?.bars), ps = rbPass471(lo, up), on = new Set(ps.values()), low = lb ? rbColBars(lo, lb.n).filter((p, i) => !ps.has(i)) : [];
+  // ทาบไม่ชิด: ห่างได้ไม่เกิน ls/5 และ 150 มม. (ACI 318-19 §25.5.1.3) — ห่างกว่า ls/5 ให้ยืดระยะล้วง
+  const gap = ub && low.length ? Math.max(0, ...rbColBars(up, ub.n).filter((q, i) => !on.has(i)).map(q => Math.min(...low.map(p => Math.hypot(p[0] - q[0], p[1] - q[1]))))) : 0;
+  const need = Math.max(0.3, 40 * db, DES.mem[up.id]?.seis?.ls || 0, gap <= 0.15 ? 5 * gap : 0), top = rbCov() + Math.max(0.01, (lb?.d || 0) / 2000), H = Math.abs(lo.b[2] - lo.a[2]);
+  const z = Math.max(0.1, Math.min(H - 0.1, Math.ceil((need + top) * 100 - 1e-6) / 100));
+  return { z, lap: z - top, ok: z - top >= need - 1e-6, gap, far: gap > 0.15 + 5e-4 };
+}
 function rbColStep(lo, up) { const [a, b] = rbDims(lo), [c2, d2] = rbDims(up); return Math.max((a - c2) / 2, (b - d2) / 2); }   // v332: ระยะเยื้องผิวเสาล่าง→บน (ม.)
 // v332: ดุ้งเหล็กคานหลบเหล็กเสา — เหล็กคานที่ตรงแนวเหล็กยืนเสา (เส้นริมเมื่อคานกว้างเท่า/มากกว่าเสา · เส้นกลางที่ทับเหล็กเสากลางด้าน) ดัดเยื้องเข้า
 //   ระยะเยื้องให้ผ่านข้างเหล็กเสา = (db เสา + db คาน)/2 + 3 มม. · ช่วงดัดลาด 1:6 (ACI 318 §25.? แนวเดียวกับเหล็กคอม้า 10.7.4.1.2) เริ่มก่อนผิวเสา · กลับแนวเดิมเมื่อพ้นผิวเสาอีกด้าน
@@ -12800,9 +12829,9 @@ function bbsData() { if (!A || !DES) return null; const cov = (M.cover || 4) / 1
   for (const g of DES.groups.col) for (const id of g.ids) { const e = A.mem.find(x => x.id === id), d = DES.mem[id]; if (!e || !d) continue; const Dc = KS.circD(e.sec), rc = KS.parseRC(e.sec), b = rc[0] / 100, h = rc[1] / 100, z = d.seis, lb = BT(d.bars)[0];
     const CP = lb && rbColPlan(e);
     if (CP) for (const pc of CP.pieces) { const t = pc.tags || [], up = pc.upLen, hkT = `${fmt(12 * lb.d / 10, 0)} ซม.`;   // v322: ตามแผนเหล็กเดียวกับ Rebar View (ฝังฐาน/ทาบ/คอม้า/งอปลาย)
-      if (pc.kind === 'dowel') { put('เสา', g.mark, colRole451(z?.stub, pc.kind) + ' (ทาบในเสานี้)' + (CP.sp && CP.sp.stagger && pc.i % 2 ? ' (ทาบสลับ)' : ''), lb.k, lb.d, pc.len, 1, `${pc.emb ? `ฝังในเสาล่าง ${fmt(-pc.pts[0][0] * 100, 0)} ซม. (เสาเล็กลง ≥ 7.5 ซม. · ACI 318 §10.7.4.1.5)` : `ฝังฐาน + งอ 12d (${hkT})`} · โผล่เหนือโคนเสา ${fmt((pc.pts[pc.pts.length - 1][0]) * 100, 0)} ซม.`, rbSeg2D(pc.pts, CP.pos[pc.i])); continue; }
-      const sh = [t.includes('lapB') ? 'เริ่มที่รอยทาบในเสานี้ (เยื้องเข้าใน + คอม้า)' : t.includes('foot') ? 'ฝังฐาน + งอ 12d' : t.includes('emb') ? 'ฝังในเสาล่าง (เสาเล็กลง ≥ 7.5 ซม.)' : '', t.includes('outT') ? 'ดัดออกในเสาบน 1:6 · ตรวจปลอกรัดที่คอทั้งสอง (ACI 318M-19 §10.7.4)' : pc.crank ? 'ดัดคอม้าเข้าเสาบน' : '', t.includes('lapT') ? `ขึ้นไปทาบเสาบน · โผล่เหนือหัวเสา ${fmt(up * 100, 0)} ซม.` : t.includes('hookT') ? `งอ 12d ที่ปลายบน (${hkT})${t.includes('offT') ? ' · เสาบนเล็กลง ≥ 7.5 ซม. ห้ามดัดคอม้า ใช้เหล็กเดือยแทน (ACI 318 §10.7.4.1.5)' : ''}` : ''].filter(Boolean).join(' · ');
-      put('เสา', g.mark, colRole451(z?.stub, pc.kind) + (pc.stag || (z && z.stub && pc.i % 2) ? ' (ทาบสลับ)' : ''), lb.k, lb.d, pc.cutLen ?? pc.len, 1, sh, rbSeg2D(pc.pts, CP.pos[pc.i])); }
+      if (pc.kind === 'dowel') { put('เสา', g.mark, colRole451(z?.stub, pc.kind) + ' (ทาบในเสานี้)' + (CP.sp && CP.sp.stagger && pc.i % 2 ? ' (ทาบสลับ)' : ''), lb.k, lb.d, pc.len, 1, `${pc.emb ? `ล้วงลงในเสาล่าง ${fmt(-pc.pts[0][0] * 100, 0)} ซม. (เสาเล็กลง ≥ 7.5 ซม. · ACI 318-19 §10.7.4.2)` : `ฝังฐาน + งอ 12d (${hkT})`} · โผล่เหนือโคนเสา ${fmt((pc.pts[pc.pts.length - 1][0]) * 100, 0)} ซม.`, rbSeg2D(pc.pts, CP.pos[pc.i])); continue; }
+      const sh = [t.includes('lapB') ? 'เริ่มที่รอยทาบในเสานี้ (เยื้องเข้าใน + คอม้า)' : t.includes('foot') ? 'ฝังฐาน + งอ 12d' : t.includes('emb') ? `ล้วงลงในเสาล่าง ${fmt(-pc.pts[0][0] * 100, 0)} ซม. (เสาเล็กลง ≥ 7.5 ซม.)` : '', t.includes('outT') ? 'ดัดออกในเสาบน 1:6 · ตรวจปลอกรัดที่คอทั้งสอง (ACI 318M-19 §10.7.4)' : pc.crank ? 'ดัดคอม้าเข้าเสาบน' : '', t.includes('lapT') ? `ขึ้นไปทาบเสาบน · โผล่เหนือหัวเสา ${fmt(up * 100, 0)} ซม.` : t.includes('hookT') ? `งอ 12d ที่ปลายบน (${hkT})` : t.includes('stopT') ? 'หยุดตรงใต้ผิวพื้น · เหล็กเสาบนล้วงลงมาทาบ (ACI 318-19 §10.7.4.2)' : ''].filter(Boolean).join(' · ');
+      put('เสา', g.mark, colRole451(z?.stub, pc.kind) + (pc.stag || (z && z.stub && (pc.upStag ?? pc.i % 2)) ? ' (ทาบสลับ)' : ''), lb.k, lb.d, pc.cutLen ?? pc.len, 1, sh, rbSeg2D(pc.pts, CP.pos[pc.i])); }
     else if (lb) { const base = Math.min(e.a[2], e.b[2]), atFound = !A.mem.some(o => o.kind === 'C' && o !== e && Math.abs(Math.max(o.a[2], o.b[2]) - base) < 1e-3 && Math.abs(o.a[0] - e.a[0]) < 1e-3 && Math.abs(o.a[1] - e.a[1]) < 1e-3), up = z && z.hasUp ? z.ls : 0.3 + 12 * lb.d / 1000, dn = atFound ? (0.5 + 12 * lb.d / 1000) : 0;
       if (z && z.stub) { const n1 = Math.ceil(lb.n / 2); for (const [k, n] of [[0, n1], [1, lb.n - n1]]) if (n) put('เสา', g.mark, 'เหล็กเดือยตอม่อ' + (k ? ' (ทาบสลับ)' : ''), lb.k, lb.d, e.L + z.upLap[k] + dn, n, `โผล่เหนือพื้นชั้นถัดไป ${fmt(z.upLap[k] * 100, 0)} ซม. · ฝังฐาน + งอ 12d`); } else put('เสา', g.mark, 'เหล็กยืน', lb.k, lb.d, e.L + up + dn, lb.n, (z && z.hasUp ? `ทาบต่อบน ${fmt(up * 100, 0)} ซม.` : 'งอ 12d ที่ปลายบน') + (atFound ? ' · ฝังฐาน + งอ 12d' : '')); }
     const st = ST(d.stir); if (st) { const Lu = z && z.Lu || e.L, nJ = !d.spiral && z && e.L - Lu > 0.08 ? Math.max(1, Math.round((e.L - Lu) / ((z.sMid || st.s * 100) / 100))) : 0, nS = (d.spiral ? Math.ceil(Lu / st.s) : z && z.duct ? 2 * z.nEnd + z.nMid : count444(Lu,st.s)) + nJ;   /* v345: + ปลอกในจุดต่อคาน-เสา (ACI 15.7) */ if (Dc) put('เสา', g.mark, 'ปลอกกลม', st.k, st.d, Math.PI * (Dc / 100 - 2 * cov) + 2 * Math.max(0.075, 10 * st.d / 1000), nS, `วงกลม Ø${fmt((Dc / 100 - 2 * cov) * 100, 0)} ซม.`); else { const [x, y, hk] = ringD(b, h, st.d), tc = colTie(d); if (!tc || tc.mode !== 'overlap' || !tc.hoops.length) {
@@ -13842,7 +13871,7 @@ function colJoint467(joint,boxes,bars){
       ${tie?`<polyline points="${tie.pts.map(p=>xy(p).join(',')).join(' ')}" fill="none" stroke="${tie.col}" stroke-width="${Math.max(1.5,K*tie.d)}" stroke-linejoin="round"/>`:''}
       ${dots.map(p=>{const [a,b]=xy(p);return `<circle cx="${a}" cy="${b}" r="${Math.max(1.9,K*p[4]/2)}" fill="${p[2]}"/>`}).join('')}`;
   });
-  const warn=step.warn, msg=warn||(step.paths?'ดัดออก 1:6':step.offset>=.075-1e-6?'เดือยแยก':'ดัดเข้า');
+  const warn=step.warn, msg=warn||(step.paths?'ดัดออก 1:6':step.offset>=.075-1e-6?(step.drop?'ล้วงลง '+fmt(step.drop.z,2)+' ม.':'เดือยแยก'):'ดัดเข้า 1:6');
   return `<g data-joint467="1" text-anchor="middle">
    <rect width="236" height="173" rx="6" stroke="#9cabb9" fill="#f6f9fc"/>${sections.join('')}
    <text x="118" y="131" style="font:14px sans-serif;fill:#334b62">หน้าตัดที่ปลอกใกล้รอยต่อ (ซม.)</text>
@@ -14571,7 +14600,7 @@ function aciOf(css) {
   let h; if (mx === r) h = (g - b) / (mx - mn) * 60; else if (mx === g) h = 120 + (b - r) / (mx - mn) * 60; else h = 240 + (r - g) / (mx - mn) * 60; if (h < 0) h += 360;
   return h < 15 || h >= 335 ? 1 : h < 45 ? 30 : h < 70 ? 2 : h < 160 ? 3 : h < 200 ? 4 : h < 265 ? 5 : 6;
 }
-const KC_VER = 470;
+const KC_VER = 471;
 const expName = (suf, ext) => `KenCon_v${KC_VER}_${(M.name || 'model').replace(/[\\/:*?"<>|\s]+/g, '_')}_${suf}.${ext}`;
 function ensureDesign() { if (!A || !DES) runFEM(); if (!A || !DES) { const e = new Error('วิเคราะห์โครงสร้างไม่ได้ — แก้โมเดลแล้วกด Run ก่อน'); e.quiet = !!(fault440 && fault440.length); throw e; } }   // v465: runFEM แจ้งสาเหตุแล้ว ไม่เตือนซ้ำ
 
@@ -15615,8 +15644,8 @@ function skin458(env,cam,view,canvas,fast=false){
  return (x,y)=>{
   const i=Math.floor(y)*W+Math.floor(x),f=faces[ids[i]];
   if(!f)return null;
-  const z=cam.walk?-1/Z[i]:Z[i],k=cam.walk?z/scale:1/scale;
-  const point=(cam.walk?cam.eye:cam.mid).map((a,j)=>a+z*ahead[j]+k*((x+.5-W/2-(cam.walk?0:cam.pan[0]))*view.right[j]-(y+.5-H/2+(cam.walk?0:cam.pan[1]))*view.up[j]));
+  const unit=view.unit||scale,pan=view.pan||cam.pan,z=cam.walk?-1/Z[i]:Z[i],k=cam.walk?z/unit:1/unit;   // v471: ภาพย่อชั่วคราวต้องแปลงกลับด้วยสเกลของภาพย่อ
+  const point=(cam.walk?cam.eye:cam.mid).map((a,j)=>a+z*ahead[j]+k*((x+.5-W/2-(cam.walk?0:pan[0]))*view.right[j]-(y+.5-H/2+(cam.walk?0:-pan[1]))*view.up[j]));
   point[2]-=f.dz;
   return {point,o:f.o};
  };
@@ -15632,6 +15661,81 @@ function label458(ctx,p,text,color='#15334d'){
  const w=ctx.measureText(text).width+16,x=clamp458(p[0]-w/2,2,ctx.canvas.width-w-2),y=clamp458(p[1]-12,2,ctx.canvas.height-26);
  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,24,5);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(text,x+8,y+16);ctx.restore();
 }
+// v471: ผิวเรียบของชิ้นส่วน → เส้นขอบจริง (รวมสามเหลี่ยมร่วมระนาบ) + แนวกึ่งกลางของผิวสี่เหลี่ยม ใช้เป็นจุดจับของเครื่องมือวัด
+function faces471(o){
+ if(o.f471)return o.f471;
+ const key=p=>p.map(v=>Math.round(v*2e3)).join(','),planes=new Map();
+ for(const t of o.tris){
+  const u=sub458(t[1],t[0]),v=sub458(t[2],t[0]),r=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  if(norm458(r)<1e-9)continue;
+  let n=unit458(r);if((n.find(q=>Math.abs(q)>1e-4)||1)<0)n=n.map(q=>-q);
+  const id=n.map(q=>Math.round(q*200)+0).join(',')+'|'+Math.round(dot458(n,t[0])*500);
+  let f=planes.get(id);if(!f)planes.set(id,f={n,at:t[0],E:new Map()});
+  for(let i=0;i<3;i++){const a=t[i],b=t[(i+1)%3],A=key(a),B=key(b);if(A===B)continue;const e=A<B?A+'/'+B:B+'/'+A;if(f.E.has(e))f.E.get(e).k++;else f.E.set(e,{a,b,k:1})}
+ }
+ o.f471=[...planes.values()].map(f=>{
+  const E=[...f.E.values()].filter(e=>e.k%2).map(e=>[e.a,e.b]);
+  for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){
+   const [a,b]=E[i],[c,d]=E[j],u=unit458(sub458(b,a));
+   if(Math.abs(dot458(u,unit458(sub458(d,c))))<.99999)continue;
+   const s=key(a)===key(c)?[b,d]:key(a)===key(d)?[b,c]:key(b)===key(c)?[a,d]:key(b)===key(d)?[a,c]:null;
+   if(s&&key(s[0])!==key(s[1])){E[i]=s;E.splice(j,1);j=i}
+  }
+  const P=E.flat(),mid=P.length?[0,1,2].map(k=>(Math.min(...P.map(p=>p[k]))+Math.max(...P.map(p=>p[k])))/2):f.at,C=[];
+  if(E.length===4){
+   const m=E.map(e=>mix458(...e,.5)),j=[1,2,3].find(j=>!E[j].some(p=>E[0].some(q=>key(p)===key(q))));
+   if(j){const r=[1,2,3].filter(i=>i!==j);C.push([m[0],m[j]],[m[r[0]],m[r[1]]])}
+  }
+  return {n:f.n,at:f.at,E,C,mid};
+ }).filter(f=>f.E.length);
+ return o.f471;
+}
+// จุดจับใกล้เมาส์: มุม · กึ่งกลางขอบ · กึ่งกลางผิว · ขอบซ้าย/ขวา/บน/ล่าง · แนวกึ่งกลาง · ตั้งฉากจากจุดแรก
+function snap471(x,y,{view,read,hits,cam,from}){
+ if(!view||cam.walk||cam.explode)return null;
+ const P=view.project,pts=[],segs=[],px=p=>Math.hypot(p[0]-x,p[1]-y),objs=new Set();
+ const inBox=p=>!cam.box||p.every((v,k)=>v>=cam.lo[k]-1e-6&&v<=cam.hi[k]+1e-6);
+ const seen=p=>{ // จุดที่ถูกชิ้นอื่นบังอยู่ไม่ให้จับ
+  if(!read)return true;if(!inBox(p))return false;
+  const q=P(p),z=view.depth(p),tol=.012+5/view.scale;
+  return [[0,0],[3,0],[-3,0],[0,3],[0,-3]].some(([a,b])=>{const u=q[0]+a,v=q[1]+b;if(u<0||v<0||u>=view.W||v>=view.H)return false;const h=read(u,v);return !h||view.depth(h.point)>=z-tol});
+ };
+ const over=read?.(x,y),shown=[];
+ if(read){
+  if(over)objs.add(over.o);
+  for(let i=0;i<8;i++){const a=x+9*Math.cos(i*Math.PI/4),b=y+9*Math.sin(i*Math.PI/4);if(a>=0&&b>=0&&a<view.W&&b<view.H){const h=read(a,b);if(h)objs.add(h.o)}}
+  for(const o of objs)for(const f of faces471(o)){
+   const c=P(f.mid),near=over?.o===o&&Math.abs(dot458(f.n,sub458(over.point,f.at)))<.006+2/view.scale&&Math.abs(dot458(f.n,view.ahead))>.05;
+   if(near)shown.push(f);
+   for(const [a,b] of f.E){
+    const u=P(a),v=P(b),m=mix458(a,b,.5),w=P(m);
+    if(Math.hypot(u[0]-v[0],u[1]-v[1])<5)continue;
+    const side=Math.abs(v[1]-u[1])>=Math.abs(v[0]-u[0])?(w[0]<c[0]-1?'ขอบซ้าย':w[0]>c[0]+1?'ขอบขวา':'ขอบ'):(w[1]<c[1]-1?'ขอบบน':w[1]>c[1]+1?'ขอบล่าง':'ขอบ');
+    pts.push([a,'มุม','s'],[b,'มุม','s'],[m,'กึ่งกลาง'+side,'t']);segs.push([a,b,side]);
+   }
+   for(const [a,b] of f.C)segs.push([a,b,'แนวกึ่งกลาง']);
+   if(f.C.length)pts.push([f.mid,'กึ่งกลางผิว','o']);
+  }
+ }
+ for(const {l,Q} of hits){
+  if(!Q.some((q,i)=>i&&(()=>{const a=Q[i-1],v=sub458(q,a),t=clamp458(((x-a[0])*v[0]+(y-a[1])*v[1])/(v[0]**2+v[1]**2||1),0,1);return Math.hypot(x-a[0]-v[0]*t,y-a[1]-v[1]*t)<13})()))continue;
+  const L=l.pts;pts.push([L[0],'ปลายเหล็ก','s'],[L.at(-1),'ปลายเหล็ก','s']);
+  let len=0;for(let i=1;i<L.length;i++)len+=norm458(sub458(L[i],L[i-1]));
+  let s=len/2;for(let i=1;i<L.length;i++){const d=norm458(sub458(L[i],L[i-1]));if(d>0&&s<=d){pts.push([mix458(L[i-1],L[i],s/d),'กึ่งกลางเหล็ก','t']);break}s-=d}
+  for(let i=1;i<L.length;i++)segs.push([L[i-1],L[i],'แกนเหล็ก']);
+ }
+ // เส้นหน้า/หลังทับกันบนจอ → เลือกเส้นที่ใกล้ตาและไม่ถูกบัง
+ const pick=C=>{C.sort((a,b)=>Math.abs(a.d-b.d)>1.5?a.d-b.d:a.z-b.z);return C.find(c=>seen(c.point))};
+ let r=pick(pts.map(([p,t,k])=>{const q=P(p);return {point:p,t,k,d:px(q),z:q[2]}}).filter(c=>c.d<=10));
+ if(!r)r=pick(segs.map(([a,b,t])=>{
+  const u=P(a),v=P(b),e=sub458(v,u),l2=e[0]**2+e[1]**2;if(l2<9)return {d:99};
+  const s=clamp458(((x-u[0])*e[0]+(y-u[1])*e[1])/l2,0,1);let point=mix458(a,b,s),q=P(point);
+  const c={point,t,k:'x',d:px(q),z:q[2],seg:[a,b]};
+  if(from){const w=sub458(b,a),h=dot458(sub458(from,a),w)/dot458(w,w);if(h>=0&&h<=1){const f=mix458(a,b,h);if(px(P(f))<24&&norm458(sub458(f,from))>1e-6){c.point=f;c.t+=' · ตั้งฉาก';c.k='p'}}}
+  return c;
+ }).filter(c=>c.d<=9));
+ return {hit:r||null,shown};
+}
 function orbit458(dialog,env,lines){
  const cv=dialog.querySelector('canvas'),c=cv.getContext('2d'),model=!!env.items;
  if(!model)Object.assign(env,{lo:[0,0,0],hi:[0,0,0],level:[]});
@@ -15639,11 +15743,42 @@ function orbit458(dialog,env,lines){
  let view,drag,read,raf,motion,handles=[],hits=[],measure=[],painted=false;
  const el=k=>dialog.querySelector('[data-ui="'+k+'"]'), note=t=>el('note').textContent=t;
  const state={cam,cv,measure,paint,note,lines,env,el};
+ const grip=document.createElement('canvas');grip.className='grip471';cv.parentElement.append(grip);
+ let hover=null,tipRaf=0,rough=false;
+ const snap=(x,y)=>snap471(x,y,{view,read,hits,cam,from:measure.length===1?measure[0]:null});
+ // ชั้นวาดจุดจับแยกจากภาพโมเดล เลื่อนเมาส์ได้ลื่นโดยไม่ต้องวาดโมเดลใหม่
+ function tip(){
+  tipRaf=0;if(!dialog.open||!view)return;
+  const W=cv.width,H=cv.height,g=grip.getContext('2d'),P=view.project;
+  if(grip.width!==W||grip.height!==H){grip.width=W;grip.height=H}else g.clearRect(0,0,W,H);
+  if(!state.ruler||cam.walk)return;
+  g.lineJoin=g.lineCap='round';
+  const s=hover&&!drag&&!motion&&snap(...hover),h=s?.hit;
+  const box=(q,r,fill,line)=>{g.beginPath();g.rect(q[0]-r,q[1]-r,2*r,2*r);g.fillStyle=fill;g.fill();g.strokeStyle=line;g.lineWidth=1.5;g.stroke()};
+  for(const f of s?.shown||[])if(f.E.length<=12){
+   for(const e of f.C)stroke458(g,e.map(P),'#1265aa99',1,[7,4]);
+   for(const [a,b] of f.E){stroke458(g,[P(a),P(b)],'#1265aa',1.4);for(const p of [a,mix458(a,b,.5)])box(P(p),3,'#fff','#1265aa');box(P(b),3,'#fff','#1265aa')}
+   if(f.C.length)box(P(f.mid),3,'#fff','#1265aa');
+  }
+  const mark=measure.map(P);
+  for(const p of mark){g.beginPath();g.arc(p[0],p[1],5,0,7);g.fillStyle='#e43d40';g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}
+  if(mark.length===2){stroke458(g,mark,'#e43d40',2);const [u,v]=mark,dx=Math.abs(v[0]-u[0]),dy=Math.abs(v[1]-u[1]),m=mix458(u,v,.5);if(Math.hypot(dx,dy)<95){if(dy>dx)m[0]+=50;else m[1]-=26}label458(g,m,fmt(norm458(sub458(...measure)),3)+' ม.','#92334a')}
+  if(!h)return;
+  const q=P(h.point);
+  if(h.seg)stroke458(g,h.seg.map(P),'#f08a00',3);
+  if(mark.length===1){stroke458(g,[mark[0],q],'#e43d40',1.6,[6,4])}
+  g.beginPath();
+  if(h.k==='t'){g.moveTo(q[0],q[1]-8);g.lineTo(q[0]+8,q[1]+6);g.lineTo(q[0]-8,q[1]+6);g.closePath()}
+  else if(h.k==='s')g.rect(q[0]-6,q[1]-6,12,12);else g.arc(q[0],q[1],7,0,7);
+  g.fillStyle='#ffffffd9';g.fill();g.strokeStyle='#f08a00';g.lineWidth=2.6;g.stroke();
+  label458(g,[q[0],q[1]-26],h.t+(mark.length===1?' · '+fmt(norm458(sub458(h.point,measure[0])),3)+' ม.':''),'#a35200');
+ }
+ const tipSoon=()=>{if(!tipRaf)tipRaf=requestAnimationFrame(tip)};
  function paint(){if(!raf)raf=requestAnimationFrame(frame)}
  function frame(){
   raf=0;if(!dialog.open)return;
   const W=cv.width=Math.max(20,cv.clientWidth),H=cv.height=Math.max(20,cv.clientHeight);
-  view=project458(cam,W,H);
+  view=Object.assign(project458(cam,W,H),{W,H});
   const P=view.project;
   c.lineJoin='round';c.lineCap='round';hits=[];handles=[];
   if(model){
@@ -15652,9 +15787,9 @@ function orbit458(dialog,env,lines){
     const ratio=cam.quality==='fast'?.48:.68;
     const tmp=state.tmp||(state.tmp=document.createElement('canvas'));
     tmp.width=Math.ceil(W*ratio);tmp.height=Math.ceil(H*ratio);
-    const pick=skin458(env,cam,{...view,project:p=>{const q=P(p);return [q[0]*ratio,q[1]*ratio,q[2]]}},tmp,true);
-    c.drawImage(tmp,0,0,W,H);read=(x,y)=>pick(x*ratio,y*ratio);
-   }else read=skin458(env,cam,view,cv,fast);
+    const pick=skin458(env,cam,{...view,unit:view.scale*ratio,pan:cam.pan.map(v=>v*ratio),project:p=>{const q=P(p);return [q[0]*ratio,q[1]*ratio,q[2]]}},tmp,true);
+    c.drawImage(tmp,0,0,W,H);read=(x,y)=>pick(x*ratio,y*ratio);rough=true;
+   }else{read=skin458(env,cam,view,cv,fast);rough=fast}
    if(cam.box&&!cam.walk){
     for(const seg of boxEdges458(cam.lo,cam.hi))stroke458(c,seg.map(P),'#4096cb',1,[5,3]);
     for(const key of ['lo','hi'])for(let k=0;k<3;k++){
@@ -15691,15 +15826,10 @@ function orbit458(dialog,env,lines){
    if(!state.finish&&state.bar&&!state.bar.hidden)label458(c,P(state.bar.pts[Math.floor(state.bar.pts.length/2)]),state.bar.row?'#'+state.bar.row.code444+'  '+state.bar.row.bar:'แนวอ้างอิง');
    if(state.hit)label458(c,P(state.hit),'จุดตรวจ');
   }
-  if(measure.length&&!cam.walk){
-   const q=measure.map(P);
-   for(const p of q){c.beginPath();c.arc(...p.slice(0,2),5,0,7);c.fillStyle='#e43d40';c.fill()}
-   if(q.length===2){stroke458(c,q,'#e43d40',2);label458(c,mix458(...q,.5),fmt(norm458(sub458(...measure)),3)+' ม.','#92334a')}
-  }
   state.finish?.(view,W,H,!!drag||!!motion);
-  painted=true;
+  painted=true;tip();
  }
- const xy=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ const xy=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/(r.width||1),(e.clientY-r.top)*cv.height/(r.height||1)]};   // v471: หน้าจอย่อ/ขยายก็ตรงจุด
  cv.onpointerdown=e=>{
   if(!painted)return;
   cancelAnimationFrame(motion);motion=0;const p=xy(e);cv.setPointerCapture(e.pointerId);
@@ -15708,7 +15838,8 @@ function orbit458(dialog,env,lines){
  };
  cv.oncontextmenu=e=>e.preventDefault();
  cv.onpointermove=e=>{
-  if(!drag)return;
+  hover=e.pointerType==='touch'?null:xy(e);
+  if(!drag){if(state.ruler)tipSoon();return}
   const [x,y]=sub458(xy(e),drag.p);
   if(Math.hypot(x,y)<3&&!drag.moved)return;
   drag.moved=true;
@@ -15720,9 +15851,11 @@ function orbit458(dialog,env,lines){
   else{cam.yaw=drag.yaw+x*.008;cam.pitch=clamp458(drag.pitch+y*.008,-1.57,1.57)}
   paint();
  };
+ cv.onpointerleave=()=>{hover=null;if(state.ruler)tipSoon()};
  cv.onpointercancel=()=>{drag=null;paint()};
  cv.onpointerup=e=>{
   const d=drag;drag=null;paint();if(!d||d.moved||d.handle)return;
+  if(rough){cancelAnimationFrame(raf);frame()}   // คลิกจากภาพเต็มความละเอียดเท่านั้น
   const [x,y]=xy(e);
   let hit=read?.(x,y),best=10;
   for(const {l,Q} of hits)for(let i=1;i<Q.length;i++){
@@ -15730,11 +15863,12 @@ function orbit458(dialog,env,lines){
    const r=Math.hypot(x-a[0]-v[0]*t,y-a[1]-v[1]*t);
    if(r<=best){hit={l,point:mix458(l.pts[i-1],l.pts[i],t)};best=r}
   }
+  const grab=state.ruler&&snap(x,y)?.hit;if(grab)hit=grab;
   if(!hit)return;
   if(state.ruler){
    if(measure.length===2)measure.length=0;
    measure.push(hit.point);
-   note(measure.length===1?'เลือกจุดที่สอง':'ระยะ 3D '+fmt(norm458(sub458(...measure)),3)+' ม. · ΔXYZ '+sub458(measure[1],measure[0]).map(v=>fmt(v,3)).join(' / ')+' ม.');
+   note(measure.length===1?(grab?grab.t+' · ':'')+'เลือกจุดที่สอง':'ระยะ 3D '+fmt(norm458(sub458(...measure)),3)+' ม. · ΔXYZ '+sub458(measure[1],measure[0]).map(v=>fmt(v,3)).join(' / ')+' ม.');
   }else if(hit.l)state.select?.(hit.l);
   else note(hit.o.cat+' · '+hit.o.name+' · XYZ '+hit.point.map(x=>fmt(x,3)).join(' / ')+' ม.');
   paint();
@@ -15755,7 +15889,7 @@ function orbit458(dialog,env,lines){
  el('measure').onclick=()=>{
   state.ruler=!state.ruler;measure.length=0;cam.explode=0;cam.walk=false;
   el('measure').setAttribute('aria-pressed',String(state.ruler));
-  note(state.ruler?'คลิกสองจุดบนผิวหรือแนวเหล็กเพื่อวัดระยะจริง':'ลากหมุน · Shift + ลากเพื่อเลื่อน · ล้อเมาส์ซูม');
+  note(state.ruler?'ชี้ขอบซ้าย ขวา กลาง หรือมุม ให้ขึ้นจุดจับ แล้วคลิกสองจุด':'ลากหมุน · Shift + ลากเพื่อเลื่อน · ล้อเมาส์ซูม');
   state.sync?.();paint();
  };
  const ro=new ResizeObserver(paint);ro.observe(cv);
@@ -16597,9 +16731,9 @@ function leaders458(bars,P,w,h){
 
 
 const ops440={scene458,steel458,review458,clash458,cutbox458:()=>scene458('box'),seq458:()=>scene458('sequence'),walk458:()=>scene458('walk'),revision458:()=>scene458('revision'),guide440,dash440:()=>dash440(),balance440,calc440,projects440,options440,dxf440,refcsv440,adv440:()=>DES?dlgAdvice():dlgFloat(),df440:()=>!DES?dlgFloat():deflItems().length?dlgDeflFix(false):dash440('df'),pin440:()=>search440(),notes440:history440};
-const newNav440={FILE:{guide440:'คู่มือ v470',projects440:'โครงการของฉัน'},HOME:{calc440:'คำนวณด่วน',pin440:'รายการโปรด'},MODEL:{dxf440:'แนบแบบ DXF'},ANALYSIS:{balance440:'สมดุลแรง',refcsv440:'เทียบผล CSV'},DESIGN:{dash440:'สรุปผล',df440:'ตรวจการโก่งตัว',adv440:'คำแนะนำ'},REPORT:{options440:'เทียบต้นทุน',notes440:'ประวัติแจ้งเตือน'}};
+const newNav440={FILE:{guide440:'คู่มือ v471',projects440:'โครงการของฉัน'},HOME:{calc440:'คำนวณด่วน',pin440:'รายการโปรด'},MODEL:{dxf440:'แนบแบบ DXF'},ANALYSIS:{balance440:'สมดุลแรง',refcsv440:'เทียบผล CSV'},DESIGN:{dash440:'สรุปผล',df440:'ตรวจการโก่งตัว',adv440:'คำแนะนำ'},REPORT:{options440:'เทียบต้นทุน',notes440:'ประวัติแจ้งเตือน'}};
 for(const [t,obj] of Object.entries(newNav440))for(const [k,n] of Object.entries(obj))RIB[t].push([k,'',n]);
-const labels440={'t:fsel':'เลือกฐานราก','s:slab':'เลือกพื้น',wind:'แรงลม',eq:'แผ่นดินไหว',combos:'ชุดน้ำหนัก',modal:'รูปแบบการสั่น',rev:'เทียบรุ่นแก้ไข',sections:'คลังหน้าตัด',assign:'กำหนดหน้าตัด','t:support':'จุดรองรับ','t:nload':'แรงที่จุด',mload:'แรงบนคาน',aload:'โหลดพื้น','d:loads':'แสดงแรง','t:wall':'ผนัง','vm:wire':'โครงเส้น','d:solid':'ชิ้นตัน','d:xray':'โปร่งใส','d:glabel':'ป้ายกลุ่ม','d:legend':'สีหน้าตัด','r:model':'โมเดล','r:M':'โมเมนต์ M3','r:V':'แรงเฉือน V2','r:P':'แรงแกน P','r:def':'โก่งตัว','r:contour':'เคลื่อนตัว XYZ','r:react':'แรงรองรับ',pt:'พื้น PT',guide440:'คู่มือ v470',float:'ตรวจโมเดล',grid:'กริด','t:col':'เสา','t:beam':'คาน','t:slab':'พื้น',stairpro:'บันได',roof:'หลังคา','t:select':'เลือก',undo:'ย้อนกลับ',redo:'ทำซ้ำ',dsum:'รายกลุ่ม',autofix:'แก้ให้ผ่าน',projects440:'โครงการ',verify:'ทดสอบ',refcsv440:'เทียบ CSV',options440:'เทียบต้นทุน',report:'รายงาน A4',repeq:'พร้อมสมการ','r:ratio':'สี Ratio',optim:'ลดต้นทุน',fcsv:'แรง CSV',overlap:'ซ้อนทับ',found:'ฐานราก','d:rebar':'เหล็กเสริม',opts:'วัสดุ',unlock:'ปลดล็อก',backup:'กู้คืน',proj:'ข้อมูลงาน',cadx:'ส่งออก CAD',barcut:'ตัดเหล็ก',balance440:'สมดุลแรง',calc440:'คำนวณด่วน',dxf440:'แนบ DXF'};
+const labels440={'t:fsel':'เลือกฐานราก','s:slab':'เลือกพื้น',wind:'แรงลม',eq:'แผ่นดินไหว',combos:'ชุดน้ำหนัก',modal:'รูปแบบการสั่น',rev:'เทียบรุ่นแก้ไข',sections:'คลังหน้าตัด',assign:'กำหนดหน้าตัด','t:support':'จุดรองรับ','t:nload':'แรงที่จุด',mload:'แรงบนคาน',aload:'โหลดพื้น','d:loads':'แสดงแรง','t:wall':'ผนัง','vm:wire':'โครงเส้น','d:solid':'ชิ้นตัน','d:xray':'โปร่งใส','d:glabel':'ป้ายกลุ่ม','d:legend':'สีหน้าตัด','r:model':'โมเดล','r:M':'โมเมนต์ M3','r:V':'แรงเฉือน V2','r:P':'แรงแกน P','r:def':'โก่งตัว','r:contour':'เคลื่อนตัว XYZ','r:react':'แรงรองรับ',pt:'พื้น PT',guide440:'คู่มือ v471',float:'ตรวจโมเดล',grid:'กริด','t:col':'เสา','t:beam':'คาน','t:slab':'พื้น',stairpro:'บันได',roof:'หลังคา','t:select':'เลือก',undo:'ย้อนกลับ',redo:'ทำซ้ำ',dsum:'รายกลุ่ม',autofix:'แก้ให้ผ่าน',projects440:'โครงการ',verify:'ทดสอบ',refcsv440:'เทียบ CSV',options440:'เทียบต้นทุน',report:'รายงาน A4',repeq:'พร้อมสมการ','r:ratio':'สี Ratio',optim:'ลดต้นทุน',fcsv:'แรง CSV',overlap:'ซ้อนทับ',found:'ฐานราก','d:rebar':'เหล็กเสริม',opts:'วัสดุ',unlock:'ปลดล็อก',backup:'กู้คืน',proj:'ข้อมูลงาน',cadx:'ส่งออก CAD',barcut:'ตัดเหล็ก',balance440:'สมดุลแรง',calc440:'คำนวณด่วน',dxf440:'แนบ DXF'};
 Object.assign(labels440,{
  demo:'ตัวอย่าง',about:'เกี่ยวกับ',approve:'สร้างผู้ใช้',dxf:'ส่งออก DXF',units:'หน่วย',
  't:arc':'คานโค้ง',swall:'ผนังลิฟต์',truss:'โครงถัก','t:drop':'เข็มดูด',merge:'รวมชิ้น',mirror:'สะท้อน',break:'แบ่งที่จุดต่อ',copylv:'คัดลอกชั้น',section:'รูปตัด',
@@ -16777,7 +16911,7 @@ function guide440(){
  ['verify','ทดสอบตัวคำนวณ','เทียบกรณีตัวอย่างกับค่าอ้างอิง และทดสอบการหยุดเมื่อข้อมูลผิด'],
  ['refcsv440','เทียบ CSV','จัดชื่อชิ้นส่วน แกน หน่วย และกรณีแรงให้ตรงกันก่อนนำเข้า']
  ];
- show440('คู่มือย่อ · KenCon v470','<p>เว็บ KenCon · เปิดจากไอคอนเดิมและกด F5 เพื่อใช้รุ่นล่าสุด สำรองโมเดลเป็นไฟล์ .json ก่อนย้ายเครื่องหรือเปลี่ยนเบราว์เซอร์</p><p>น้องเตี้ย → แก้ให้ผ่าน จะลองปรับสำเนาและตรวจซ้ำ โปรแกรมใช้แบบที่ผ่านครบโดยอัตโนมัติ กด Ctrl+Z เพื่อย้อนกลับ ถ้าต้องการดูข้อเสนอก่อน ให้ใช้ DESIGN → แก้ให้ผ่าน</p><p>ในมุมมอง 3D เลือก วัสดุจริง หรือ สีแยกชิ้นส่วน บนแถบมุมมอง กด เงา หรือ ป้าย เพื่อลดรายละเอียด เลือก สีเดิม เพื่อดูสีตามหน้าตัดหรือกลุ่มออกแบบ การดูผลวิเคราะห์ ฐานราก เหล็กเสริม และรูปตัดจะใช้สีเฉพาะของแต่ละโหมด</p><p>Ctrl+K หรือปุ่มแว่นขยายเพื่อค้นหา กดดาวเพื่อปักหมุด · ปุ่มซ้ายและขวาบนแถบหัวใช้พับแผงข้าง · เปิดประวัติได้ที่กระดิ่ง</p>'+items.map(([k,n,t])=>'<div class="kline">'+go440(k,n)+'<span>'+esc(t)+'</span></div>').join('')+'<p>ผลคำนวณเป็นข้อมูลประกอบการตรวจแบบ ต้องตรวจสมมติฐานและรายละเอียดโดยวิศวกรโครงสร้างก่อนนำไปก่อสร้าง</p>');
+ show440('คู่มือย่อ · KenCon v471','<p>เว็บ KenCon · เปิดจากไอคอนเดิมและกด F5 เพื่อใช้รุ่นล่าสุด สำรองโมเดลเป็นไฟล์ .json ก่อนย้ายเครื่องหรือเปลี่ยนเบราว์เซอร์</p><p>น้องเตี้ย → แก้ให้ผ่าน จะลองปรับสำเนาและตรวจซ้ำ โปรแกรมใช้แบบที่ผ่านครบโดยอัตโนมัติ กด Ctrl+Z เพื่อย้อนกลับ ถ้าต้องการดูข้อเสนอก่อน ให้ใช้ DESIGN → แก้ให้ผ่าน</p><p>ในมุมมอง 3D เลือก วัสดุจริง หรือ สีแยกชิ้นส่วน บนแถบมุมมอง กด เงา หรือ ป้าย เพื่อลดรายละเอียด เลือก สีเดิม เพื่อดูสีตามหน้าตัดหรือกลุ่มออกแบบ การดูผลวิเคราะห์ ฐานราก เหล็กเสริม และรูปตัดจะใช้สีเฉพาะของแต่ละโหมด</p><p>Ctrl+K หรือปุ่มแว่นขยายเพื่อค้นหา กดดาวเพื่อปักหมุด · ปุ่มซ้ายและขวาบนแถบหัวใช้พับแผงข้าง · เปิดประวัติได้ที่กระดิ่ง</p>'+items.map(([k,n,t])=>'<div class="kline">'+go440(k,n)+'<span>'+esc(t)+'</span></div>').join('')+'<p>ผลคำนวณเป็นข้อมูลประกอบการตรวจแบบ ต้องตรวจสมมติฐานและรายละเอียดโดยวิศวกรโครงสร้างก่อนนำไปก่อสร้าง</p>');
 }
 const aliases440={guide440:'help คู่มือ',dash440:'Design Dashboard',projects440:'Project Manager',balance440:'Load Balance',calc440:'Quick Calculator',refcsv440:'ETABS SAP2000 CSV Compare',options440:'Cost Comparison',autofix:'Auto Fix Preview',dxf440:'DXF Underlay',pin440:'Favorites',verify:'Verification',notes440:'Notification Center',df440:'Deflection',float:'ตรวจแบบ Check Model'};
 
@@ -17889,7 +18023,7 @@ function allMenu442(){
    <div class="tools442">${ribPanels452(k)}</div>
  </section>`).join('');
  const d=document.createElement('dialog');d.id='toolbox442';
- d.innerHTML=`<header>${art442('demo')}<div><b>รวมเมนู</b><span>KenCon Structure 3D · v470</span></div><button type="button" class="btn" id="seek442">ค้นหาคำสั่ง</button><button type="button" aria-label="ปิด" class="close442">×</button></header><div class="menuBody442">${html}</div>`;
+ d.innerHTML=`<header>${art442('demo')}<div><b>รวมเมนู</b><span>KenCon Structure 3D · v471</span></div><button type="button" class="btn" id="seek442">ค้นหาคำสั่ง</button><button type="button" aria-label="ปิด" class="close442">×</button></header><div class="menuBody442">${html}</div>`;
  document.body.appendChild(d);
  d.onclose=()=>d.remove();
  d.onclick=e=>{
@@ -18370,7 +18504,7 @@ const KCWeb = (function kenconWeb(current){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
  }
  return {login,launch,canLeave};
-})({"app":"KenCon Structure 3D","v":470,"build":"209aa0661d4f5142ac"});
+})({"app":"KenCon Structure 3D","v":471,"build":"2fbd22ca049a3b2daa"});
 try { skinInit(); } catch (e) { }   /* v369: ใช้ธีมทันทีตั้งแต่หน้าเปิด */
 
 KCWeb.launch(()=>kcGate(startApp));</script>
