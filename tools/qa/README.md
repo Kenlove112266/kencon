@@ -7,6 +7,8 @@
 | sweep.js | กดทุกปุ่มบนริบบอนทุกแท็บ จับ error / ค้าง / ภาพค้าง / หน้าตัดเปลี่ยนเอง | `node sweep.js index.html model.kencon.json out.json` |
 | pages.js | เปิดบาคัตทุกหมวด + รายการคำนวณทั้งเล่ม/พร้อมสมการ/รายงานดิน/แยกรายการทีละชิ้น ตรวจทุกแผ่น: ภาพค้าง ภาพเสีย canvas ว่าง ล้นกรอบ ข้อความ undefined/NaN | `node pages.js index.html model.kencon.json out.json` |
 | smoke.js | เปิดโมเดลตัวอย่างทุกไฟล์ในโฟลเดอร์ กด Run ตรวจบาคัต/Rebar View/รายงาน | `node smoke.js /path/index.html /folder/of/models` |
+| view.js | หน้าโมเดลทุกมุมมอง × ทุกแบบแสดงผล ภาพไม่ว่าง ไม่มี error · เหล็กคานส่งออกครบทุกชิ้น | `node view.js index.html model.kencon.json >> out/view.txt` (อย่างน้อย 4 โมเดล) |
+| gate.py | ตัดสินผลรวมทั้งหมด เจอ error ชนิดใดก็ไม่ผ่าน | `python3 gate.py out` (ในโฟลเดอร์มี sweep.json p*.json smoke.txt view.txt) |
 | load.js | ตัวช่วยเปิดโปรแกรม ข้ามหน้า login แล้วโหลดโมเดล | ใช้ภายใน |
 
-ผ่าน = sweep ไม่มี errs/hang/pend · pages ทุกชุด `bad` ว่าง และ `errs` ว่าง · smoke ทุกบรรทัด `"rep":0`
+**ต้องให้ gate.py ขึ้น "ผ่าน" ก่อนส่งงานเสมอ** · ผ่าน = sweep ไม่มี errs/hang/pend · pages ทุกชุด `bad` ว่าง และ `errs` ว่าง · smoke ทุกบรรทัด `"rep":0`

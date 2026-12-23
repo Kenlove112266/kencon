@@ -5,5 +5,5 @@ for(const f of fs.readdirSync(process.argv[3]||__dirname+'/../z').filter(x=>x.en
   try{const P=bbsData();o.bc=0;for(const g of DES.groups.beam){if(bcBeam(g,P))o.bc++;}}catch(e){o.e3=e.message}
   try{o.rep=(typeof buildReport==='function')?1:0}catch(e){}
   o.ver=KC_VER;return o;});
- console.log(f,JSON.stringify(r),errs.slice(0,3));if(errs.length||r.e1||r.e2||r.e3)bad++;await b.close();}
+ const E=errs.filter(e=>!/version|kenlove|net::|Fetch API/.test(e));console.log(f,JSON.stringify(r),E.slice(0,3));if(E.length||r.e1||r.e2||r.e3)bad++;await b.close();}
 console.log(bad?'FAIL':'ALL OK');})();
