@@ -17,6 +17,8 @@
 | doc.js | บาคัตและรายการคำนวณทุกแผ่นของสองรุ่นเหมือนกันทุกตัวอักษร | `node doc.js เก่า.html ใหม่.html a.kencon.json …` |
 | pix.js | ภาพหน้าโมเดลทุกมุมมองของสองรุ่นเหมือนกันทุกพิกเซล | `node pix.js เก่า.html ใหม่.html a.kencon.json …` |
 | cmdres.js | ผลของคำสั่งหนัก (แก้ให้ผ่าน ลดต้นทุน จำนวนเบอร์ พังทลาย ฯลฯ) ของสองรุ่นเท่ากัน | `node cmdres.js เก่า.html ใหม่.html a.kencon.json …` |
+| truss.js | ค้ำยันโครงถัก: เตือนเองเมื่อไม่มี กดครั้งเดียวใส่ให้และผ่านทุกชิ้น P-Delta เสถียร แรงที่ฐานเท่าน้ำหนัก ย้อนกลับครั้งเดียว หน้าต่างบันทึกแล้วหน้าตัดไม่เปลี่ยน แบบขยายขึ้นครบ (โมเดลต้องมีโครงถัก) | `node truss.js index.html a.kencon.json …` |
+| trbr.js | ทุกแบบโครงถัก × 4 ขนาดช่วง × 2 ทิศ: Run ได้ ค้ำยันสมมาตร ไม่ซ้ำ ไม่มีปลายลอย เสถียรที่ P-Delta | `node trbr.js index.html` |
 | cad.js + cadchk.py | กดปุ่มส่งออก CAD จริงทุกกระดาษ: ข้อความครบทุกคำ ไม่มี NaN ไม่ค้าง โมเดลไม่เปลี่ยน แล้วเปิดไฟล์ .dxf ด้วย ezdxf ตรวจโครงสร้าง Layout เลเยอร์ และทุกเส้นอยู่ในกรอบแผ่น (`pip install ezdxf`) | `node cad.js index.html out/cad a.kencon.json … && python3 cadchk.py out/cad/*.dxf` |
 | dots.js | หาจุดกลมปลายเส้นชี้ที่ยังเหลือ (เส้นชี้ต้องเป็นลูกศรทั้งหมด) | `node dots.js index.html a.kencon.json …` |
 | gate.py | ตัดสินผลรวมทั้งหมด เจอ error ชนิดใดก็ไม่ผ่าน | `python3 gate.py out` (ในโฟลเดอร์มี sweep.json p*.json smoke.txt view.txt) |
