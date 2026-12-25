@@ -1,7 +1,6 @@
-// usage: node ui490.js index.html <outdir> model.json
 // ทดสอบหน้าต่าง ทาบ/ไม่ทาบ: ปุ่มในแผ่น → เลือก → คำนวณใหม่ → ผล → Undo → บันทึก/เปิด · รูปบาคัต/Rebar View
-const L=require('./load'),path=require('path');(async()=>{const O=process.argv[3]+'/';const {b,p,errs}=await L(path.resolve(process.argv[2]),path.resolve(process.argv[4]),{width:1700,height:1100});let bad=0;const ck=(n,v)=>{console.log(v?'✓':'✗',n);if(!v)bad++};
-const wait=async()=>{await p.waitForFunction(()=>/แผ่น/.test((document.getElementById('bcCnt')||{}).textContent||''),null,{timeout:60000});await p.waitForTimeout(700)};
+const L=require('./load'),path=require('path');(async()=>{const O=process.argv[3]+'/';const {b,p,errs}=await L(path.resolve(process.argv[2]),path.resolve('../um/user_10.json'),{width:1700,height:1100});let bad=0;const ck=(n,v)=>{console.log(v?'✓':'✗',n);if(!v)bad++};
+const wait=async()=>{await p.waitForTimeout(80);await p.waitForFunction(()=>(typeof KC_BUSY==='undefined'||!KC_BUSY)&&DES&&!BC_LAYOUT&&/แผ่น/.test((document.getElementById('bcCnt')||{}).textContent||''),null,{timeout:60000});await p.waitForTimeout(700)};
 const cnt=()=>p.evaluate(()=>{const R=rbRuns(),S=new Set();let n=0;for(const l of ['top','bot'])for(const k in R[l])for(const r of R[l][k].R||[R[l][k].run])if(!S.has(r)){S.add(r);n+=r.pcs.length-1}return n});
 await p.evaluate(()=>openBarCut('beamline'));await wait();const l0=await cnt(),u0=await p.evaluate(()=>UNDO.length),m0=await p.evaluate(()=>JSON.stringify(M.members));
 await p.locator('.lap490').nth(1).click();await p.waitForTimeout(400);ck('คลิกปุ่มบนแผ่นเปิดหน้าต่าง',await p.evaluate(()=>$('#dlg').open&&!!document.querySelector('.l9 tr.on')));await p.screenshot({path:O+'dlg.png'});

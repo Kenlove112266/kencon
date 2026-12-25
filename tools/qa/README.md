@@ -10,6 +10,13 @@
 | view.js | หน้าโมเดลทุกมุมมอง × ทุกแบบแสดงผล ภาพไม่ว่าง ไม่มี error · เหล็กคานส่งออกครบทุกชิ้น | `node view.js index.html model.kencon.json >> out/view.txt` (อย่างน้อย 4 โมเดล) |
 | cdraw.js | แบบก่อสร้าง A3/A2/A1 ทุกแผ่น: ไม่ล้นกรอบ อยู่กลางกระดาษ รูปไม่ทับกัน มาตราส่วนตรง ไม่มี NaN/undefined ไม่ค้าง โมเดลและผลออกแบบไม่เปลี่ยน | `node cdraw.js ./index.html out/pcd.json ./a.kencon.json ./b.kencon.json …` |
 | cdui.js | หน้าต่างแบบก่อสร้าง: เลือกกระดาษ/ขนาดรูปทุกหมวด ปุ่ม − + · 1 แผ่น 1 หมวด · พิมพ์จริง | `node cdui.js index.html a.kencon.json out` |
+| lag.js | จับเวลาทุกปุ่มบนริบบอน: ช่วงที่จอไม่ตอบสนองนานสุด (เกณฑ์ ≤ 300 ms) ใส่เลข 4 ท้ายคำสั่ง = จำลองเครื่องช้า 4 เท่า | `node lag.js index.html a.kencon.json out.json [4]` |
+| lagk.js | เหมือน lag.js เฉพาะคำสั่งหนัก พร้อมเวลาจนเสร็จ ใช้เทียบสองรุ่น | `node lagk.js index.html a.kencon.json 1 out.json` |
+| flow.js | กดปุ่ม/แป้นซ้ำ ยกเลิก ปิด เปลี่ยนหมวด ระหว่างที่โปรแกรมยังคำนวณ งานต้องไม่เสีย | `node flow.js index.html a.kencon.json` |
+| exact.js | แรงและผลออกแบบของสองรุ่นตรงกันทุกบิต | `node exact.js เก่า.html ใหม่.html a.kencon.json …` |
+| doc.js | บาคัตและรายการคำนวณทุกแผ่นของสองรุ่นเหมือนกันทุกตัวอักษร | `node doc.js เก่า.html ใหม่.html a.kencon.json …` |
+| pix.js | ภาพหน้าโมเดลทุกมุมมองของสองรุ่นเหมือนกันทุกพิกเซล | `node pix.js เก่า.html ใหม่.html a.kencon.json …` |
+| cmdres.js | ผลของคำสั่งหนัก (แก้ให้ผ่าน ลดต้นทุน จำนวนเบอร์ พังทลาย ฯลฯ) ของสองรุ่นเท่ากัน | `node cmdres.js เก่า.html ใหม่.html a.kencon.json …` |
 | gate.py | ตัดสินผลรวมทั้งหมด เจอ error ชนิดใดก็ไม่ผ่าน | `python3 gate.py out` (ในโฟลเดอร์มี sweep.json p*.json smoke.txt view.txt) |
 | load.js | ตัวช่วยเปิดโปรแกรม ข้ามหน้า login แล้วโหลดโมเดล | ใช้ภายใน |
 
