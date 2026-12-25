@@ -17,6 +17,8 @@
 | doc.js | บาคัตและรายการคำนวณทุกแผ่นของสองรุ่นเหมือนกันทุกตัวอักษร | `node doc.js เก่า.html ใหม่.html a.kencon.json …` |
 | pix.js | ภาพหน้าโมเดลทุกมุมมองของสองรุ่นเหมือนกันทุกพิกเซล | `node pix.js เก่า.html ใหม่.html a.kencon.json …` |
 | cmdres.js | ผลของคำสั่งหนัก (แก้ให้ผ่าน ลดต้นทุน จำนวนเบอร์ พังทลาย ฯลฯ) ของสองรุ่นเท่ากัน | `node cmdres.js เก่า.html ใหม่.html a.kencon.json …` |
+| cad.js + cadchk.py | กดปุ่มส่งออก CAD จริงทุกกระดาษ: ข้อความครบทุกคำ ไม่มี NaN ไม่ค้าง โมเดลไม่เปลี่ยน แล้วเปิดไฟล์ .dxf ด้วย ezdxf ตรวจโครงสร้าง Layout เลเยอร์ และทุกเส้นอยู่ในกรอบแผ่น (`pip install ezdxf`) | `node cad.js index.html out/cad a.kencon.json … && python3 cadchk.py out/cad/*.dxf` |
+| dots.js | หาจุดกลมปลายเส้นชี้ที่ยังเหลือ (เส้นชี้ต้องเป็นลูกศรทั้งหมด) | `node dots.js index.html a.kencon.json …` |
 | gate.py | ตัดสินผลรวมทั้งหมด เจอ error ชนิดใดก็ไม่ผ่าน | `python3 gate.py out` (ในโฟลเดอร์มี sweep.json p*.json smoke.txt view.txt) |
 | load.js | ตัวช่วยเปิดโปรแกรม ข้ามหน้า login แล้วโหลดโมเดล | ใช้ภายใน |
 
