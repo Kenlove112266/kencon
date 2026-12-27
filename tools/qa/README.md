@@ -21,6 +21,7 @@
 | trbr.js | ทุกแบบโครงถัก × 4 ขนาดช่วง × 2 ทิศ: Run ได้ ค้ำยันสมมาตร ไม่ซ้ำ ไม่มีปลายลอย เสถียรที่ P-Delta | `node trbr.js index.html` |
 | cad.js + cadchk.py | กดปุ่มส่งออก CAD จริงทุกกระดาษ: ข้อความครบทุกคำ ไม่มี NaN ไม่ค้าง โมเดลไม่เปลี่ยน แล้วเปิดไฟล์ .dxf ด้วย ezdxf ตรวจโครงสร้าง Layout เลเยอร์ และทุกเส้นอยู่ในกรอบแผ่น (`pip install ezdxf`) | `node cad.js index.html out/cad a.kencon.json … && python3 cadchk.py out/cad/*.dxf` |
 | dots.js | หาจุดกลมปลายเส้นชี้ที่ยังเหลือ (เส้นชี้ต้องเป็นลูกศรทั้งหมด) | `node dots.js index.html a.kencon.json …` |
+| sfd_dump.js + sfd_chk.py | แรงภายในทุกชิ้นทุกชุดน้ำหนักเทียบกับโปรแกรมอิสระ PyNite (`pip install PyNiteFEA`) | `node sfd_dump.js index.html a.kencon.json && python3 sfd_chk.py a` |
 | gate.py | ตัดสินผลรวมทั้งหมด เจอ error ชนิดใดก็ไม่ผ่าน | `python3 gate.py out` (ในโฟลเดอร์มี sweep.json p*.json smoke.txt view.txt) |
 | load.js | ตัวช่วยเปิดโปรแกรม ข้ามหน้า login แล้วโหลดโมเดล | ใช้ภายใน |
 
