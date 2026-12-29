@@ -84,7 +84,7 @@ async function check(html, model) {
     }
     await p.locator('#ill499 #close').click();
     assert.ok(await p.evaluate(v => signature499() === v,before),'ข้อมูลโครงการหรือรายงานเปลี่ยน');
-    assert.ok(n > 0 && axes > 0); assert.deepEqual(errs,[]);
+    assert.ok(n > 0 && axes > 0); assert.deepEqual(errs.filter(e => !/version\.json.*scheme "file"/.test(e)),[]);
     console.log(path.basename(model), { n,axes,offsets,max },'ผ่าน');
   } finally { await b.close(); }
 }
