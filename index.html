@@ -11800,6 +11800,12 @@ function ftTable(rows) { return `<table class="t sm" style="margin-top:6px"><the
 const FT_CSS = '<style>.fd{font-size:10.5px;fill:#17384f}.fl{font-size:10px;fill:#475569}</style>';
 
 // v472: แบบขยายฐานราก — พิกัดเหล็กชุดเดียวกับบาคัต/Rebar View (footGeom · bcBarPos · dwFootOff · footTieN)
+// v497: ฐานรากเบอร์เดียวกันอาจรับเสาคนละเหล็ก — รายการเหล็กเสาเสียบแยกตามเบอร์เสา ('' = เหมือนกันทุกฐาน)
+function dwCols497(mark) {
+  const by = {}; for (const i in DES.found) { const f = DES.found[i]; if (f.mark !== mark || f.wallFoot) continue; for (const e of A.mem) { if (e.kind !== 'C' || e.sw || (e.na !== +i && e.nb !== +i) || Math.max(A.nodes[e.na].z, A.nodes[e.nb].z) <= A.nodes[+i].z + 1e-6) continue; const d = DES.mem[e.id]; if (!d || !d.bars) continue; const g = ((DES.groups && DES.groups.col) || []).find(q => q.ids.includes(e.id)), o = by[d.bars] = by[d.bars] || {}; const nm = g ? g.base || g.mark : e.id; o[nm] = 1; } }
+  const k = Object.keys(by), ab = s => bcBT(s).reduce((t, q) => t + q.n * q.d * q.d, 0); if (k.length < 2) return '';
+  return k.sort((a, b) => ab(b) - ab(a)).map(b => `${b} (เสา ${Object.keys(by[b]).sort((x, y) => x.localeCompare(y, 'en', { numeric: true })).join(', ')})`).join(' · ');
+}
 function footStd(f, col, Df, cd) {
   const pile = !!f.np, Bx = f.B || f.Bx, By = f.B || f.By, h = f.h / 100, D = f.pileD || 0.22, lay = f.layout || [], id = 'ft' + (footStd.n = (footStd.n || 0) + 1);
   const P0 = KS.PILES[f.pileType || M.found.pileType], soil = M.found.useSoil && P0, pName = soil ? P0[0] + (f.pileUp ? ` ยาว ${f.pileL} ม.` : '') : `เสาเข็ม ∅/□ ${(D * 100).toFixed(0)} ซม.`, round = !!(soil && /กลม/.test(P0[4] || P0[0]));
@@ -11817,7 +11823,7 @@ function footStd(f, col, Df, cd) {
   if (f.side) row('r', FT_COL.r, 'เหล็กรัดรอบ', `DB${f.side.d} จำนวน ${f.side.n || 1} ชั้น`, `วิ่งรอบฐาน ผูกปลายขอตะแกรง ชั้นบนสุดที่ผิวบน · ต่อทาบ 40d<sub>b</sub> = ${c0(0.04 * f.side.d)} ซม.`);
   // ---------- รูปตัด: ระยะจริงเป็นเมตร (z จากใต้ฐาน)
   const pos = bcBarPos(cb, ch, b0.n, 0.04), dX = B0 ? B0.x.d / 1000 : 0, dY = B0 ? B0.y.d / 1000 : 0, zdw = B0 ? cv + (fan ? 3 * Math.max(dX, dY) : dX + dY) : (K0 ? K0.y.z + K0.y.d / 1000 : cv), xD = [...new Set(pos.map(p => +p[0].toFixed(3)))], legs = xD.map(x => dwFootOff(x, Bx / 2, b0.d)), lg = Math.abs(legs[0]) * 100, inn = legs[0] * xD[0] < 0, nFt = footTieN(h);
-  row('d', FT_COL.d, 'เหล็กเสาเสียบ', esc(colBars), `งอฉาก${inn ? 'เข้าใน' : ''} ${lg.toFixed(0)} ซม. วางบน${B0 ? 'ตะแกรงล่าง' : 'เหล็กพาดหัวเข็ม'} · เสา ${cs[0].toFixed(0)}×${cs[1].toFixed(0)} ซม.`);
+  const dw497 = dwCols497(f.mark); row('d', FT_COL.d, 'เหล็กเสาเสียบ', dw497 ? `ตามเหล็กยืนของเสาแต่ละต้น<br>รูปนี้ ${esc(colBars)}` : esc(colBars), `${dw497 ? `<b>${esc(dw497)}</b><br>` : ''}งอฉาก${inn ? 'เข้าใน' : ''} ${lg.toFixed(0)} ซม. วางบน${B0 ? 'ตะแกรงล่าง' : 'เหล็กพาดหัวเข็ม'} · ${dw497 ? 'รูปนี้' : ''}เสา ${cs[0].toFixed(0)}×${cs[1].toFixed(0)} ซม.`);
   row('t', FT_COL.t, 'ปลอกเสาในฐานราก', `${tie0.k}${tie0.d} จำนวน ${nFt} ชุด @ ≤ ${FT_TIE_S * 100} ซม.`, `ตลอดความลึกจนถึง${B0 ? 'ตะแกรงล่าง' : 'เหล็กพาดหัวเข็ม'} · ปลอกเสาเหนือฐาน ${esc(colTie)}`);
   const colUp = 0.42, lean = 0.05, sand = 0.10, Lp = pile ? 0.6 : 0, emb = pile ? (f.emb || 5) / 100 : 0, ks0 = Math.min(222 / Bx, (pile ? 300 : 236) / (colUp + h + lean + sand + Lp)), kq492 = CDQ ? cdq492(Math.min(222 / Bx, (pile ? 330 : 260) / (colUp + h + lean + sand + Lp), 204 / Bx, 204 / By), 'f') : 0, ks = kq492 || ks0, SW = Bx * ks, cx = X2 + 62 + 111, xL = cx - SW / 2, xR = cx + SW / 2, yT = HD + 58 + colUp * ks, yB = yT + h * ks, X = x => cx + x * ks, Z = z => yB - z * ks, bw = d => Math.max(2.4, Math.min(5.5, d / 1000 * ks));
   const yS = yB + (lean + sand) * ks, yP = yS + Lp * ks; let se = '';
@@ -12556,7 +12562,7 @@ function* openReport0G() {
   // 9 reactions
   add('9. แรงปฏิกิริยาที่จุดรองรับ', `<table class="t sm"><thead><tr><th>จุด</th><th>DL Fz</th><th>LL Fz</th>${M.wind.on ? '<th>WX Fx</th><th>WY Fy</th>' : ''}<th>U1 Fz</th><th>U1 Mx</th><th>U1 My</th></tr></thead>${Object.keys(A.R).map(i => { const r = A.R[i], u = KS.comb(U[0].f, c => A.R[i][c], 6); return `<tr><td>${nodeName(A.nodes[i])}</td><td>${fF(r.D[2])}</td><td>${fF(r.L[2])}</td>${M.wind.on ? `<td>${fF(r.WX[0])}</td><td>${fF(r.WY[1])}</td>` : ''}<td>${fF(u[2])}</td><td>${fF(u[3])}</td><td>${fF(u[4])}</td></tr>`; }).join('')}</table><p class="note">หน่วย ${uF()}, ${uM()} · แรงขึ้นเป็นบวก</p>`); yield;
   const FDC = k => { const n0 = fg[k].n.reduce((a, b) => DES.found[b].P > DES.found[a].P ? b : a), fw = DES.found[n0], c0 = A.mem.find(e => e.kind === 'C' && (e.na === +n0 || e.nb === +n0)), cdm = c0 ? DES.mem[c0.id] : null;
-        return `<div style="border:1px solid #cbd5e1;border-radius:4px;padding:2px 5px;min-width:0"><div style="font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="font-size:11.5px">${k}</b> ${esc(fw.label)} · ① ${esc(fw.bars)}${fw.side ? ` · ② ${fw.side.n}-DB${fw.side.d} รัดรอบ` : ''} · ③ ${esc(cdm && cdm.bars || '-')} · ${fg[k].n.length} ตำแหน่ง</div>${footStd(fw, Math.max(...(c0 ? KS.parseRC(c0.sec) : [20, 20])) / 100, Math.max(1.0, (M.found.Df || 1.5)), cdm, { compact: true })}</div>`; }; yield;
+        return `<div style="border:1px solid #cbd5e1;border-radius:4px;padding:2px 5px;min-width:0"><div style="font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="font-size:11.5px">${k}</b> ${esc(fw.label)} · ① ${esc(fw.bars)}${fw.side ? ` · ② ${fw.side.n}-DB${fw.side.d} รัดรอบ` : ''} · ③ ${dwCols497(k) ? 'ตามเสา' : esc(cdm && cdm.bars || '-')} · ${fg[k].n.length} ตำแหน่ง</div>${footStd(fw, Math.max(...(c0 ? KS.parseRC(c0.sec) : [20, 20])) / 100, Math.max(1.0, (M.found.Df || 1.5)), cdm, { compact: true })}</div>`; }; yield;
   // v310: ตารางสรุปฐานรากและตอม่อ (แบบโครงสร้าง) — รายละเอียดเหล็กแบบรูป 3 มิติอยู่ในแบบบาร์คัตแล้ว
   const FSUM = ks => { const r = ks.map(k => { const n0 = fg[k].n.reduce((a, b) => DES.found[b].P > DES.found[a].P ? b : a), f = DES.found[n0], c0 = A.mem.find(e => e.kind === 'C' && (e.na === +n0 || e.nb === +n0)), cd = c0 ? DES.mem[c0.id] : null, z = cd && cd.seis, nd = A.nodes[n0];
       const Bx = f.Bx || f.B, By = f.By || f.B, st = cd ? (z && z.duct ? `${String(cd.stir || '').replace(/@.*$/, '')} @${fmt(z.sEnd / 100, 3)} ปลาย\n@${fmt(z.sMid / 100, 3)} กลาง` : cd.stir || '-') : '-';
@@ -13044,6 +13050,7 @@ const sym=k=>'<span class="sym" style="'+color(k)+'">'+icon(sections[k][1])+'</s
    if(/สรุปผล|ตรวจสมดุล/.test(title))return 9;
    if(/ผังเสา|^\d+\.\d*\s*เสา|โมเดลเหล็กเสริมเสา/.test(title))return 6;
    if(/ฐานราก|เสาเข็ม|ข้อมูลดิน/.test(title))return 8;
+   if(/ผนัง/.test(title))return 6;
    if(/พื้น|บันได/.test(title))return 4;
    if(/คาน/.test(title))return 5;
    if(/หลังคา|ดั้ง|ตะเฆ่|\.แป\s|เหล็กรูปพรรณ/.test(title))return 7;
@@ -13059,6 +13066,7 @@ const sym=k=>'<span class="sym" style="'+color(k)+'">'+icon(sections[k][1])+'</s
    const k=section(title,cover);
    return {pg,i,k,title,name,no,label};
  });
+ if(pages.some(p=>p.k===6&&/ผนัง/.test(p.title)))sections[6][0]='เสาและผนัง';
  // เลือกภาพเด่นตามเนื้อหาที่มีจริง รวมถึงรายงานแยกชิ้นและเล่มขออนุญาต
  const featured=[];
  function feature(test){
@@ -13176,7 +13184,7 @@ function pick(i){
 }
 function back(){
  if(!mode)return;unwatch($('reader'));$('reader').innerHTML='';mode=0;planes.length=0;nav();$('library').scrollTop=scroll;
- const a=document.querySelector('[data-open="'+origin+'"]');if(a)a.focus({preventScroll:true})
+ const a=root.querySelector('#cards [data-open="'+origin+'"]')||$('leave');a.focus({preventScroll:true})
 }
 function compare(){
  if(selected.length!==2){back();tell('ติ๊กมุมขวาของแผ่นที่ต้องการเทียบให้ครบ 2 แผ่น');return}
@@ -15184,7 +15192,7 @@ function bcFooting(mark, P, cmp, modelOnly = false) {
   const cv = 0.075, cvt = 0.05, hk = Math.round(Math.max(0.15, h - 0.125) * 100) / 100, lay = f.layout || [], D = f.pileD || 0.22;
   const rX = bcNoOf(rows, /^เหล็กล่าง(แนว X|ตามยาว)/), rY = bcNoOf(rows, /^เหล็กล่างแนว Y|^เหล็กขวาง/), tXr = bcNoOf(rows, /^เหล็กบน(แนว X|ตามยาว)/), tYr = bcNoOf(rows, /^เหล็กบนแนว Y/), bx = f.bx || { n: 6, d: 12 }, by = f.by || bx, FG = footGeom(Object.assign({}, f, { bx, by })), TT = FG.top;
   const cb0 = bcBT(cd && cd.bars)[0] || { n: 4, d: 12 }, cst = bcST(cd && cd.stir) || { d: 6, s: 0.15 };
-  const NO = Math.max(0, ...rows.map(r => r.no)); const dw = { no: NO + 1, col: '#64748b', what: `เหล็กเสาเสียบ ${cb0.n}DB${cb0.d} (นับในตารางเสา)` };
+  const NO = Math.max(0, ...rows.map(r => r.no)); const dw = { no: NO + 1, col: '#64748b', what: `เหล็กเสาเสียบ ${cb0.n}DB${cb0.d} (นับในตารางเสา)` }, dw497 = dwCols497(mark); if (dw497) dw.what = `เหล็กเสาเสียบ รูปนี้ ${cb0.n}DB${cb0.d} (ใช้ตามเสา)`;
   const w491 = f.wallFoot && (M.swalls || []).find(q => q.id === f.wallFoot), wc491 = w491 && A.mem.find(o => o.sw === w491.id && DES.mem[o.id] && DES.mem[o.id].bt), WB491 = wc491 ? wallBars(w491, DES.mem[wc491.id]) : null, nd491 = A.nodes[+n0], rel491 = p => [p[0] - nd491.x, p[1] - nd491.y]; if (WB491) dw.what = `เหล็กผนัง W${w491.id} (ดูตารางผนัง)`;
   // ---- 3D
   const zb = cv, boxes = [{ p0: [-Bx / 2, -By / 2, 0], p1: [Bx / 2, By / 2, h], fill: 'rgba(226,232,240,.35)' }, { p0: [-cb / 2, -ch / 2, h], p1: [cb / 2, ch / 2, h + 0.45], fill: 'rgba(226,232,240,.35)' }, { p0: [-Bx / 2 - 0.05, -By / 2 - 0.05, -0.05], p1: [Bx / 2 + 0.05, By / 2 + 0.05, 0], fill: 'rgba(203,213,225,.6)', lw: .7 }];
@@ -15259,7 +15267,7 @@ function bcFooting(mark, P, cmp, modelOnly = false) {
   const qty = bcQtyTable(`FOOTING "${mark} - ${bcF(Bx, 2)} x ${bcF(By, 2)} x ${bcF(h, 2)} m"`, ['Profile', 'Count Σ', 'Width (m)', 'Length (m)', 'Thickness (m)', 'Concrete Σ (m³)', 'Formwork Σ (m²)', 'Lean Σ (m³)', 'Sand Σ (m³)', 'Pile', 'Pile Count Σ'],
     [[`${mark} - ${bcF(Bx, 2)} x ${bcF(By, 2)} x ${bcF(h, 2)} m`, n, bcF(Bx, 2), bcF(By, 2), bcF(h, 2), bcF(vol * n, 3), bcF(fw * n, 2), bcF(lean * n, 3), bcF(sand * n, 3), np ? esc(KS.PILES[f.pileType || M.found.pileType] ? KS.PILES[f.pileType || M.found.pileType][0] : 'เข็ม') : '-', np ? np * n : '-']]);
   const ttl = `FOOTING "${mark} - ${bcF(Bx, 2)} x ${bcF(By, 2)} x ${bcF(h, 2)} m"`;
-  return { title: ttl, grp: 'ฐานราก', plan: pl, sec: se, iso, iso2, legend: bcLegend(rows).replace(/<\/div>$/, `<div><i style="background:${dw.col}"></i>${bcBadge(dw)} ${WB491 ? '' : `DB${cb0.d} `}${esc(dw.what)}</div></div>`), sub: `ใช้กับ ${n} ฐาน${miss491(rows, bars, 'ใช้กับฐานที่เสาขนาดอื่น')}`, bars: bcBarTable(ttl, `ใช้กับ ${n} ฐาน${miss491(rows, bars, 'ใช้กับฐานที่เสาขนาดอื่น')}`, rows), qty, rows, n, sc: '1:20' }; }
+  return { title: ttl, grp: 'ฐานราก', plan: pl, sec: se, iso, iso2, legend: bcLegend(rows).replace(/<\/div>$/, `<div><i style="background:${dw.col}"></i>${bcBadge(dw)} ${dw497 && !WB491 ? `<span>เหล็กเสาเสียบตามเสา: <b>${esc(dw497)}</b></span>` : `${WB491 ? '' : `DB${cb0.d} `}${esc(dw.what)}`}</div></div>`), sub: `ใช้กับ ${n} ฐาน${miss491(rows, bars, 'ใช้กับฐานที่เสาขนาดอื่น')}`, bars: bcBarTable(ttl, `ใช้กับ ${n} ฐาน${miss491(rows, bars, 'ใช้กับฐานที่เสาขนาดอื่น')}`, rows), qty, rows, n, sc: '1:20' }; }
 
 // ---------------------------------------------------------------- เสา
 // ปลอก (สี่เหลี่ยม) พร้อมขอ 135° ที่มุม k (0 = บนซ้าย, 1 = บนขวา, 2 = ล่างขวา, 3 = ล่างซ้าย) ปลายขอชี้เข้าแกนกลาง
@@ -21266,7 +21274,7 @@ const KCWeb = (function kenconWeb(current){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
  }
  return {login,launch,canLeave};
-})({"app":"KenCon Structure 3D","v":497,"build":"7e3575f4b7784eb8ab"});
+})({"app":"KenCon Structure 3D","v":497,"build":"c228558b9def4c6666"});
 try { skinInit(); } catch (e) { }   /* v369: ใช้ธีมทันทีตั้งแต่หน้าเปิด */
 
 KCWeb.launch(()=>kcGate(startApp));</script>
