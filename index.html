@@ -5490,9 +5490,10 @@ function drawCore(target, vwIn) {
   const zg = vw.view === 'xy' ? zOf(vw.lvl) : Z[0];
   const bubble = (x, y, t) => {
     ctx.setLineDash([]);ctx.beginPath();ctx.arc(x,y,vw.cover501?15:9,0,7);
-    if(vw.cover501){
-      ctx.save();ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#4384b8';ctx.lineWidth=1.8;ctx.stroke();ctx.restore();
-      ctx.font='bold 17px system-ui,sans-serif';ctx.fillText(t,x,y+6,26);
+    if(vw.cover501){ // วาดหลังชิ้นส่วนทั้งหมด ไม่ให้เสาเข็มหรือฐานรากพาดทับชื่อกริด
+      const col=ctx.fillStyle;
+      prims.push({d:-1e9,fn:()=>{ctx.save();ctx.setLineDash([]);ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#4384b8';ctx.lineWidth=1.8;ctx.stroke();
+        ctx.fillStyle=col;ctx.textAlign='center';ctx.font='bold 17px system-ui,sans-serif';ctx.fillText(t,x,y+6,26);ctx.restore()}});
     }else{ctx.stroke();ctx.fillText(t,x,y+4)}
     ctx.setLineDash([5, 4]);
   };
@@ -22558,7 +22559,7 @@ const KCWeb = (function kenconWeb(current){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
  }
  return {login,launch,canLeave};
-})({"app":"KenCon Structure 3D","v":501,"build":"12a633991458753691"});
+})({"app":"KenCon Structure 3D","v":501,"build":"1d59f720fcce67c5ef"});
 try { skinInit(); } catch (e) { }   /* v369: ใช้ธีมทันทีตั้งแต่หน้าเปิด */
 
 KCWeb.launch(()=>kcGate(startApp));</script>
