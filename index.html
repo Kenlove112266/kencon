@@ -5624,7 +5624,8 @@ function drawCore(target, vwIn) {
   // footings
   const gF = isoOut(vw, 'found'), k0F = prims.length;
   const fLv = vw.view !== 'xy' || zOf(vw.lvl) <= Math.min(...M.grid.z.map(l => l.z)) + 1e-3;   // v190: แปลน XY แสดงฐานรากเฉพาะระดับล่างสุด (หลังฐานราก) · ชั้น 1-3/หลังคา ไม่แสดง
-  if (vw.found && fLv && DES && !(gF && !V.isoGhost)) for (const i in DES.found) { if (SECX && !secFootKeep(i)) continue;
+  // ระหว่างลองแบบอาจยังมี DES เดิม แต่ตำแหน่งโหนดของฐานรากยังไม่พร้อม
+  if (vw.found && fLv && A && DES && !(gF && !V.isoGhost)) for (const i in DES.found) { if (SECX && !secFootKeep(i)) continue;
     const f = DES.found[i], n = A.nodes[i], bx = (f.B || f.Bx) / 2, by = (f.B || f.By) / 2, z = n.z, zb = z - f.h / 100; if (f.slave) continue; if (vw.rebar && (vw.view === 'xz' || vw.view === 'yz') && !inPlane([n.x, n.y, n.z], vw)) continue;   // v337: รูปด้าน Rebar View — เฉพาะฐานรากบนแนวที่ดู (ไม่ซ้อนทุกแนว)   // v268: ฐานรากร่วม วาดครั้งเดียวที่เสาต้นแรก
     if (vw.view === '3d') { const fp = KS.footPoly(f), ex = Math.max(...fp.map(p => Math.abs(p[0]))), ey = Math.max(...fp.map(p => Math.abs(p[1]))), dz = P(n.x, n.y, z)[2] - 0.002, ga = P(n.x - ex, n.y, z), gb = P(n.x + ex, n.y, z), gc = P(n.x, n.y - ey, z), gd = P(n.x, n.y + ey, z);   // เส้นกริดผ่านกลางฐานราก (บนผิวบนฐาน)
       prims.push({ d: dz, fn: () => { ctx.save(); ctx.setLineDash([5, 4]); ctx.lineWidth = 1; ctx.strokeStyle = dark ? 'rgba(220,225,232,0.7)' : 'rgba(40,50,60,0.55)'; ctx.beginPath(); ctx.moveTo(ga[0], ga[1]); ctx.lineTo(gb[0], gb[1]); ctx.moveTo(gc[0], gc[1]); ctx.lineTo(gd[0], gd[1]); ctx.stroke(); ctx.restore(); } }); }
@@ -9833,7 +9834,10 @@ function exportDXF() {
   download(new Blob([txt], { type: 'application/dxf' }), (M.name || 'model').replace(/[\\/:*?"<>|\s]/g, '_') + '_3D.dxf');
 }
 let flowT = 0;
-function flowAnim() { const c = cv(); const step = () => { if (!V.wflow) { draw(); return; } flowT += 0.02; draw(); const ctx = c.getContext('2d'), P = PJ.f, X = M.grid.x, Y = M.grid.y, Z = levels(), zt = Math.max(...Z) + 1;
+function flowAnim() { const c = cv(); const step = () => { if (!V.wflow) { draw(); return; }
+    // ขณะทดลองบนสำเนา ให้คงภาพงานจริงไว้จนกว่าจะได้ข้อมูลครบ
+    if (dry440 && KC_BUSY) { requestAnimationFrame(step); return; }
+    flowT += 0.02; draw(); const ctx = c.getContext('2d'), P = PJ.f, X = M.grid.x, Y = M.grid.y, Z = levels(), zt = Math.max(...Z) + 1;
     ctx.strokeStyle = 'rgba(80,190,255,0.75)'; ctx.lineWidth = 1.5; const x0 = X[0] - 4, x1 = X[X.length - 1] + 4;
     for (let j = 0; j < 9; j++) for (let k = 0; k < 4; k++) { const y = Y[0] + (Y[Y.length - 1] - Y[0]) * j / 8, z = Z[1] + (zt - Z[1]) * k / 3, ph = (flowT * 1.5 + j * 0.13 + k * 0.29) % 1, xa = x0 + (x1 - x0) * ph, xb = Math.min(x1, xa + 1.2);
       const inB = x => x > X[0] - 0.3 && x < X[X.length - 1] + 0.3 && z < zt - 0.5, lift = x => inB(x) ? 0.8 : 0, a = P(xa, y, z + lift(xa)), b = P(xb, y, z + lift(xb)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
@@ -22554,7 +22558,7 @@ const KCWeb = (function kenconWeb(current){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
  }
  return {login,launch,canLeave};
-})({"app":"KenCon Structure 3D","v":501,"build":"dadd82d767e5f26861"});
+})({"app":"KenCon Structure 3D","v":501,"build":"12a633991458753691"});
 try { skinInit(); } catch (e) { }   /* v369: ใช้ธีมทันทีตั้งแต่หน้าเปิด */
 
 KCWeb.launch(()=>kcGate(startApp));</script>
