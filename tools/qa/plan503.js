@@ -1,0 +1,6 @@
+// คำสั่งที่ใช้แผนเหล็ก กดครั้งแรกหลัง Run ใหม่ (cache ว่างทุกครั้ง)
+const L=require('./load');(async()=>{for(const v of process.argv.slice(2)){const {b,p,errs}=await L('/home/claude/kw/w/'+v+'.html','/home/claude/kw/um/user_11.json',{width:1600,height:1000});await p.waitForTimeout(1500);const o={};
+for(const k of ['d:rebar','dsum','soilrep','boq','bbs','pour','ckl','steel458','review458','clash458','options440','rbdae','cadx','fopts','marks','csug','torch','s:all','edit','undo'])o[k]=await p.evaluate(async k=>{if(!window.PO){window.LT=[];window.PO=new PerformanceObserver(l=>{for(const e of l.getEntries())LT.push(Math.round(e.duration))});PO.observe({entryTypes:['longtask']});window.open=()=>null;window.print=()=>{}}
+document.querySelectorAll('dialog').forEach(d=>d.open&&d.close());V.rebar=false;await runFA();RB_RUNS=null;await new Promise(r=>setTimeout(r,700));LT.length=0;cmd(k);await new Promise(r=>setTimeout(r,500));for(let i=0;i<300&&KC_BUSY;i++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,1200));
+const x=Math.max(0,...LT);document.querySelectorAll('.scene458 [data-close],#s458 .x,#report #rpX,#bcX').forEach(q=>q.click());return x},k).catch(e=>'ERR '+e.message.slice(0,80));
+console.log(v,JSON.stringify(o),errs.filter(e=>!/version/.test(e)).slice(0,3));await b.close()}})();
