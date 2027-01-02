@@ -15,6 +15,7 @@ for(const tab of tabs){if(process.env.TAB&&tab!==process.env.TAB)continue;await 
    await new Promise(r=>setTimeout(r,1200));try{if(document.getElementById('report'))await Promise.race([REP_READY,new Promise(r=>setTimeout(r,30000))])}catch(e){}try{await Promise.race([bcSteelIdle(),new Promise(r=>setTimeout(r,30000))])}catch(e){}
    const st={ex,busy:typeof KC_BUSY!=='undefined'?KC_BUSY:0,bc:document.querySelectorAll('#bcut .bcpg').length,rp:document.querySelectorAll('#report .pg').length,pend:document.querySelectorAll('image[data-st]').length,dlg:[...document.querySelectorAll('dialog')].filter(d=>d.open).map(d=>(d.querySelector('h2,h3,b,header')||d).textContent.trim().slice(0,30)),toast:[...document.querySelectorAll('.toast,#toast')].map(x=>x.textContent.trim()).filter(Boolean).slice(-1)[0]?.slice(0,90)};
    for(let t=0;t<150&&typeof dry440!=='undefined'&&dry440;t++)await new Promise(r=>setTimeout(r,200));   // v501: รอให้ลองแบบบนสำเนาจบก่อนอ่านหน้าตัด (เดิมอ่านค่าของสำเนา)
+   for(let t=0;t<300&&(KC_BUSY||RUN493);t++)await new Promise(r=>setTimeout(r,200));   // v505: รอให้คำสั่งจบก่อนคืนโมเดล
    // cleanup
    document.querySelectorAll('dialog').forEach(d=>{if(d.open)try{d.close()}catch(e){}});
    for(const c of [...document.body.children])if(!window.__base.has(c)&&!/toast/.test(c.id+c.className)){try{const x=c.querySelector('#bcX,#rpX,[id$="X"],.x458,button[aria-label="ปิด"]');if(x)x.click()}catch(e){}if(document.body.contains(c))c.remove()}
