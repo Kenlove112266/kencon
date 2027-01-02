@@ -56,11 +56,24 @@ def run(n):
             for nm,v in zip(('FX','FY','FZ','MX','MY','MZ'),(f[0],f[2],-f[1],f[3],f[5],-f[4])):
                 if v: m.add_node_load(f'N{i}',nm,v,c)
     rc=set(x for e in d['els'] if e['kind']!='S' for x in(e['a'],e['b']))
+    mass={}
+    for q,segs in d['ld']['D']['el'].items():
+        e=d['els'][int(q)];P=sum((g['w1']+g['w2'])/2*(g['x2']-g['x1']) for g in segs)
+        for k in(e['a'],e['b']): mass[k]=mass.get(k,0)+P/2
+    for i,f in d['ld']['D']['nd'].items(): mass[int(i)]=mass.get(int(i),0)-f[2]
     for st in d['story']:
         lv=[i for i in used if N[i][3]!='fixed' and abs(N[i][2]-st['z'])<6e-4];t=[i for i in lv if i in rc] or lv
         for i in t:
-            for c,nm,v in(('WX','FX',st['WX']),('WY','FZ',-st['WY']),('EX','FX',st['E']),('EY','FZ',-st['E'])):
+            for c,nm,v in(('WX','FX',st['WX']),('WY','FZ',-st['WY'])):
                 if v: m.add_node_load(f'N{i}',nm,v/len(t),c)
+        # v506: แผ่นดินไหวที่จุดศูนย์กลางมวล + บิดโดยบังเอิญ 5%
+        if st['E'] and t:
+            w=[max(0,mass.get(i,0)) for i in t];sw=sum(w);x=np.array([N[i][0] for i in t]);y=np.array([N[i][1] for i in t]);X0,Y0=x-x.mean(),y-y.mean();J=(X0**2+Y0**2).sum()
+            for j,i in enumerate(t):
+                f=st['E']*(w[j]/sw if sw else 1/len(t));m.add_node_load(f'N{i}','FX',f,'EX');m.add_node_load(f'N{i}','FZ',-f,'EY')
+                if J>1e-6:
+                    for c,Lg in(('TX',np.ptp(y)),('TY',np.ptp(x))):
+                        Tt=st['E']*.05*Lg/J;m.add_node_load(f'N{i}','FX',-Tt*Y0[j],c);m.add_node_load(f'N{i}','FZ',-Tt*X0[j],c)
     for i,c in enumerate(d['cs']): m.add_load_combo(f'C{i}',c['f'])
     m.analyze(check_statics=False,sparse=True)
     mxM=mxV=mxP=0;D={'Mz':(0,),'Vy':(0,),'P':(0,)};cnt=0
